@@ -20,9 +20,9 @@ window.LIMUDIM = {
       date: "2026-11-30",
       dateLabel: "30.11",
       weekday: "יום שני",
-      title: "חזרה למבחן באנגלית",
-      detail: "Unit 1 Friends · בשיעור הראשון",
-      subject: "english",
+      title: "טקס כ״ט בנובמבר · חולצה לבנה",
+      detail: "בשיעור הראשון · אחר כך תרגול גיאומטריה לקראת המבדק, והמשך השוואת שברים",
+      subject: "other",
       highlight: true
     },
     {
@@ -32,6 +32,16 @@ window.LIMUDIM = {
       title: "מבחן באנגלית",
       detail: "Unit 1 Hey! Friends · שיעורים 5–6 · יש תרגול באפליקציה",
       subject: "english",
+      highlight: true,
+      countdown: true
+    },
+    {
+      date: "2026-12-04",
+      dateLabel: "4.12",
+      weekday: "יום שישי",
+      title: "מבדק בגיאומטריה",
+      detail: "צלעות וזוויות במרובעים, מקבילית, מלבן, מעוין וריבוע · יש תרגול באפליקציה",
+      subject: "geometry",
       highlight: true,
       countdown: true
     },
@@ -78,6 +88,36 @@ window.LIMUDIM = {
           url: "hisur/mivhan/",
           status: "ready",
           teacher: "אורלי"
+        },
+        {
+          id: "fracqty",
+          title: "חלק מכמות",
+          subtitle: "כמה זה רבע מ־36? · לומדים עכשיו בכיתה",
+          badge: "חשבון",
+          url: "hisur/mivhan/?section=fracqty",
+          status: "ready",
+          teacher: "אורלי",
+          new: true
+        },
+        {
+          id: "fracword",
+          title: "שאלות סיפור עם שברים",
+          subtitle: "שאלות מילוליות בשברים · לומדים עכשיו בכיתה",
+          badge: "חשבון",
+          url: "hisur/mivhan/?section=fracword",
+          status: "ready",
+          teacher: "אורלי",
+          new: true
+        },
+        {
+          id: "fracsub",
+          title: "חיסור שברים",
+          subtitle: "נושא חדש בכיתה · חיסור שברים",
+          badge: "חשבון",
+          url: "hisur/mivhan/?section=fracsub",
+          status: "ready",
+          teacher: "אורלי",
+          new: true
         },
         {
           id: "mixf",
@@ -155,16 +195,17 @@ window.LIMUDIM = {
         {
           id: "geometry",
           title: "משולשים ומרובעים",
-          subtitle: "מיון משולשים ומרובעים, מקבילית",
+          subtitle: "מבדק ביום שישי 4.12 · מקבילית, מלבן, מעוין וריבוע",
           badge: "גיאומטריה",
           url: "geometry/",
           status: "ready",
-          teacher: "אלכסנדרה"
+          teacher: "אלכסנדרה",
+          new: true
         },
         {
           id: "mivhan-geo",
           title: "צלעות ומצולעים",
-          subtitle: "צלעות מקבילות וסמוכות, מצולעים ואלכסונים",
+          subtitle: "צלעות, זוויות ומצולעים · למבדק 4.12",
           badge: "גיאומטריה",
           url: "hisur/mivhan/?section=geo",
           status: "ready",
