@@ -203,24 +203,92 @@ window.LIMUDIM = {
       emoji: "🔷",
       items: [
         {
-          id: "geometry",
-          title: "משולשים ומרובעים",
-          subtitle: "מבדק ביום שישי 4.12 · מקבילית, מלבן, מעוין וריבוע",
+          id: "geo-exam",
+          title: "תרגול למבדק בגיאומטריה",
+          subtitle: "כל הנושאים למבדק ביום שישי 4.12",
           badge: "גיאומטריה",
-          url: "geometry/",
+          url: "geometry/?show=exam",
           status: "ready",
           teacher: "אלכסנדרה",
           new: true
         },
         {
-          id: "mivhan-geo",
-          title: "צלעות ומצולעים",
-          subtitle: "צלעות, זוויות ומצולעים · למבדק 4.12",
+          id: "geo-exam-full",
+          title: "תרגול מלא למבדק",
+          subtitle: "15 שאלות מכל הנושאים יחד",
           badge: "גיאומטריה",
-          url: "hisur/mivhan/?section=geo",
+          url: "geometry/?topic=exam",
           status: "ready",
           teacher: "אלכסנדרה",
           new: true
+        },
+        {
+          id: "exam-sides",
+          title: "צלעות במרובעים",
+          subtitle: "נגדיות, סמוכות, מקבילות ומאונכות",
+          badge: "גיאומטריה",
+          url: "geometry/?topic=exam-sides",
+          status: "ready",
+          teacher: "אלכסנדרה",
+          new: true
+        },
+        {
+          id: "exam-angles",
+          title: "זוויות",
+          subtitle: "שיום, זיהוי וסידור לפי גודל",
+          badge: "גיאומטריה",
+          url: "geometry/?topic=exam-angles",
+          status: "ready",
+          teacher: "אלכסנדרה",
+          new: true
+        },
+        {
+          id: "exam-par",
+          title: "מקבילית",
+          subtitle: "זיהוי, השלמת נתונים וסרטוט",
+          badge: "גיאומטריה",
+          url: "geometry/?topic=exam-par",
+          status: "ready",
+          teacher: "אלכסנדרה",
+          new: true
+        },
+        {
+          id: "exam-special",
+          title: "מלבן, מעוין וריבוע",
+          subtitle: "השלמת נתונים לפי התכונות",
+          badge: "גיאומטריה",
+          url: "geometry/?topic=exam-special",
+          status: "ready",
+          teacher: "אלכסנדרה",
+          new: true
+        },
+        {
+          id: "exam-family",
+          title: "משפחת המרובעים",
+          subtitle: "מי הוא גם מי: ריבוע, מלבן, מעוין, מקבילית",
+          badge: "גיאומטריה",
+          url: "geometry/?topic=exam-family",
+          status: "ready",
+          teacher: "אלכסנדרה",
+          new: true
+        },
+        {
+          id: "geometry",
+          title: "משולשים ומרובעים",
+          subtitle: "מיון משולשים ומרובעים, מקבילית",
+          badge: "גיאומטריה",
+          url: "geometry/",
+          status: "ready",
+          teacher: "אלכסנדרה"
+        },
+        {
+          id: "mivhan-geo",
+          title: "צלעות ומצולעים",
+          subtitle: "צלעות מקבילות וסמוכות, מצולעים ואלכסונים",
+          badge: "גיאומטריה",
+          url: "hisur/mivhan/?section=geo",
+          status: "ready",
+          teacher: "אלכסנדרה"
         }
       ]
     },
