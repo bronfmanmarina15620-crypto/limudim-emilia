@@ -54,7 +54,7 @@
     "מרובעים: תכונות","מרובעים: מי הוא גם מי"
   ];
   var APP_ICON = {
-    mivhan:"⭐", fracqty:"🍎", fracword:"📖", fracsub:"➖", mixf:"🍕", mixadd:"➕", mixsub:"➖", kefel:"✖️", hiluk:"➗", hisur:"➖", seder:"🧮",
+    mivhan:"⭐", fcmp:"⚖️", fracqty:"🍎", fracword:"📖", fracsub:"➖", mixf:"🍕", mixadd:"➕", mixsub:"➖", kefel:"✖️", hiluk:"➗", hisur:"➖", seder:"🧮",
     geometry:"🔷", "mivhan-geo":"⬠", arabic:"🌙", english:"🔤", hebrew:"📖",
     science:"🔬", geography:"🗺️", bible:"📜"
   };

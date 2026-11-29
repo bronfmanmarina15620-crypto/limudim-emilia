@@ -90,6 +90,16 @@ window.LIMUDIM = {
           teacher: "אורלי"
         },
         {
+          id: "fcmp",
+          title: "השוואת שברים",
+          subtitle: "מכנה משותף, מונים זהים והשוואה לחצי · לומדים עכשיו בכיתה",
+          badge: "חשבון",
+          url: "hisur/mivhan/?section=fcmp",
+          status: "ready",
+          teacher: "אורלי",
+          new: true
+        },
+        {
           id: "fracqty",
           title: "חלק מכמות",
           subtitle: "כמה זה רבע מ־36? · לומדים עכשיו בכיתה",
