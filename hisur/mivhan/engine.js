@@ -3,8 +3,8 @@ var S=(typeof module!=="undefined")?require("../seder/engine.js"):root.Seder;
 var R=function(a,b){return a+Math.floor(Math.random()*(b-a+1));};
 var P=function(a){return a[Math.floor(Math.random()*a.length)];};
 var fmt=S.fmt;
-var TOPICS=["nl","word","seder","col","miss","mul","fpic","fnl","fcmp","fword","fops","geo","chart","fexp","wmin","comp1","ineq","zero1","round","poly","terms","divis","prime","mixf","mixadd","mixsub","fracqty","fracword","fracsub"];
-var LABELS={nl:"ישר המספרים",word:"שאלות מילוליות",seder:"סדר פעולות",col:"חיבור וחיסור במאונך",miss:"מספר חסר",mul:"כפל דו־ספרתי",fpic:"שברים בציור ובמילים",fnl:"שברים על ישר",fcmp:"השוואת שברים",fword:"שאלות עם שברים",fops:"חיבור וחיסור שברים",geo:"צלעות מקבילות וסמוכות",chart:"דיאגרמות",fexp:"הרחבה וצמצום שברים",wmin:"שלם פחות שבר",comp1:"השלמה לשלם",ineq:"אי־שוויונות (גדול, קטן, שווה)",zero1:"תכונות האפס והאחד",round:"כפל מספרים עגולים",poly:"מצולעים ואלכסונים",terms:"סכום, הפרש, מכפלה, מנה",divis:"סימני התחלקות",prime:"מספרים ראשוניים ופריקים",mixf:"שבר מדומה ↔ מספר מעורב",mixadd:"חיבור מספרים מעורבים",mixsub:"חיסור מספרים מעורבים",fracqty:"חלק מכמות",fracword:"שאלות סיפור עם שברים",fracsub:"חיסור שברים"};
+var TOPICS=["nl","word","seder","col","miss","mul","fpic","fnl","fcmp","fword","fops","geo","chart","fexp","wmin","comp1","ineq","zero1","round","poly","terms","divis","prime","mixf","mixadd","mixsub","fracqty","fracword","fracsub","fcmpst"];
+var LABELS={nl:"ישר המספרים",word:"שאלות מילוליות",seder:"סדר פעולות",col:"חיבור וחיסור במאונך",miss:"מספר חסר",mul:"כפל דו־ספרתי",fpic:"שברים בציור ובמילים",fnl:"שברים על ישר",fcmp:"השוואת שברים",fword:"שאלות עם שברים",fops:"חיבור וחיסור שברים",geo:"צלעות מקבילות וסמוכות",chart:"דיאגרמות",fexp:"הרחבה וצמצום שברים",wmin:"שלם פחות שבר",comp1:"השלמה לשלם",ineq:"אי־שוויונות (גדול, קטן, שווה)",zero1:"תכונות האפס והאחד",round:"כפל מספרים עגולים",poly:"מצולעים ואלכסונים",terms:"סכום, הפרש, מכפלה, מנה",divis:"סימני התחלקות",prime:"מספרים ראשוניים ופריקים",mixf:"שבר מדומה ↔ מספר מעורב",mixadd:"חיבור מספרים מעורבים",mixsub:"חיסור מספרים מעורבים",fracqty:"חלק מכמות",fracword:"שאלות סיפור עם שברים",fracsub:"חיסור שברים",fcmpst:"השוואת שברים – דרכים להשוואה"};
 var HINTS={
  nl:["כמה קפיצות יש בין שני המספרים הכתובים? חלקי כדי לגלות כמה שווה כל קפיצה.","התחילי מהמספר הכתוב הקרוב, וספרי קפיצות עד הנקודה."],
  word:["סמני את המספרים ואת המילה שקובעת איזו פעולה לעשות.","כתבי את החישוב הראשון בתיבת הביניים. האם התשובה הגיונית?"],
@@ -28,6 +28,7 @@ var HINTS={
  terms:["סכום – חיבור, הפרש – חיסור, מכפלה – כפל, מנה – חילוק.","בדקי את החישוב."],
  divis:["השתמשי בכלל ההתחלקות – אין צורך לחלק עד הסוף.","בדקי שוב: ספרת האחדות? סכום הספרות?"],
  prime:["ראשוני = רק 2 מחלקים: 1 והמספר עצמו.","נסי לחלק ב־2, 3, 5, 7."],
+ fcmpst:["איזו דרך מתאימה? אותו מכנה, אותו מונה, השוואה לחצי או לשלם – ואם לא, מכנה משותף.","במכנה משותף: מרחיבות את שני השברים ומשוות את המונים."],
  fracqty:["קודם מחלקות את הכמות במכנה – כך יודעות כמה שווה חלק אחד.","ואז כופלות במונה: כמה חלקים לוקחים?"],
  fracword:["קראי לאט: מה שואלים? אילו מספרים יש בסיפור?","חלק מכמות: מחלקות במכנה וכופלות במונה. שברים: מכנה משותף, ובסוף מצמצמים."],
  fracsub:["מוצאות מכנה משותף ומרחיבות את שני השברים.","מחסירות רק את המונים – ובסוף מצמצמות."],
@@ -334,7 +335,7 @@ function mkMixf(){var d=R(2,11),W=R(1,11),r=R(1,d-1),n=W*d+r;if(n>110||gcd(r,d)!
  return {topic:"mixf",sub:"toFrac",prompt:"המירי את המספר המעורב לשבר מדומה:",expr:W+" "+fr(r,d)+" =",ans:fr(n,d),mx:[W,r,d],
   stages:[{t:"frac",want:[n,d],red:true}],key:"mxB"+W+"_"+r+"/"+d,
   guide:["כל שלם הוא "+fr(d,d)+". כופלות את השלמים במכנה: "+W+" × "+d+".","מוסיפות את המונה "+r+" – זה המונה החדש.","המכנה נשאר "+d+"."]};}
-var MK={fracqty:mkFracQtyAny,fracword:mkFracWordAny,fracsub:mkFracSubAny,mixsub:mkMixSubAny,mixadd:mkMixAddAny,mixf:mkMixf,divis:mkDivis,prime:mkPrime,fexp:mkFexp,wmin:mkWmin,comp1:mkComp1,ineq:mkIneq,zero1:mkZero1,round:mkRound,poly:mkPoly,terms:mkTerms,mul:mkMul,fpic:mkFpic,fnl:mkFnl,fcmp:mkFcmp,fword:mkFword,fops:mkFops,geo:mkGeo,chart:mkChart,nl:mkNL,word:mkWord,seder:mkSeder,col:mkCol,miss:mkMiss};
+var MK={fcmpst:mkFcmpStAny,fracqty:mkFracQtyAny,fracword:mkFracWordAny,fracsub:mkFracSubAny,mixsub:mkMixSubAny,mixadd:mkMixAddAny,mixf:mkMixf,divis:mkDivis,prime:mkPrime,fexp:mkFexp,wmin:mkWmin,comp1:mkComp1,ineq:mkIneq,zero1:mkZero1,round:mkRound,poly:mkPoly,terms:mkTerms,mul:mkMul,fpic:mkFpic,fnl:mkFnl,fcmp:mkFcmp,fword:mkFword,fops:mkFops,geo:mkGeo,chart:mkChart,nl:mkNL,word:mkWord,seder:mkSeder,col:mkCol,miss:mkMiss};
 var EXAM=[["nl","nl",null,"מספרים גדולים על ישר המספרים"],["word","word",null,"שאלות מילוליות (חיבור, חיסור, כפל)"],["mul","mul",null,"כפל דו־ספרתי בדו־ספרתי"],["seder","seder",null,"סדר פעולות"],["col","col",null,"חיבור וחיסור במאונך"],["miss","miss",null,"משוואות: מספר חסר"],
  ["fpic","fpic",null,"זיהוי שבר – במילים ובמספרים"],["fnl","fnl",null,"שברים על ישר המספרים"],["fnl:multi","fnl","^multi$","כמה שברים על אותו ישר"],["fcmp:r","fcmp","^c[23]$","השוואת שברים עם נימוק (חצי, שלם)"],["fword","fword",null,"שאלות מילוליות עם שברים"],
  ["fops:same","fops","^same","חיבור וחיסור שברים – אותו מכנה"],["fops:diff","fops","^(diff|unrel)","חיבור וחיסור שברים – מכנים שונים"],["mixf","mixf",null,"שבר מדומה ↔ מספר מעורב"],["fexp","fexp",null,"הרחבה וצמצום שברים"],["geo:par","geo","^par$","זיהוי צלעות מקבילות"],["geo:adj","geo","^adj$","זיהוי צלעות סמוכות"],["chart","chart",null,"דיאגרמות"]];
@@ -342,9 +343,9 @@ var EXAM=[["nl","nl",null,"מספרים גדולים על ישר המספרים"
 // QUIZ: the only thing to edit when the class moves to the next quiz. Child screens never show test words.
 // date:null = no countdown (block always shown). 18.11: new class topic – mixed number <-> improper fraction.
 var QUIZ={title:"מספרים מעורבים",icon:"🔢",what:"חיבור וחיסור של מספרים מעורבים, שברים על ישר המספרים, והמרה בין מספר מעורב לשבר גדול משלם",date:null,focus:"mixsub",items:["mixadd","mixsub","fnl","fnl:multi","mixf","fops:diff","fexp"],w:{"mixadd":2,"mixsub":2,"fnl":1.5,"fnl:multi":1,"mixf":1.5,"fops:diff":1}};
-var GROUPS={math:[["פעולות חשבון","🧮",["col","seder","miss","mul","round","ineq"]],["שברים","🍕",["fracqty","fracword","fracsub","mixadd","mixsub","fnl","fnl:multi","fpic","fcmp","fops","fops:diff","mixf","fexp","wmin","comp1"]],["מספרים ותכונות","🔢",["nl","divis","prime","zero1","terms"]],["שאלות מילוליות ודיאגרמות","📖",["word","fword","chart"]]],
+var GROUPS={math:[["פעולות חשבון","🧮",["col","seder","miss","mul","round","ineq"]],["שברים","🍕",["fcmpst","fracqty","fracword","fracsub","mixadd","mixsub","fnl","fnl:multi","fpic","fcmp","fops","fops:diff","mixf","fexp","wmin","comp1"]],["מספרים ותכונות","🔢",["nl","divis","prime","zero1","terms"]],["שאלות מילוליות ודיאגרמות","📖",["word","fword","chart"]]],
  geo:[["גיאומטריה","🔷",["geo:par","geo:adj","poly"]]]};
-var SECN={quiz:"האימון של השבוע",math:"חשבון",geo:"גיאומטריה",fops:"חיבור שברים עם מכנים שונים",mixf:"מספר מעורב ↔ שבר גדול משלם",mixadd:"חיבור מספרים מעורבים",mixsub:"חיסור מספרים מעורבים",fracqty:"חלק מכמות",fracword:"שאלות סיפור עם שברים",fracsub:"חיסור שברים"};
+var SECN={quiz:"האימון של השבוע",math:"חשבון",geo:"גיאומטריה",fops:"חיבור שברים עם מכנים שונים",mixf:"מספר מעורב ↔ שבר גדול משלם",mixadd:"חיבור מספרים מעורבים",mixsub:"חיסור מספרים מעורבים",fracqty:"חלק מכמות",fracword:"שאלות סיפור עם שברים",fracsub:"חיסור שברים",fcmp:"השוואת שברים"};
 var OLAB={fops:"חיבור וחיסור שברים – כל הסוגים",fcmp:"השוואת שברים",fnl:"שבר אחד על ישר",nl:"ישר המספרים – מספרים גדולים"};
 function entry(id){var e=exEntry(id);if(e)return e;return MK[id]?[id,id,null,OLAB[id]||LABELS[id]]:null;}
 function secIds(sec){if(sec==="quiz")return QUIZ.items.slice();var g=GROUPS[sec]||[],r=[];g.forEach(function(x){r=r.concat(x[2]);});return r;}
@@ -521,6 +522,46 @@ function fracSubSession(o){return planSession(o,"fracsub",[["warm"],["warm"],["s
 function mkFracQtyAny(){return mkFracQty(Math.random()<.3?"unit":"own");}
 function mkFracWordAny(){return mkFracWord("own");}
 function mkFracSubAny(){return mkFracSub(P(["diff","diff","same","one"]));}
+// ======== 29.11: comparing fractions (?section=fcmp) – same denominator, same numerator, compare to ½, compare to a whole, common denominator ========
+// Methods from Orly's video «דרכים להשוואת שברים» (description: מכנים זהים, מונים זהים, השוואה לחצי, השוואה לשלם) + common denominator (taught 29.11).
+var CMPM={den:"אותו מכנה",num:"אותו מונה",half:"השוואה לחצי",whole:"השוואה לשלם",common:"מכנה משותף"};
+function cmpPair(m,eq){var p,q,r,s,t,k1,k2;
+ if(m==="den"){q=R(3,12);p=R(1,q-1);r=R(1,q-1);if(p===r)return null;s=q;}
+ else if(m==="num"){p=R(1,5);q=R(p+1,12);s=R(p+1,12);if(q===s)return null;r=p;}
+ else if(m==="half"){q=R(3,12);s=R(3,12);if(q===s)return null;p=R(1,q-1);r=R(1,s-1);if(2*p===q||2*r===s||(2*p>q)===(2*r>s))return null;if(p===r)return null;}
+ else if(m==="whole"){var miss=Math.random()<.75?1:2;q=R(miss+2,12);s=R(miss+2,12);if(q===s)return null;p=q-miss;r=s-miss;if(gcd(p,q)!==1&&Math.random()<.7)return null;}
+ else{if(eq){var b=R(2,6),a=R(1,b-1);if(gcd(a,b)!==1)return null;k1=R(1,6);k2=R(1,6);if(k1===k2||b*k1>12||b*k2>12)return null;p=a*k1;q=b*k1;r=a*k2;s=b*k2;}
+  else{q=R(2,12);s=R(2,12);if(q===s)return null;p=R(1,q-1);r=R(1,s-1);if(p===r||p*s===r*q)return null;if(gcd(p,q)!==1||gcd(r,s)!==1)return null;}
+  if(lcm(q,s)>36)return null;}
+ if(Math.random()<.5){t=p;p=r;r=t;t=q;q=s;s=t;}
+ return [p,q,r,s];}
+function cmpOpts(p,q,r,s){return ["{"+fr(p,q)+"}","{"+fr(r,s)+"}","הם שווים"];}
+function cmpAns(p,q,r,s){var d=p*s-r*q;return d>0?0:d<0?1:2;}
+function cmpGuide(m,p,q,r,s){var L=lcm(q,s);
+ if(m==="den")return ["דרך: "+CMPM.den+". לשני השברים אותו מכנה ("+q+") – כל החלקים באותו גודל.","משוות רק את המונים: יותר חלקים – שבר גדול יותר."];
+ if(m==="num")return ["דרך: "+CMPM.num+". בשני השברים לוקחות אותו מספר חלקים ("+p+").","ככל שהמכנה קטן יותר, מחלקים לפחות חלקים – וכל חלק גדול יותר."];
+ if(m==="half")return ["דרך: "+CMPM.half+". חצי זה כשהמונה הוא בדיוק חצי מהמכנה.","בודקות כל שבר לבד: המונה יותר מחצי המכנה, או פחות?","שבר שיותר מחצי – גדול משבר שפחות מחצי."];
+ if(m==="whole")return ["דרך: "+CMPM.whole+". בודקות כמה חסר לכל שבר כדי להגיע לשלם.","למי שחסר חלק קטן יותר – הוא קרוב יותר לשלם, ולכן גדול יותר."];
+ return ["דרך: "+CMPM.common+". מוצאות מכנה משותף ל־"+q+" ול־"+s+": "+L+".","מרחיבות את שני השברים למכנה "+L+" (כופלות מונה ומכנה באותו מספר).","משוות את המונים: מונה גדול יותר – שבר גדול יותר. מונים שווים – השברים שווים."];}
+function mkFcmpSt(kind,m,eq){if(!m)m=P(["common","common","den","num","half","whole"]);if(kind==="step"&&(m==="den"||m==="num"))return null;var z=cmpPair(m,eq);if(!z)return null;
+ var p=z[0],q=z[1],r=z[2],s=z[3],A="{"+fr(p,q)+"}",B="{"+fr(r,s)+"}",an=cmpAns(p,q,r,s),op=cmpOpts(p,q,r,s),L=lcm(q,s);
+ var fin={t:"choice",q:"",opts:op,ans:an},pr=P(["איזה שבר גדול יותר?","מי גדול יותר?"]);
+ var it={topic:"fcmpst",sub:kind==="step"?"st-"+m:m,prompt:kind==="warm"?"חימום – "+pr:pr,expr:fr(p,q)+" ? "+fr(r,s),ans:an===2?"שווים":fr([p,r][an],[q,s][an]),stages:[fin],key:"fx"+[fr(p,q),fr(r,s)].sort().join("|"),cmp:{m:m,a:[p,q],b:[r,s]},guide:cmpGuide(m,p,q,r,s),
+  hints:m==="den"?["המכנים שווים – משווים רק את המונים.","יותר חלקים מאותו גודל – יותר גדול."]:m==="num"?["המונים שווים – בדקי את המכנים.","מכנה קטן יותר = חלקים גדולים יותר."]:m==="half"?["השווי כל שבר לחצי: המונה יותר או פחות מחצי המכנה?","שבר שיותר מחצי גדול משבר שפחות מחצי."]:m==="whole"?["כמה חסר לכל שבר עד שלם?","חסר פחות = קרוב יותר לשלם = גדול יותר."]:["מוצאות מכנה משותף, מרחיבות, ומשוות את המונים.","ייתכן שהשברים שווים – בדקי את המונים אחרי ההרחבה."]};
+ if(kind==="step"){var H=["בדקי שוב את השלב הזה, לאט – אפשר להיעזר בלוח הכפל.","עוד ניסיון אחד – מה השלב מבקש בדיוק?"];it.hints=H;it.prompt="נשווה צעד אחר צעד – בדרך: "+CMPM[m]+".";
+  if(m==="common"){fin.q="שלב 3: משוות את המונים – איזה שבר גדול יותר?";
+   it.stages=[{t:"fields",q:"שלב 1: מה המכנה המשותף הקטן ביותר של "+q+" ו־"+s+"?",fields:[{lab:"מכנה־משותף",want:L,hints:["כתבי את הכפולות של "+Math.max(q,s)+": איזו מהן מתחלקת גם ב־"+Math.min(q,s)+"?","המכנה המשותף הקטן ביותר מתחלק גם ב־"+q+" וגם ב־"+s+"."]}]},
+    {t:"fields",q:"שלב 2: מרחיבות את שני השברים למכנה "+L+":",fields:[{lab:fr(p,q)+" = □/"+L,want:p*L/q,hints:["בכמה כופלים את "+q+" כדי לקבל "+L+"? באותו מספר כופלים את המונה.","הרחבה: כופלים מונה ומכנה באותו מספר."]},{lab:fr(r,s)+" = □/"+L,want:r*L/s,hints:["בכמה כופלים את "+s+" כדי לקבל "+L+"? באותו מספר כופלים את המונה.","הרחבה: כופלים מונה ומכנה באותו מספר."]}]},fin];}
+  else if(m==="half"){var hs=function(x,d,n){return {t:"choice",q:"שלב "+n+": "+"{"+fr(x,d)+"}"+" – יותר מחצי או פחות מחצי? (חצי של "+d+" זה "+(d%2?Math.floor(d/2)+" וחצי":d/2)+")",opts:["יותר מחצי","פחות מחצי"],ans:2*x>d?0:1};};
+   fin.q="שלב 3: אז איזה שבר גדול יותר?";it.stages=[hs(p,q,1),hs(r,s,2),fin];}
+  else{fin.q="שלב 3: למי חסר פחות עד השלם? איזה שבר גדול יותר?";
+   it.stages=[{t:"fields",q:"שלב 1: כמה חסר ל־"+A+" כדי להגיע לשלם?",fields:[{lab:"□/"+q,want:q-p,hints:["שלם אחד = "+fr(q,q)+". כמה חסר מ־"+p+" עד "+q+"?","בדקי את החיסור."]}]},
+    {t:"fields",q:"שלב 2: כמה חסר ל־"+B+" כדי להגיע לשלם?",fields:[{lab:"□/"+s,want:s-r,hints:["שלם אחד = "+fr(s,s)+". כמה חסר מ־"+r+" עד "+s+"?","בדקי את החיסור."]}]},fin];}}
+ return it;}
+function fcmpSession(o){var eqAt,plan=[["warm","den"],["warm","num"],["step","common"],["step","common"],["step",P(["half","whole"])],["step","common"],["own","common"],["own","common"],["own",P(["den","num"])],["own",P(["half","whole"])]];
+ var fixed=plan.slice(0,6),own=shuf(plan.slice(6));plan=fixed.concat(own);var ci=[];plan.forEach(function(k,i){if(i>=2&&k[1]==="common")ci.push(i);});eqAt=P(ci);plan[eqAt]=plan[eqAt].concat([true]);
+ return planSession(o,"fcmpst",plan,mkFcmpSt,function(a){return a;});}
+function mkFcmpStAny(){return mkFcmpSt("own",null,Math.random()<.15);}
 // ======== subtracting mixed numbers (?section=mixsub, 25.11) – borrow a whole when the first fraction is smaller ========
 function mixSubCalc(W1,n1,d1,W2,n2,d2){var L=lcm(d1,d2),a=n1*L/d1,b=n2*L/d2,br=a<b,x=(br?a+L:a)-b,W=W1-W2-(br?1:0),r=redF(x,L);return {L:L,a:a,b:b,borrow:br,x:x,W:W,r:r[0],d:r[1]};}
 function mixSubNums(same,borrow){var d1=R(2,12),d2=same?d1:R(2,12);if(!same&&d1===d2)return null;var L=lcm(d1,d2);if(L>24)return null;
@@ -574,6 +615,7 @@ function session(o){o=o||{};var n=o.n||10,seen={},out=[],i;
  if(o.sec==="mixf")return mixSession(o);
  if(o.sec==="mixadd")return mixAddSession(o);
  if(o.sec==="mixsub")return mixSubSession(o);
+ if(o.sec==="fcmp")return fcmpSession(o);
  if(o.sec==="fracqty")return fracQtySession(o);
  if(o.sec==="fracword")return fracWordSession(o);
  if(o.sec==="fracsub")return fracSubSession(o);
@@ -599,6 +641,6 @@ function session(o){o=o||{};var n=o.n||10,seen={},out=[],i;
  for(i=1;i<rest.length;i++){if(rest[i].topic===rest[i-1].topic){for(var j=i+1;j<rest.length;j++)if(rest[j].topic!==rest[i-1].topic){var tmp=rest[i];rest[i]=rest[j];rest[j]=tmp;break;}}}
  if(o.test){for(i=rest.length-1;i>0;i--){var r=Math.floor(Math.random()*(i+1));var t2=rest[i];rest[i]=rest[r];rest[r]=t2;}}
  return out.concat(rest).slice(0,n);}
-var api={fracQtySession:fracQtySession,fracWordSession:fracWordSession,fracSubSession:fracSubSession,mkFracQty:mkFracQty,mkFracWord:mkFracWord,mkFracSub:mkFracSub,mixSubCalc:mixSubCalc,mixSubSession:mixSubSession,mkMixSub:mkMixSub,mixAddCalc:mixAddCalc,mixAddSession:mixAddSession,mkMixAdd:mkMixAdd,mixSession:mixSession,mkMixStep:mkMixStep,mkMixOwn:mkMixOwn,isAddDiff:isAddDiff,addSession:addSession,mkAdd:mkAdd,QUIZ:QUIZ,GROUPS:GROUPS,SECN:SECN,secList:secList,secIds:secIds,secOf:secOf,entry:entry,judgeRed:judgeRed,redF:redF,lcm:lcm,EXAM:EXAM,label:label,isPrime:isPrime,pairOk:pairOk,words:words,REASONS:REASONS,gcd:gcd,session:session,make:make,TOPICS:TOPICS,LABELS:LABELS,HINTS:HINTS,fmt:fmt,S:S,weights:weights};
+var api={fcmpSession:fcmpSession,mkFcmpSt:mkFcmpSt,cmpPair:cmpPair,fracQtySession:fracQtySession,fracWordSession:fracWordSession,fracSubSession:fracSubSession,mkFracQty:mkFracQty,mkFracWord:mkFracWord,mkFracSub:mkFracSub,mixSubCalc:mixSubCalc,mixSubSession:mixSubSession,mkMixSub:mkMixSub,mixAddCalc:mixAddCalc,mixAddSession:mixAddSession,mkMixAdd:mkMixAdd,mixSession:mixSession,mkMixStep:mkMixStep,mkMixOwn:mkMixOwn,isAddDiff:isAddDiff,addSession:addSession,mkAdd:mkAdd,QUIZ:QUIZ,GROUPS:GROUPS,SECN:SECN,secList:secList,secIds:secIds,secOf:secOf,entry:entry,judgeRed:judgeRed,redF:redF,lcm:lcm,EXAM:EXAM,label:label,isPrime:isPrime,pairOk:pairOk,words:words,REASONS:REASONS,gcd:gcd,session:session,make:make,TOPICS:TOPICS,LABELS:LABELS,HINTS:HINTS,fmt:fmt,S:S,weights:weights};
 if(typeof module!=="undefined")module.exports=api;else root.Mivhan=api;
 })(this);

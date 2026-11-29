@@ -62,7 +62,7 @@ for(let i=0;i<600;i++){const test=i%7==0;const s=M.session({n:test?8:10,stats:i%
  for(const x of s){n++;cnt[x.topic]=(cnt[x.topic]||0)+1;chk(x);}
  if(prev.length)a.notDeepStrictEqual(s.map(x=>x.key),prev);prev=s.map(x=>x.key);}
 for(const t of M.TOPICS)for(let i=0;i<300;i++){const x=M.make(t,{});chk(x);}
-a.strictEqual(M.TOPICS.length,29);M.TOPICS.forEach(t=>a(cnt[t]>0,'missing '+t));
+a.strictEqual(M.TOPICS.length,30);M.TOPICS.forEach(t=>a(cnt[t]>0,'missing '+t));
 // weak weighting (13 topics: uniform≈0.08)
 const good={n:10,tries:10,help:0,first:10};const st={};M.TOPICS.forEach(t=>st[t]=good);st.fcmp={n:10,tries:28,help:4,first:1};
 let w=0,tot=0;for(let i=0;i<200;i++){const s=M.session({stats:st,counts:ALL});w+=s.filter(x=>x.topic==='fcmp').length;tot+=s.length;}
@@ -200,7 +200,7 @@ console.log('focus topics OK');
   a.strictEqual(new Set(s.map(x=>x.key)).size,s.length);for(let i=1;i<s.length;i++)a(!(M.isAddDiff(s[i])&&M.isAddDiff(s[i-1])),'adjacent additions');}
  a(tot/400>=6,'topic variety '+tot/400);
  a.strictEqual(M.SECN.mixf,'מספר מעורב ↔ שבר גדול משלם');
- const H=require('fs').readFileSync(__dirname+'/index.html','utf8');a(H.includes('href="?section=mixf"')&&/section=\(geo\|fops\|mixf(\|mixadd)?(\|mixsub)?(\|fracqty\|fracword\|fracsub)?\)/.test(H)&&H.includes('href="?section=fops"'));
+ const H=require('fs').readFileSync(__dirname+'/index.html','utf8');a(H.includes('href="?section=mixf"')&&/section=\(geo\|fops\|mixf(\|mixadd)?(\|mixsub)?(\|fracqty\|fracword\|fracsub)?(\|fcmp)?\)/.test(H)&&H.includes('href="?section=fops"'));
  a(!H.includes('מתכוננות ליום רביעי'));
  console.log('v11 mixf OK',JSON.stringify({cnt,unique:all.size,avgTopics:tot/400}));}
 
@@ -228,7 +228,7 @@ console.log('focus topics OK');
  // math mix: 1–2 mixadd, still 2–3 additions
  for(let k=0;k<300;k++){const test=k%3===0,s=M.session({exam:true,sec:'math',test,n:test?8:10,stats:{},prevKeys:[],review:[]});const m=s.filter(x=>x.topic==='mixadd').length;a(m>=1&&m<=2,'mixadd in mix '+m);a(s.filter(M.isAddDiff).length>=2);a.strictEqual(new Set(s.map(x=>x.key)).size,s.length);}
  a(M.secIds('math').includes('mixadd')&&M.LABELS.mixadd&&M.HINTS.mixadd);a(!/מבחן|מבדק|בוחן/.test(M.QUIZ.title+M.QUIZ.what));
- const H=require('fs').readFileSync(__dirname+'/index.html','utf8');a(H.includes('href="?section=mixadd"')&&/mixf\|mixadd\|mixsub(\|fracqty\|fracword\|fracsub)?\)/.test(H));
+ const H=require('fs').readFileSync(__dirname+'/index.html','utf8');a(H.includes('href="?section=mixadd"')&&/mixf\|mixadd\|mixsub(\|fracqty\|fracword\|fracsub)?(\|fcmp)?\)/.test(H));
  console.log('v12 mixadd OK',JSON.stringify({cnt,carryShare:(carry/tot).toFixed(2),unique:all.size}));}
 
 // v13 (21.11): Back button – history wiring present in mivhan, seder and hisur (browser test: hisur/test-back.py)
@@ -269,7 +269,7 @@ console.log('focus topics OK');
  a(all.size>500,'variety '+all.size);
  const Q=M.QUIZ;a.strictEqual(Q.date,null);a.strictEqual(Q.title,'מספרים מעורבים');a.deepStrictEqual(Q.items.slice(0,3),['mixadd','mixsub','fnl']);
  a(!/מבחן|מבדק|בוחן|רביעי/.test(Q.title+Q.what));
- a.deepStrictEqual(M.GROUPS.math[1][2].slice(3,7),['mixadd','mixsub','fnl','fnl:multi']);a(M.LABELS.mixsub&&M.HINTS.mixsub);
+ a.deepStrictEqual(M.GROUPS.math[1][2].slice(4,8),['mixadd','mixsub','fnl','fnl:multi']);a(M.LABELS.mixsub&&M.HINTS.mixsub);
  for(let k=0;k<100;k++){const s=M.session({exam:true,sec:'quiz',n:10,stats:{},prevKeys:[],review:[]});a.strictEqual(s.length,10);a(s.every(x=>['mixadd','mixsub','fnl','mixf','fops','fexp'].includes(x.topic)),s.map(x=>x.topic).join());}
  const H=require('fs').readFileSync(__dirname+'/index.html','utf8');a(H.includes('href="?section=mixsub"')&&H.indexOf('bQzMixsub')<H.indexOf('bQzFocus'));
  console.log('v15 mixsub OK',JSON.stringify({cnt,borrowShare:(br/tot).toFixed(2),unique:all.size}));}
@@ -309,11 +309,45 @@ console.log('focus topics OK');
  let needRed=0,nv=0;while(nv<300){const x=M.mkFracSub(nv%2?'diff':'same');if(!x)continue;nv++;if(g(x.raw[0],x.raw[1])>1)needRed++;}a(needRed>30,'fracsub reduce '+needRed);
  // home order: new block first (fracqty, fracword, fracsub), then «מספרים מעורבים»; sections reachable
  const H=require('fs').readFileSync(__dirname+'/index.html','utf8'),iq=H.indexOf('href="?section=fracqty"'),iw=H.indexOf('href="?section=fracword"'),is=H.indexOf('href="?section=fracsub"'),im=H.indexOf('id="quizBox"');
- a(iq>0&&iq<iw&&iw<is&&is<im,'home order');a(!bad.test(H.slice(H.indexOf('id="nowBox"'),im)));
- a.deepStrictEqual(M.GROUPS.math[1][2].slice(0,3),['fracqty','fracword','fracsub']);a(M.LABELS.fracqty&&M.HINTS.fracword&&M.SECN.fracsub);
+ a(iq>0&&iq<iw&&is>0&&is<im&&iw<im,'home order');a(!bad.test(H.slice(H.indexOf('id="nowBox"'),im)));
+ a.deepStrictEqual(M.GROUPS.math[1][2].slice(1,4),['fracqty','fracword','fracsub']);a(M.LABELS.fracqty&&M.HINTS.fracword&&M.SECN.fracsub);
  for(const t of ['fracqty','fracword','fracsub'])for(let k=0;k<50;k++){const s=M.session({only:t,n:10,stats:{},prevKeys:[],review:[]});a.strictEqual(s.length,10);s.forEach(x=>{chk(x);a.strictEqual(x.topic,t);});}
  console.log('v16 frac sections OK',JSON.stringify(stats),'needRed',needRed);}
 // v16b: the 3rd-try guide never contains the final answer (fracqty / fracword whole-number answers)
 for(let k=0;k<3000;k++){const x=k%2?M.mkFracQty(['warm','unit','own','step'][k%4]):M.mkFracWord('own',['part','rest'][k%4>>1]);if(!x)continue;
  const nums=t=>new Set((t.match(/\d+/g)||[]).map(Number)),pn=nums(x.prompt),gn=nums(x.guide.join(' '));a(pn.has(x.ans)||!gn.has(x.ans),'guide reveals '+x.prompt+' | '+x.guide.join(' / '));}
 console.log('v16b guide OK');
+
+// v17 (29.11): ?section=fcmp – comparing fractions (same denominator, same numerator, ½, whole, common denominator)
+{const g=M.gcd,lcm=M.lcm,bad=/מבחן|מבדק|בוחן/,cnt={},all=new Set();let pv=[],eqN=0;
+ const val=(p,q,r,s)=>p*s-r*q;
+ for(let k=0;k<200;k++){const s=M.session({exam:true,sec:'fcmp',prevKeys:pv,stats:{},review:[]});a.strictEqual(s.length,10);
+  a.strictEqual(new Set(s.map(x=>x.key)).size,10);a(!s.some(x=>pv.includes(x.key)),'repeat');
+  a.deepStrictEqual(s.slice(0,2).map(x=>x.sub),['den','num'],'warm');a(s.slice(2,6).every(x=>/^st-/.test(x.sub)&&x.stages.length===3),'guided');
+  a(s.slice(2,6).filter(x=>x.sub==='st-common').length>=3,'common emphasis');a(s.slice(6).every(x=>x.stages.length===1&&!/^st-/.test(x.sub)),'own');
+  a(s.slice(6).filter(x=>x.sub==='common').length>=2);a.strictEqual(s.filter(x=>x.ans==='שווים').length,1,'one equal case');
+  for(const x of s){chk(x);a.strictEqual(x.topic,'fcmpst');cnt[x.sub]=(cnt[x.sub]||0)+1;all.add(x.key);
+   const {m,a:[p,q],b:[r,t]}=x.cmp,d=val(p,q,r,t),fin=x.stages[x.stages.length-1];
+   a(p>0&&p<q&&r>0&&r<t&&q>=2&&q<=12&&t>=2&&t<=12,JSON.stringify(x.cmp));
+   a.strictEqual(fin.t,'choice');a.deepStrictEqual(fin.opts,['{'+p+'/'+q+'}','{'+r+'/'+t+'}','הם שווים']);a.strictEqual(fin.ans,d>0?0:d<0?1:2);
+   a.strictEqual(x.ans,d===0?'שווים':d>0?p+'/'+q:r+'/'+t);a.strictEqual(x.expr,p+'/'+q+' ? '+r+'/'+t);if(d===0)eqN++;
+   if(m==='den')a(q===t&&p!==r);if(m==='num')a(p===r&&q!==t);if(m==='half')a(2*p!==q&&2*r!==t&&(2*p>q)!==(2*r>t));if(m==='whole')a(q-p===t-r&&q!==t);
+   if(m==='common'){a(lcm(q,t)<=36);if(d)a(g(p,q)===1&&g(r,t)===1&&q!==t&&p!==r);}
+   if(x.sub==='st-common'){const L=lcm(q,t);a.strictEqual(x.stages[0].fields[0].want,L);a.deepStrictEqual(x.stages[1].fields.map(f=>f.want),[p*L/q,r*L/t]);a(/מכנה משותף/.test(x.prompt));}
+   if(x.sub==='st-half'){a.strictEqual(x.stages[0].ans,2*p>q?0:1);a.strictEqual(x.stages[1].ans,2*r>t?0:1);a(/חצי/.test(x.prompt));}
+   if(x.sub==='st-whole'){a.strictEqual(x.stages[0].fields[0].want,q-p);a.strictEqual(x.stages[1].fields[0].want,t-r);a(/שלם/.test(x.prompt));}
+   // help (hints + 3rd-try guide) never tells which is larger: no expanded numerators, no signs, and identical text for the swapped/reversed outcome
+   const help=x.guide.join(' ')+' '+x.hints.join(' ');a(!/[<>]/.test(help));a(!help.includes(fr2(p,q))&&!help.includes(fr2(r,t)),'help names a fraction: '+help);
+   if(m==='common'){const L=lcm(q,t);for(const e of [p*L/q+'/'+L,r*L/t+'/'+L])a(!help.includes(e),'help expands: '+help);}
+   a(!/גדול יותר מ|קטן יותר מ|שווים ל/.test(x.guide.join(' ').replace(/מונה גדול יותר – שבר גדול יותר|מכנה קטן יותר/g,'')),'guide verdict: '+x.guide.join(' / '));
+   a(!bad.test(JSON.stringify(x)));a(x.guide.length>=2&&x.hints.length>=2);
+   for(const st of x.stages){const tx=(st.q||'')+(st.opts||[]).join(' ');a(!/(^|[^{\d])\d+\/\d+(?![\d}])/.test(tx.replace(/\u2066|\u2069/g,'')),'raw fraction in title: '+tx);}}
+  pv=s.map(x=>x.key);}
+ a(all.size>400,'variety '+all.size);a.strictEqual(eqN,200);
+ for(let k=0;k<50;k++){const s=M.session({only:'fcmpst',n:10,stats:{},prevKeys:[],review:[]});a.strictEqual(s.length,10);s.forEach(chk);}
+ const H=require('fs').readFileSync(__dirname+'/index.html','utf8'),box=H.slice(H.indexOf('id="nowBox"'),H.indexOf('id="quizBox"'));
+ const ord=['section=fcmp"','section=fops"','section=fracsub"','section=fracqty"','section=fracword"'].map(z=>box.indexOf(z));a(ord.every((v,i)=>v>0&&(i===0||v>ord[i-1])),'now-box order '+ord);a(!bad.test(box));
+ a.strictEqual(M.GROUPS.math[1][2][0],'fcmpst');const gl=H.indexOf('href="?section=fcmp" style');a(gl>0&&gl<H.indexOf('href="?section=fracqty" style'),'group link first');
+ a(H.includes("PH(o)"),'options render fractions');
+ console.log('v17 fcmp OK',JSON.stringify({cnt,unique:all.size}));}
+function fr2(n,d){return n+'/'+d;}
