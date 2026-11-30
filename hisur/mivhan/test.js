@@ -318,36 +318,54 @@ for(let k=0;k<3000;k++){const x=k%2?M.mkFracQty(['warm','unit','own','step'][k%4
  const nums=t=>new Set((t.match(/\d+/g)||[]).map(Number)),pn=nums(x.prompt),gn=nums(x.guide.join(' '));a(pn.has(x.ans)||!gn.has(x.ans),'guide reveals '+x.prompt+' | '+x.guide.join(' / '));}
 console.log('v16b guide OK');
 
-// v17 (29.11): ?section=fcmp – comparing fractions (same denominator, same numerator, ½, whole, common denominator)
+// v18 (30.11): ?section=fcmp – the six rules from Orly's board «השוואת שברים»:
+// 1 מכנים זהים · 2 מונים זהים · 3 השוואה לחצי · 4 השוואה לשלם (one improper vs one proper) · 5 מכנה משותף · 6 הכי קרוב לשלם
 {const g=M.gcd,lcm=M.lcm,bad=/מבחן|מבדק|בוחן/,cnt={},all=new Set();let pv=[],eqN=0;
- const val=(p,q,r,s)=>p*s-r*q;
- for(let k=0;k<200;k++){const s=M.session({exam:true,sec:'fcmp',prevKeys:pv,stats:{},review:[]});a.strictEqual(s.length,10);
+ const val=(p,q,r,s)=>p*s-r*q,NAME={den:'מכנים זהים',num:'מונים זהים',half:'השוואה לחצי',over1:'השוואה לשלם',common:'מכנה משותף',close:'הכי קרוב לשלם'},NUM={den:1,num:2,half:3,over1:4,common:5,close:6};
+ for(let k=0;k<300;k++){const s=M.session({exam:true,sec:'fcmp',prevKeys:pv,stats:{},review:[]});a.strictEqual(s.length,10);
   a.strictEqual(new Set(s.map(x=>x.key)).size,10);a(!s.some(x=>pv.includes(x.key)),'repeat');
-  a.deepStrictEqual(s.slice(0,2).map(x=>x.sub),['den','num'],'warm');a(s.slice(2,6).every(x=>/^st-/.test(x.sub)&&x.stages.length===3),'guided');
-  a(s.slice(2,6).filter(x=>x.sub==='st-common').length>=3,'common emphasis');a(s.slice(6).every(x=>x.stages.length===1&&!/^st-/.test(x.sub)),'own');
-  a(s.slice(6).filter(x=>x.sub==='common').length>=2);a.strictEqual(s.filter(x=>x.ans==='שווים').length,1,'one equal case');
+  // order: warm-ups → guided → own
+  a.deepStrictEqual(s.slice(0,2).map(x=>x.sub),['den','num'],'warm');a(s.slice(0,2).every(x=>/^חימום/.test(x.prompt)&&x.stages.length===1));
+  a.deepStrictEqual(s.slice(2,6).map(x=>x.sub),['st-common','st-close','st-common','st-over1'],'guided');a(['st-half','st-num'].includes(s[6].sub));
+  a(s.slice(7).every(x=>x.stages.length===1&&!/^st-/.test(x.sub)),'own');a(s.slice(7).some(x=>x.sub==='common'));
+  const subs=s.map(x=>x.sub.replace(/^st-/,''));for(const r of ['close','num','over1'])a(subs.includes(r),'every round has rule '+r);
+  a(s.filter(x=>/common/.test(x.sub)).length>=3,'common emphasis');
+  a.strictEqual(s.filter(x=>x.ans==='שווים').length,1,'one equal case');a(s.filter(x=>x.ans==='שווים').every(x=>x.cmp.m==='common'),'equal only in common');
   for(const x of s){chk(x);a.strictEqual(x.topic,'fcmpst');cnt[x.sub]=(cnt[x.sub]||0)+1;all.add(x.key);
    const {m,a:[p,q],b:[r,t]}=x.cmp,d=val(p,q,r,t),fin=x.stages[x.stages.length-1];
-   a(p>0&&p<q&&r>0&&r<t&&q>=2&&q<=12&&t>=2&&t<=12,JSON.stringify(x.cmp));
+   a(NAME[m],'rule '+m);a(p>0&&r>0&&q>=2&&q<=12&&t>=2&&t<=12,JSON.stringify(x.cmp));
+   // fractions above 1 only in rule 4, and there exactly one
+   if(m==='over1'){a(((p>q)?1:0)+((r>t)?1:0)===1,'rule 4 one improper '+JSON.stringify(x.cmp));a(p%q!==0&&r%t!==0&&p<2*q&&r<2*t);}
+   else a(p<q&&r<t,'proper only '+JSON.stringify(x.cmp));
    a.strictEqual(fin.t,'choice');a.deepStrictEqual(fin.opts,['{'+p+'/'+q+'}','{'+r+'/'+t+'}','הם שווים']);a.strictEqual(fin.ans,d>0?0:d<0?1:2);
    a.strictEqual(x.ans,d===0?'שווים':d>0?p+'/'+q:r+'/'+t);a.strictEqual(x.expr,p+'/'+q+' ? '+r+'/'+t);if(d===0)eqN++;
-   if(m==='den')a(q===t&&p!==r);if(m==='num')a(p===r&&q!==t);if(m==='half')a(2*p!==q&&2*r!==t&&(2*p>q)!==(2*r>t));if(m==='whole')a(q-p===t-r&&q!==t);
+   if(m==='den')a(q===t&&p!==r);if(m==='num')a(p===r&&q!==t);if(m==='half')a(2*p!==q&&2*r!==t&&(2*p>q)!==(2*r>t));
+   if(m==='close'){a(q-p===t-r&&q!==t&&d!==0);a((q-p)*t<(t-r)*q===d>0,'rule 6: smaller missing part = larger fraction');}
    if(m==='common'){a(lcm(q,t)<=36);if(d)a(g(p,q)===1&&g(r,t)===1&&q!==t&&p!==r);}
-   if(x.sub==='st-common'){const L=lcm(q,t);a.strictEqual(x.stages[0].fields[0].want,L);a.deepStrictEqual(x.stages[1].fields.map(f=>f.want),[p*L/q,r*L/t]);a(/מכנה משותף/.test(x.prompt));}
-   if(x.sub==='st-half'){a.strictEqual(x.stages[0].ans,2*p>q?0:1);a.strictEqual(x.stages[1].ans,2*r>t?0:1);a(/חצי/.test(x.prompt));}
-   if(x.sub==='st-whole'){a.strictEqual(x.stages[0].fields[0].want,q-p);a.strictEqual(x.stages[1].fields[0].want,t-r);a(/שלם/.test(x.prompt));}
-   // help (hints + 3rd-try guide) never tells which is larger: no expanded numerators, no signs, and identical text for the swapped/reversed outcome
+   if(x.stages.length>1||x.sub.startsWith('st-'))a(x.prompt.includes('כלל '+NUM[m]+': «'+NAME[m]+'»'),'guided named by board rule: '+x.prompt);
+   if(x.sub==='st-common'){const L=lcm(q,t);a.strictEqual(x.stages[0].fields[0].want,L);a.deepStrictEqual(x.stages[1].fields.map(f=>f.want),[p*L/q,r*L/t]);a.strictEqual(x.stages.length,3);}
+   if(x.sub==='st-half'){a.strictEqual(x.stages[0].ans,2*p>q?1:0);a.strictEqual(x.stages[1].ans,2*r>t?1:0);a.strictEqual(x.stages.length,3);}
+   if(x.sub==='st-over1'){a.strictEqual(x.stages[0].ans,p>q?0:1);a.strictEqual(x.stages[1].ans,r>t?0:1);a.strictEqual(x.stages.length,3);}
+   if(x.sub==='st-num'){a.strictEqual(x.stages[0].ans,1);a.strictEqual(x.stages.length,2);}
+   if(x.sub==='st-close'){a.strictEqual(x.stages.length,4);a.strictEqual(x.stages[0].fields[0].want,q-p);a.strictEqual(x.stages[1].fields[0].want,t-r);
+    const c=x.stages[2];a.deepStrictEqual(c.opts,['{'+(q-p)+'/'+q+'}','{'+(t-r)+'/'+t+'}']);a.strictEqual(c.ans,(q-p)*t<(t-r)*q?0:1);a.strictEqual(c.ans,fin.ans,'missing-part step agrees with answer');}
+   // 2nd-try hint asks which board rule fits (guided items may name it), never which fraction is larger
+   a(/^איזה כלל מהלוח מתאים כאן\?/.test(x.hints[1]),'rule hint: '+x.hints[1]);for(const n of Object.values(NAME))a(x.hints[1].includes(n));
+   if(x.sub.startsWith('st-')||/^חימום/.test(x.prompt))a(x.hints[1].includes('כאן: «'+NAME[m]+'»'));else a(!/כאן:/.test(x.hints[1]),'own: rule not given');
+   // help (hints + 3rd-try guide) never tells which is larger
    const help=x.guide.join(' ')+' '+x.hints.join(' ');a(!/[<>]/.test(help));a(!help.includes(fr2(p,q))&&!help.includes(fr2(r,t)),'help names a fraction: '+help);
+   a(!help.includes(p+'/'+q)&&!help.includes(r+'/'+t)&&!help.includes((q-p)+'/'+q)&&!help.includes((t-r)+'/'+t),'help shows a fraction: '+help);
    if(m==='common'){const L=lcm(q,t);for(const e of [p*L/q+'/'+L,r*L/t+'/'+L])a(!help.includes(e),'help expands: '+help);}
-   a(!/גדול יותר מ|קטן יותר מ|שווים ל/.test(x.guide.join(' ').replace(/מונה גדול יותר – שבר גדול יותר|מכנה קטן יותר/g,'')),'guide verdict: '+x.guide.join(' / '));
+   a(!/גדול יותר מ|קטן יותר מ|שווים ל|ראשון|השני/.test(x.guide.join(' ')),'guide verdict: '+x.guide.join(' / '));
    a(!bad.test(JSON.stringify(x)));a(x.guide.length>=2&&x.hints.length>=2);
-   for(const st of x.stages){const tx=(st.q||'')+(st.opts||[]).join(' ');a(!/(^|[^{\d])\d+\/\d+(?![\d}])/.test(tx.replace(/\u2066|\u2069/g,'')),'raw fraction in title: '+tx);}}
+   for(const st of x.stages){for(const f of st.fields||[])for(const h of f.hints)a(!new RegExp('(^|\\D)'+f.want+'(\\D|$)').test(h),'field hint leaks '+f.want+': '+h);
+    const tx=(st.q||'')+(st.opts||[]).join(' ');a(!/(^|[^{\d])\d+\/\d+(?![\d}])/.test(tx.replace(/\u2066|\u2069/g,'')),'raw fraction in title: '+tx);}}
   pv=s.map(x=>x.key);}
- a(all.size>400,'variety '+all.size);a.strictEqual(eqN,200);
+ a(all.size>600,'variety '+all.size);a.strictEqual(eqN,300);for(const r of ['den','num','st-common','common','st-close','st-over1','st-half','st-num','half','close','over1'])a(cnt[r]>0,'seen '+r);
  for(let k=0;k<50;k++){const s=M.session({only:'fcmpst',n:10,stats:{},prevKeys:[],review:[]});a.strictEqual(s.length,10);s.forEach(chk);}
  const H=require('fs').readFileSync(__dirname+'/index.html','utf8'),box=H.slice(H.indexOf('id="nowBox"'),H.indexOf('id="quizBox"'));
  const ord=['section=fcmp"','section=fops"','section=fracsub"','section=fracqty"','section=fracword"'].map(z=>box.indexOf(z));a(ord.every((v,i)=>v>0&&(i===0||v>ord[i-1])),'now-box order '+ord);a(!bad.test(box));
- a.strictEqual(M.GROUPS.math[1][2][0],'fcmpst');const gl=H.indexOf('href="?section=fcmp" style');a(gl>0&&gl<H.indexOf('href="?section=fracqty" style'),'group link first');
+ a.strictEqual(M.GROUPS.math[1][2][0],'fcmpst');a.strictEqual(M.LABELS.fcmpst,'השוואת שברים – דרכים להשוואה','parent topic name unchanged');const gl=H.indexOf('href="?section=fcmp" style');a(gl>0&&gl<H.indexOf('href="?section=fracqty" style'),'group link first');
  a(H.includes("PH(o)"),'options render fractions');
- console.log('v17 fcmp OK',JSON.stringify({cnt,unique:all.size}));}
+ console.log('v18 fcmp (6 board rules) OK',JSON.stringify({cnt,unique:all.size}));}
 function fr2(n,d){return n+'/'+d;}

@@ -28,7 +28,7 @@ var HINTS={
  terms:["סכום – חיבור, הפרש – חיסור, מכפלה – כפל, מנה – חילוק.","בדקי את החישוב."],
  divis:["השתמשי בכלל ההתחלקות – אין צורך לחלק עד הסוף.","בדקי שוב: ספרת האחדות? סכום הספרות?"],
  prime:["ראשוני = רק 2 מחלקים: 1 והמספר עצמו.","נסי לחלק ב־2, 3, 5, 7."],
- fcmpst:["איזו דרך מתאימה? אותו מכנה, אותו מונה, השוואה לחצי או לשלם – ואם לא, מכנה משותף.","במכנה משותף: מרחיבות את שני השברים ומשוות את המונים."],
+ fcmpst:["בדקי מה זהה בשני השברים, או השווי לחצי או לשלם – ואם לא, מכנה משותף.","איזה כלל מהלוח מתאים כאן? מכנים זהים? מונים זהים? השוואה לחצי? השוואה לשלם? הכי קרוב לשלם? או מכנה משותף?"],
  fracqty:["קודם מחלקות את הכמות במכנה – כך יודעות כמה שווה חלק אחד.","ואז כופלות במונה: כמה חלקים לוקחים?"],
  fracword:["קראי לאט: מה שואלים? אילו מספרים יש בסיפור?","חלק מכמות: מחלקות במכנה וכופלות במונה. שברים: מכנה משותף, ובסוף מצמצמים."],
  fracsub:["מוצאות מכנה משותף ומרחיבות את שני השברים.","מחסירות רק את המונים – ובסוף מצמצמות."],
@@ -522,14 +522,17 @@ function fracSubSession(o){return planSession(o,"fracsub",[["warm"],["warm"],["s
 function mkFracQtyAny(){return mkFracQty(Math.random()<.3?"unit":"own");}
 function mkFracWordAny(){return mkFracWord("own");}
 function mkFracSubAny(){return mkFracSub(P(["diff","diff","same","one"]));}
-// ======== 29.11: comparing fractions (?section=fcmp) – same denominator, same numerator, compare to ½, compare to a whole, common denominator ========
-// Methods from Orly's video «דרכים להשוואת שברים» (description: מכנים זהים, מונים זהים, השוואה לחצי, השוואה לשלם) + common denominator (taught 29.11).
-var CMPM={den:"אותו מכנה",num:"אותו מונה",half:"השוואה לחצי",whole:"השוואה לשלם",common:"מכנה משותף"};
+// ======== 29.11 / 30.11: comparing fractions (?section=fcmp) – the six rules from Orly's board «השוואת שברים» (30.11) ========
+// 1 מכנים זהים · 2 מונים זהים · 3 השוואה לחצי · 4 השוואה לשלם (שבר גדול משלם מול שבר קטן משלם) · 5 מכנה משותף · 6 הכי קרוב לשלם (החלק החסר קטן יותר)
+var CMPM={den:"מכנים זהים",num:"מונים זהים",half:"השוואה לחצי",over1:"השוואה לשלם",common:"מכנה משותף",close:"הכי קרוב לשלם"};
+var CMPN={den:1,num:2,half:3,over1:4,common:5,close:6};
+var CMPRULE="איזה כלל מהלוח מתאים כאן? מכנים זהים? מונים זהים? השוואה לחצי? השוואה לשלם? הכי קרוב לשלם? או מכנה משותף?";
 function cmpPair(m,eq){var p,q,r,s,t,k1,k2;
  if(m==="den"){q=R(3,12);p=R(1,q-1);r=R(1,q-1);if(p===r)return null;s=q;}
  else if(m==="num"){p=R(1,5);q=R(p+1,12);s=R(p+1,12);if(q===s)return null;r=p;}
  else if(m==="half"){q=R(3,12);s=R(3,12);if(q===s)return null;p=R(1,q-1);r=R(1,s-1);if(2*p===q||2*r===s||(2*p>q)===(2*r>s))return null;if(p===r)return null;}
- else if(m==="whole"){var miss=Math.random()<.75?1:2;q=R(miss+2,12);s=R(miss+2,12);if(q===s)return null;p=q-miss;r=s-miss;if(gcd(p,q)!==1&&Math.random()<.7)return null;}
+ else if(m==="over1"){q=R(2,10);p=R(q+1,2*q-1);s=R(2,12);r=R(1,s-1);if(gcd(p,q)!==1||gcd(r,s)!==1&&Math.random()<.7)return null;}
+ else if(m==="close"){var miss=Math.random()<.75?1:2;q=R(miss+2,12);s=R(miss+2,12);if(q===s)return null;p=q-miss;r=s-miss;if(gcd(p,q)!==1&&Math.random()<.7)return null;}
  else{if(eq){var b=R(2,6),a=R(1,b-1);if(gcd(a,b)!==1)return null;k1=R(1,6);k2=R(1,6);if(k1===k2||b*k1>12||b*k2>12)return null;p=a*k1;q=b*k1;r=a*k2;s=b*k2;}
   else{q=R(2,12);s=R(2,12);if(q===s)return null;p=R(1,q-1);r=R(1,s-1);if(p===r||p*s===r*q)return null;if(gcd(p,q)!==1||gcd(r,s)!==1)return null;}
   if(lcm(q,s)>36)return null;}
@@ -537,29 +540,38 @@ function cmpPair(m,eq){var p,q,r,s,t,k1,k2;
  return [p,q,r,s];}
 function cmpOpts(p,q,r,s){return ["{"+fr(p,q)+"}","{"+fr(r,s)+"}","הם שווים"];}
 function cmpAns(p,q,r,s){var d=p*s-r*q;return d>0?0:d<0?1:2;}
-function cmpGuide(m,p,q,r,s){var L=lcm(q,s);
- if(m==="den")return ["דרך: "+CMPM.den+". לשני השברים אותו מכנה ("+q+") – כל החלקים באותו גודל.","משוות רק את המונים: יותר חלקים – שבר גדול יותר."];
- if(m==="num")return ["דרך: "+CMPM.num+". בשני השברים לוקחות אותו מספר חלקים ("+p+").","ככל שהמכנה קטן יותר, מחלקים לפחות חלקים – וכל חלק גדול יותר."];
- if(m==="half")return ["דרך: "+CMPM.half+". חצי זה כשהמונה הוא בדיוק חצי מהמכנה.","בודקות כל שבר לבד: המונה יותר מחצי המכנה, או פחות?","שבר שיותר מחצי – גדול משבר שפחות מחצי."];
- if(m==="whole")return ["דרך: "+CMPM.whole+". בודקות כמה חסר לכל שבר כדי להגיע לשלם.","למי שחסר חלק קטן יותר – הוא קרוב יותר לשלם, ולכן גדול יותר."];
- return ["דרך: "+CMPM.common+". מוצאות מכנה משותף ל־"+q+" ול־"+s+": "+L+".","מרחיבות את שני השברים למכנה "+L+" (כופלות מונה ומכנה באותו מספר).","משוות את המונים: מונה גדול יותר – שבר גדול יותר. מונים שווים – השברים שווים."];}
-function mkFcmpSt(kind,m,eq){if(!m)m=P(["common","common","den","num","half","whole"]);if(kind==="step"&&(m==="den"||m==="num"))return null;var z=cmpPair(m,eq);if(!z)return null;
+function cmpName(m){return "כלל "+CMPN[m]+": «"+CMPM[m]+"»";}
+function cmpGuide(m,p,q,r,s){var L=lcm(q,s),N=cmpName(m)+".";
+ if(m==="den")return [N+" לשני השברים אותו מכנה ("+q+") – כל החלקים באותו גודל.","כשהמכנים זהים, השבר הגדול הוא בעל המונה הגדול יותר. משוות את המונים."];
+ if(m==="num")return [N+" בשני השברים לוקחות אותו מספר חלקים ("+p+").","כשהמונים זהים, השבר הגדול הוא בעל המכנה הקטן יותר: פחות חלקים – וכל חלק גדול יותר."];
+ if(m==="half")return [N+" חצי זה כשהמונה הוא בדיוק חצי מהמכנה.","בודקות כל שבר לבד: האם הוא קטן מחצי או גדול מחצי?","שבר שגדול מחצי – גדול משבר שקטן מחצי."];
+ if(m==="over1")return [N+" שבר שהמונה שלו גדול מהמכנה – גדול משלם. שבר שהמונה שלו קטן מהמכנה – קטן משלם.","בודקות כל שבר: גדול משלם או קטן משלם? שבר שגדול משלם – גדול משבר שקטן משלם."];
+ if(m==="close")return [N+" בודקות כמה חסר לכל שבר כדי להגיע לשלם.","משוות את החלקים החסרים (כמו בכלל מונים זהים). למי שחסר חלק קטן יותר – הוא הכי קרוב לשלם, ולכן גדול יותר."];
+ return [N+" מוצאות מכנה משותף ל־"+q+" ול־"+s+": "+L+".","מרחיבות את שני השברים למכנה "+L+" (כופלות מונה ומכנה באותו מספר) – עכשיו המכנים זהים.","משוות את המונים: מונה גדול יותר – שבר גדול יותר. מונים שווים – השברים שווים."];}
+var CMPH1={den:"המכנים זהים – משווים רק את המונים.",num:"המונים זהים – בדקי את המכנים: מכנה קטן יותר = חלקים גדולים יותר.",half:"השווי כל שבר לחצי: המונה יותר או פחות מחצי המכנה?",over1:"בדקי כל שבר: המונה גדול מהמכנה (גדול משלם) או קטן ממנו (קטן משלם)?",close:"כמה חסר לכל שבר עד שלם? חסר פחות = קרוב יותר לשלם.",common:"מוצאות מכנה משותף, מרחיבות, ומשוות את המונים. ייתכן שהשברים שווים."};
+function mkFcmpSt(kind,m,eq){if(!m)m=P(["common","common","den","num","half","over1","close"]);var z=cmpPair(m,eq);if(!z)return null;
  var p=z[0],q=z[1],r=z[2],s=z[3],A="{"+fr(p,q)+"}",B="{"+fr(r,s)+"}",an=cmpAns(p,q,r,s),op=cmpOpts(p,q,r,s),L=lcm(q,s);
- var fin={t:"choice",q:"",opts:op,ans:an},pr=P(["איזה שבר גדול יותר?","מי גדול יותר?"]);
- var it={topic:"fcmpst",sub:kind==="step"?"st-"+m:m,prompt:kind==="warm"?"חימום – "+pr:pr,expr:fr(p,q)+" ? "+fr(r,s),ans:an===2?"שווים":fr([p,r][an],[q,s][an]),stages:[fin],key:"fx"+[fr(p,q),fr(r,s)].sort().join("|"),cmp:{m:m,a:[p,q],b:[r,s]},guide:cmpGuide(m,p,q,r,s),
-  hints:m==="den"?["המכנים שווים – משווים רק את המונים.","יותר חלקים מאותו גודל – יותר גדול."]:m==="num"?["המונים שווים – בדקי את המכנים.","מכנה קטן יותר = חלקים גדולים יותר."]:m==="half"?["השווי כל שבר לחצי: המונה יותר או פחות מחצי המכנה?","שבר שיותר מחצי גדול משבר שפחות מחצי."]:m==="whole"?["כמה חסר לכל שבר עד שלם?","חסר פחות = קרוב יותר לשלם = גדול יותר."]:["מוצאות מכנה משותף, מרחיבות, ומשוות את המונים.","ייתכן שהשברים שווים – בדקי את המונים אחרי ההרחבה."]};
- if(kind==="step"){var H=["בדקי שוב את השלב הזה, לאט – אפשר להיעזר בלוח הכפל.","עוד ניסיון אחד – מה השלב מבקש בדיוק?"];it.hints=H;it.prompt="נשווה צעד אחר צעד – בדרך: "+CMPM[m]+".";
-  if(m==="common"){fin.q="שלב 3: משוות את המונים – איזה שבר גדול יותר?";
-   it.stages=[{t:"fields",q:"שלב 1: מה המכנה המשותף הקטן ביותר של "+q+" ו־"+s+"?",fields:[{lab:"מכנה־משותף",want:L,hints:["כתבי את הכפולות של "+Math.max(q,s)+": איזו מהן מתחלקת גם ב־"+Math.min(q,s)+"?","המכנה המשותף הקטן ביותר מתחלק גם ב־"+q+" וגם ב־"+s+"."]}]},
-    {t:"fields",q:"שלב 2: מרחיבות את שני השברים למכנה "+L+":",fields:[{lab:fr(p,q)+" = □/"+L,want:p*L/q,hints:["בכמה כופלים את "+q+" כדי לקבל "+L+"? באותו מספר כופלים את המונה.","הרחבה: כופלים מונה ומכנה באותו מספר."]},{lab:fr(r,s)+" = □/"+L,want:r*L/s,hints:["בכמה כופלים את "+s+" כדי לקבל "+L+"? באותו מספר כופלים את המונה.","הרחבה: כופלים מונה ומכנה באותו מספר."]}]},fin];}
-  else if(m==="half"){var hs=function(x,d,n){return {t:"choice",q:"שלב "+n+": "+"{"+fr(x,d)+"}"+" – יותר מחצי או פחות מחצי? (חצי של "+d+" זה "+(d%2?Math.floor(d/2)+" וחצי":d/2)+")",opts:["יותר מחצי","פחות מחצי"],ans:2*x>d?0:1};};
-   fin.q="שלב 3: אז איזה שבר גדול יותר?";it.stages=[hs(p,q,1),hs(r,s,2),fin];}
-  else{fin.q="שלב 3: למי חסר פחות עד השלם? איזה שבר גדול יותר?";
-   it.stages=[{t:"fields",q:"שלב 1: כמה חסר ל־"+A+" כדי להגיע לשלם?",fields:[{lab:"□/"+q,want:q-p,hints:["שלם אחד = "+fr(q,q)+". כמה חסר מ־"+p+" עד "+q+"?","בדקי את החיסור."]}]},
-    {t:"fields",q:"שלב 2: כמה חסר ל־"+B+" כדי להגיע לשלם?",fields:[{lab:"□/"+s,want:s-r,hints:["שלם אחד = "+fr(s,s)+". כמה חסר מ־"+r+" עד "+s+"?","בדקי את החיסור."]}]},fin];}}
+ var XH=["בכמה כופלים את המכנה כדי לקבל את המכנה המשותף? באותו מספר כופלים את המונה.","הרחבה: כופלים מונה ומכנה באותו מספר."],MH=["שלם אחד = כל החלקים (המונה שווה למכנה). כמה חלקים חסרים עד שלם?","חיסור: המכנה פחות המונה."],fin={t:"choice",q:"",opts:op,ans:an},pr=P(["איזה שבר גדול יותר?","מי גדול יותר?"]);
+ var it={topic:"fcmpst",sub:kind==="step"?"st-"+m:m,prompt:kind==="warm"?"חימום – "+cmpName(m)+": "+pr:pr,expr:fr(p,q)+" ? "+fr(r,s),ans:an===2?"שווים":fr([p,r][an],[q,s][an]),stages:[fin],key:"fx"+[fr(p,q),fr(r,s)].sort().join("|"),cmp:{m:m,a:[p,q],b:[r,s]},guide:cmpGuide(m,p,q,r,s),
+  hints:[CMPH1[m],CMPRULE+(kind==="own"?"":" כאן: «"+CMPM[m]+"».")]};
+ if(kind==="step"){it.prompt="נשווה צעד אחר צעד – "+cmpName(m)+".";
+  var half=function(x,d,n){return {t:"choice",q:"שלב "+n+": {"+fr(x,d)+"} – קטן מחצי או גדול מחצי? (חצי של "+d+" זה "+(d%2?Math.floor(d/2)+" וחצי":d/2)+")",opts:["קטן מחצי","גדול מחצי"],ans:2*x>d?1:0};};
+  var one=function(x,d,n){return {t:"choice",q:"שלב "+n+": {"+fr(x,d)+"} – גדול משלם או קטן משלם?",opts:["גדול משלם","קטן משלם"],ans:x>d?0:1};};
+  if(m==="common"){fin.q="שלב 3: עכשיו המכנים זהים – משוות את המונים. איזה שבר גדול יותר?";
+   it.stages=[{t:"fields",q:"שלב 1: מה המכנה המשותף הקטן ביותר של "+q+" ו־"+s+"?",fields:[{lab:"מכנה־משותף",want:L,hints:["כתבי את הכפולות של המכנה הגדול: איזו מהן מתחלקת גם במכנה הקטן?","המכנה המשותף הקטן ביותר מתחלק בשני המכנים."]}]},
+    {t:"fields",q:"שלב 2: מרחיבות את שני השברים למכנה "+L+":",fields:[{lab:fr(p,q)+" = □/"+L,want:p*L/q,hints:XH},{lab:fr(r,s)+" = □/"+L,want:r*L/s,hints:XH}]},fin];}
+  else if(m==="half"){fin.q="שלב 3: אז איזה שבר גדול יותר?";it.stages=[half(p,q,1),half(r,s,2),fin];}
+  else if(m==="over1"){fin.q="שלב 3: אז איזה שבר גדול יותר?";it.stages=[one(p,q,1),one(r,s,2),fin];}
+  else if(m==="close"){fin.q="שלב 4: אז איזה שבר הכי קרוב לשלם – וגדול יותר?";var mq=q-p,ms=s-r;
+   it.stages=[{t:"fields",q:"שלב 1: כמה חסר ל־"+A+" כדי להגיע לשלם?",fields:[{lab:"□/"+q,want:mq,hints:MH}]},
+    {t:"fields",q:"שלב 2: כמה חסר ל־"+B+" כדי להגיע לשלם?",fields:[{lab:"□/"+s,want:ms,hints:MH}]},
+    {t:"choice",q:"שלב 3: איזה חלק חסר קטן יותר?",opts:["{"+fr(mq,q)+"}","{"+fr(ms,s)+"}"],ans:mq*s<ms*q?0:1},fin];}
+  else if(m==="den"){fin.q="שלב 2: כשהמכנים זהים, השבר הגדול הוא בעל המונה הגדול יותר. איזה שבר גדול יותר?";it.stages=[{t:"choice",q:"שלב 1: מה זהה בשני השברים?",opts:["המכנים","המונים"],ans:0},fin];}
+  else{fin.q="שלב 2: כשהמונים זהים, השבר הגדול הוא בעל המכנה הקטן יותר. איזה שבר גדול יותר?";it.stages=[{t:"choice",q:"שלב 1: מה זהה בשני השברים?",opts:["המכנים","המונים"],ans:1},fin];}}
  return it;}
-function fcmpSession(o){var eqAt,plan=[["warm","den"],["warm","num"],["step","common"],["step","common"],["step",P(["half","whole"])],["step","common"],["own","common"],["own","common"],["own",P(["den","num"])],["own",P(["half","whole"])]];
- var fixed=plan.slice(0,6),own=shuf(plan.slice(6));plan=fixed.concat(own);var ci=[];plan.forEach(function(k,i){if(i>=2&&k[1]==="common")ci.push(i);});eqAt=P(ci);plan[eqAt]=plan[eqAt].concat([true]);
+function fcmpSession(o){var pool=shuf(["den","num","half","close","over1"]).slice(0,2);
+ var plan=[["warm","den"],["warm","num"],["step","common"],["step","close"],["step","common"],["step","over1"],["step",P(["half","num"])],["own","common"],["own",pool[0]],["own",pool[1]]];
+ var fixed=plan.slice(0,7),own=shuf(plan.slice(7));plan=fixed.concat(own);var ci=[];plan.forEach(function(k,i){if(k[1]==="common")ci.push(i);});var e=P(ci);plan[e]=plan[e].concat([true]);
  return planSession(o,"fcmpst",plan,mkFcmpSt,function(a){return a;});}
 function mkFcmpStAny(){return mkFcmpSt("own",null,Math.random()<.15);}
 // ======== subtracting mixed numbers (?section=mixsub, 25.11) – borrow a whole when the first fraction is smaller ========
