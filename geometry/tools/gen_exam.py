@@ -583,6 +583,178 @@ tree = ('<rect x="100" y="8" width="120" height="34" rx="12" fill="#f1ecff" stro
         '<g stroke="#333" stroke-width="2"><line x1="140" y1="42" x2="85" y2="78"/><line x1="180" y1="42" x2="235" y2="78"/><line x1="85" y1="112" x2="140" y2="148"/><line x1="235" y1="112" x2="180" y2="148"/></g>')
 add("family", SK_FAM, "בעץ המשפחה של המרובעים, מי נמצא גם מתחת למעוין וגם מתחת למלבן?", ["ריבוע", "טרפז", "מקבילית", "משולש"], "ריבוע", wrap(tree, 320, 190, 320))
 
+# ================================================================ straight angle (זווית שטוחה) + angle kinds
+SK_KIND = "זוויות: חדה, ישרה, קהה, שטוחה"
+def kind4(d):
+    if abs(d-180) < 1e-9: return "שטוחה"
+    if abs(d-90) < 1e-9: return "ישרה"
+    return "חדה" if d < 90 else "קהה"
+def one_angle(deg, box, rot=0, arm=None):
+    """a single angle (vertex dot, two rays, arc; right-angle square at 90) inside box."""
+    x0, y0, w, h = box
+    r = arm or min(w*0.42, h*0.8)
+    t1, t2 = math.radians(rot), math.radians(rot+deg)
+    cx = x0 + w/2 - r*(math.cos(t1)+math.cos(t2))/4
+    cy = y0 + h*0.62 + r*(math.sin(t1)+math.sin(t2))/4
+    if deg == 180: cy = y0 + h*0.62
+    p1 = (cx+r*math.cos(t1), cy-r*math.sin(t1)); p2 = (cx+r*math.cos(t2), cy-r*math.sin(t2))
+    o = ['<polyline points="%s,%s %s,%s %s,%s" fill="none" stroke="#333" stroke-width="2.6" stroke-linecap="round"/>' % (f(p1[0]), f(p1[1]), f(cx), f(cy), f(p2[0]), f(p2[1]))]
+    if abs(deg-90) < 1e-9:
+        s_ = 12; u = (math.cos(t1), -math.sin(t1)); v = (math.cos(t2), -math.sin(t2))
+        o.append('<polyline points="%s,%s %s,%s %s,%s" fill="none" stroke="#333" stroke-width="1.8"/>' % (
+            f(cx+u[0]*s_), f(cy+u[1]*s_), f(cx+u[0]*s_+v[0]*s_), f(cy+u[1]*s_+v[1]*s_), f(cx+v[0]*s_), f(cy+v[1]*s_)))
+    else:
+        ar = 18; a1 = (cx+ar*math.cos(t1), cy-ar*math.sin(t1)); a2 = (cx+ar*math.cos(t2), cy-ar*math.sin(t2))
+        o.append('<path d="M%s,%s A%d,%d 0 %d 0 %s,%s" fill="none" stroke="%s" stroke-width="3"/>' % (f(a1[0]), f(a1[1]), ar, ar, 1 if deg > 180 else 0, f(a2[0]), f(a2[1]), ARC))
+    o.append('<circle cx="%s" cy="%s" r="3.5" fill="#333"/>' % (f(cx), f(cy)))
+    return "".join(o)
+def angle_panels(degs, rots):
+    W, H = 320, 220; cw, ch = W/2, H/2; o = []
+    for k, (d, ro) in enumerate(zip(degs, rots)):
+        r_, c = divmod(k, 2); x0 = W-(c+1)*cw
+        o.append('<rect x="%s" y="%s" width="%s" height="%s" rx="10" fill="#fffdfa" stroke="#efe7e0"/>' % (f(x0+2), f(r_*ch+2), f(cw-4), f(ch-4)))
+        o.append('<circle cx="%s" cy="%s" r="10" fill="#33303c"/><text x="%s" y="%s" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">%d</text>' % (
+            f(x0+cw-16), f(r_*ch+15), f(x0+cw-16), f(r_*ch+19.5), k+1))
+        o.append(one_angle(d, (x0+10, r_*ch+18, cw-20, ch-26), ro, arm=52))
+    return wrap("".join(o), W, H, 320)
+KOPTS = ["חדה", "ישרה", "קהה", "שטוחה"]
+for d, ro in [(180, 0), (180, 20), (180, -15), (150, 0), (90, 30), (40, 10), (120, -20), (180, 90)]:
+    add("angles", SK_KIND, "מה סוג הזווית בציור?", KOPTS, kind4(d), wrap(one_angle(d, (20, 10, 240, 170), ro, arm=90), 280, 200))
+for want, degs, rots in [("שטוחה", [150, 180, 90, 60], [0, 0, 10, 0]), ("שטוחה", [120, 90, 45, 180], [0, 20, 0, 25]),
+                         ("קהה", [180, 130, 90, 30], [0, 0, 0, 20]), ("ישרה", [60, 150, 90, 180], [0, 0, 25, 0]),
+                         ("חדה", [100, 180, 90, 35], [0, 0, 0, 15])]:
+    assert [kind4(d) for d in degs].count(want) == 1
+    ans = [kind4(d) for d in degs].index(want)+1
+    add("angles", SK_KIND, "באיזה סרטוט יש זווית %s?" % want, ["סרטוט %d" % i for i in range(1, 5)], "סרטוט %d" % ans, angle_panels(degs, rots))
+add("angles", SK_KIND, "כמה מעלות יש בזווית שטוחה?", [DEG(180), DEG(90), DEG(360), DEG(100)], DEG(180))
+add("angles", SK_KIND, "כמה מעלות יש בזווית ישרה?", [DEG(90), DEG(180), DEG(45), DEG(100)], DEG(90))
+add("angles", SK_KIND, "זווית שטוחה שווה ל…", ["2 זוויות ישרות", "זווית ישרה אחת", "3 זוויות ישרות", "זווית חדה"], "2 זוויות ישרות")
+add("angles", SK_KIND, "איך נראית זווית שטוחה?", ["שתי השוקיים יוצרות קו ישר אחד", "יש ריבוע קטן בפינה", "היא צרה וחדה", "היא קצת יותר גדולה מזווית ישרה"], "שתי השוקיים יוצרות קו ישר אחד")
+add("angles", SK_KIND, "זווית של %s היא זווית…" % DEG(120), ["קהה", "חדה", "ישרה", "שטוחה"], "קהה")
+add("angles", SK_KIND, "זווית של %s היא זווית…" % DEG(30), ["חדה", "קהה", "ישרה", "שטוחה"], "חדה")
+for sizes, names in [([180, 45, 120, 90], ["א", "ב", "ג", "ד"]), ([90, 180, 30, 135], ["ה", "ו", "ז", "ח"])]:
+    srt = [nm for _, nm in sorted(zip(sizes, names))]
+    right = ", ".join(srt); rev = ", ".join(reversed(srt))
+    sw1 = srt[:]; sw1[2], sw1[3] = sw1[3], sw1[2]; sw2 = srt[:]; sw2[0], sw2[1] = sw2[1], sw2[0]
+    add("angles", SK_ORD, "סדרי את הזוויות מהקטנה לגדולה:", [right, rev, ", ".join(sw1), ", ".join(sw2)], right, angle_svg(sizes, names))
+    big = names[sizes.index(max(sizes))]
+    add("angles", SK_ORD, "איזו זווית היא הגדולה ביותר?", ["∢" + x for x in names], "∢" + big, angle_svg(sizes, names))
+
+# ================================================================ triangles (by angles + by sides, double naming)
+SK_TA = "משולשים: לפי זוויות"; SK_TS = "משולשים: לפי צלעות"; SK_TD = "משולשים: שם לפי זוויות וצלעות"
+def tri_angle(T, i):
+    u, v = vec(T[i], T[i-1]), vec(T[i], T[(i+1) % 3])
+    return math.degrees(math.acos(max(-1, min(1, dot(u, v)/(norm(u)*norm(v))))))
+def tri_class(T):
+    A = [tri_angle(T, i) for i in range(3)]; Ls = [norm(vec(T[i], T[(i+1) % 3])) for i in range(3)]
+    mx = max(A)
+    assert abs(mx-90) < 1e-6 or abs(mx-90) > 12, A           # never "almost right"
+    ka = "ישר־זווית" if abs(mx-90) < 1e-6 else ("קהה־זווית" if mx > 90 else "חד־זווית")
+    eqp = sum(eq(Ls[i], Ls[j]) for i in range(3) for j in range(i+1, 3))
+    if eqp == 0: assert min(abs(Ls[i]-Ls[j]) for i in range(3) for j in range(i+1, 3)) > 0.09*max(Ls), Ls  # clearly different
+    ks = "שווה צלעות" if eqp == 3 else ("שווה שוקיים" if eqp == 1 else "שונה צלעות")
+    return ka, ks, A, Ls
+def tri_from_angles(a, b, base=1.0, rot=0):
+    """triangle with base angles a (left) and b (right), y-down; rotated by rot degrees."""
+    c = 180-a-b; L1 = base*math.sin(math.radians(b))/math.sin(math.radians(c))
+    P = [(0.0, 0.0), (base, 0.0), (L1*math.cos(math.radians(a)), -L1*math.sin(math.radians(a)))]
+    t = math.radians(rot)
+    return [(x*math.cos(t)-y*math.sin(t), x*math.sin(t)+y*math.cos(t)) for x, y in P]
+def tri_svg(T, fill=0, box=(0, 0, 280, 210), W=280, H=210, inner=False):
+    x0, y0, w, h = box; pad = 26
+    xs = [p[0] for p in T]; ys = [p[1] for p in T]
+    sc = min((w-2*pad)/(max(xs)-min(xs)), (h-2*pad)/(max(ys)-min(ys)))
+    cx, cy = (max(xs)+min(xs))/2, (max(ys)+min(ys))/2
+    p = [(x0+w/2+(x-cx)*sc, y0+h/2+(y-cy)*sc) for x, y in T]
+    o = ['<polygon points="%s" fill="%s" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>' % (" ".join(f(a)+","+f(b) for a, b in p), FILLS[fill % 5])]
+    ka, ks, A, Ls = tri_class(T)
+    # equal-side ticks: group equal sides
+    groups = [0, 0, 0]
+    if ks == "שווה צלעות": groups = [1, 1, 1]
+    elif ks == "שווה שוקיים":
+        for i in range(3):
+            for j in range(i+1, 3):
+                if eq(Ls[i], Ls[j]): groups[i] = groups[j] = 1
+    for i, k in enumerate(groups):
+        if not k: continue
+        (x1, y1), (x2, y2) = p[i], p[(i+1) % 3]
+        Ln = math.hypot(x2-x1, y2-y1); nx, ny = -(y2-y1)/Ln, (x2-x1)/Ln; mx, my = (x1+x2)/2, (y1+y2)/2
+        o.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#333" stroke-width="2"/>' % (f(mx-nx*7), f(my-ny*7), f(mx+nx*7), f(my+ny*7)))
+    for i in range(3):
+        if abs(A[i]-90) < 1e-6:
+            V = p[i]; a, b = p[i-1], p[(i+1) % 3]
+            u = vec(V, a); v = vec(V, b); u = (u[0]/norm(u), u[1]/norm(u)); v = (v[0]/norm(v), v[1]/norm(v)); s_ = 12
+            o.append('<polyline points="%s,%s %s,%s %s,%s" fill="none" stroke="#333" stroke-width="1.8"/>' % (
+                f(V[0]+u[0]*s_), f(V[1]+u[1]*s_), f(V[0]+u[0]*s_+v[0]*s_), f(V[1]+u[1]*s_+v[1]*s_), f(V[0]+v[0]*s_), f(V[1]+v[1]*s_)))
+    return "".join(o) if inner else wrap("".join(o), W, H)
+TRIS = [  # (base angles a, b, rotation) — intended class is verified by tri_class
+    (60, 60, 0), (60, 60, 180), (60, 60, 15),                 # חד־זווית, שווה צלעות
+    (70, 70, 0), (65, 65, 180), (75, 75, 90),                 # חד־זווית, שווה שוקיים
+    (45, 45, 0), (45, 45, 180), (45, 45, 45),                 # ישר־זווית, שווה שוקיים
+    (30, 30, 0), (25, 25, 180), (35, 35, 20),                 # קהה־זווית, שווה שוקיים
+    (45, 75, 0), (60, 75, 160), (45, 60, 10),                 # חד־זווית, שונה צלעות
+    (90, 35, 0), (90, 55, 180), (30, 60, 0),                  # ישר־זווית, שונה צלעות
+    (20, 40, 0), (25, 50, 180), (110, 40, 0),                 # קהה־זווית, שונה צלעות
+]
+POSSIBLE = ["חד־זווית ושווה צלעות", "חד־זווית ושווה שוקיים", "ישר־זווית ושווה שוקיים", "קהה־זווית ושווה שוקיים",
+            "חד־זווית ושונה צלעות", "ישר־זווית ושונה צלעות", "קהה־זווית ושונה צלעות"]
+IMPOSSIBLE = ["ישר־זווית ושווה צלעות", "קהה־זווית ושווה צלעות"]
+import random as _r
+_rng = _r.Random(41)
+seen_kind = {}
+for n, (a, b, ro) in enumerate(TRIS):
+    T = tri_from_angles(a, b, rot=ro); ka, ks, A, Ls = tri_class(T)
+    full = ka + " ו" + ks
+    assert full in POSSIBLE, full
+    k = seen_kind.get(full, 0); seen_kind[full] = k+1
+    svg = tri_svg(T, n)
+    if k == 0:
+        add("tri", SK_TA, "איך נקרא המשולש לפי הזוויות?", ["חד־זווית", "ישר־זווית", "קהה־זווית"], ka, svg)
+    if k == 1:
+        add("tri", SK_TS, "איך נקרא המשולש לפי הצלעות? (שימי לב לסימנים)", ["שווה צלעות", "שווה שוקיים", "שונה צלעות"], ks, svg)
+    # double name on every figure; distractors: other POSSIBLE names, never an impossible one,
+    # and for an equilateral never "שווה שוקיים" (not wrong, just not the exact name)
+    pool = [x for x in POSSIBLE if x != full and not (ks == "שווה צלעות" and x == "חד־זווית ושווה שוקיים")]
+    same_a = [x for x in pool if x.startswith(ka)]; same_s = [x for x in pool if x.endswith(ks)]
+    d = (same_a[:1] + same_s[:1]); rest = [x for x in pool if x not in d]; _rng.shuffle(rest)
+    opts = [full] + d + rest[:3-len(d)]
+    add("tri", SK_TD, "כתבי את שם המשולש לפי הזוויות ולפי הצלעות. איזה שם מתאים?", opts, full, svg)
+# facts / words
+add("tri", SK_TD, "איזה משולש אי אפשר לסרטט?", ["ישר־זווית ושווה צלעות", "ישר־זווית ושווה שוקיים", "קהה־זווית ושווה שוקיים", "חד־זווית ושווה צלעות"], "ישר־זווית ושווה צלעות")
+add("tri", SK_TD, "איזה משולש אי אפשר לסרטט?", ["קהה־זווית ושווה צלעות", "קהה־זווית ושונה צלעות", "ישר־זווית ושונה צלעות", "חד־זווית ושווה שוקיים"], "קהה־זווית ושווה צלעות")
+add("tri", SK_TD, "במשולש יש זווית של %s ושתי צלעות שוות. מה שמו?" % DEG(90), ["ישר־זווית ושווה שוקיים", "ישר־זווית ושונה צלעות", "חד־זווית ושווה שוקיים", "קהה־זווית ושווה שוקיים"], "ישר־זווית ושווה שוקיים")
+add("tri", SK_TD, "במשולש יש זווית קהה, וכל הצלעות באורכים שונים. מה שמו?", ["קהה־זווית ושונה צלעות", "קהה־זווית ושווה שוקיים", "חד־זווית ושונה צלעות", "ישר־זווית ושונה צלעות"], "קהה־זווית ושונה צלעות")
+add("tri", SK_TD, "במשולש כל שלוש הצלעות שוות. מה שמו המלא?", ["חד־זווית ושווה צלעות", "ישר־זווית ושונה צלעות", "קהה־זווית ושווה שוקיים", "חד־זווית ושונה צלעות"], "חד־זווית ושווה צלעות")
+add("tri", SK_TA, "במשולש שווה צלעות, כל הזוויות הן…", ["חדות", "ישרות", "קהות", "שטוחות"], "חדות")
+add("tri", SK_TA, "כמה זוויות ישרות יכולות להיות במשולש?", ["לכל היותר אחת", "שתיים", "שלוש", "ארבע"], "לכל היותר אחת")
+add("tri", SK_TA, "במשולש ישר־זווית, שתי הזוויות האחרות הן תמיד…", ["חדות", "ישרות", "קהות", "שטוחות"], "חדות")
+add("tri", SK_TS, "משולש שיש בו בדיוק שתי צלעות שוות נקרא…", ["שווה שוקיים", "שווה צלעות", "שונה צלעות"], "שווה שוקיים")
+add("tri", SK_TS, "משולש שכל הצלעות שלו באורכים שונים נקרא…", ["שונה צלעות", "שווה שוקיים", "שווה צלעות"], "שונה צלעות")
+# which sketch
+def tri_panels(Ts):
+    W, H = 320, 230; cw, ch = W/2, H/2; o = []
+    for k, T in enumerate(Ts):
+        r_, c = divmod(k, 2); x0 = W-(c+1)*cw
+        o.append('<rect x="%s" y="%s" width="%s" height="%s" rx="10" fill="none" stroke="#efe7e0"/>' % (f(x0+2), f(r_*ch+2), f(cw-4), f(ch-4)))
+        o.append('<circle cx="%s" cy="%s" r="10" fill="#33303c"/><text x="%s" y="%s" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">%d</text>' % (
+            f(x0+cw-16), f(r_*ch+15), f(x0+cw-16), f(r_*ch+19.5), k+1))
+        o.append(tri_svg(T, k, box=(x0+4, r_*ch+16, cw-8, ch-18), inner=True))
+    return wrap("".join(o), W, H, 320)
+for want, specs in [("ישר־זווית ושווה שוקיים", [(60, 60, 0), (45, 45, 0), (90, 35, 0), (30, 30, 0)]),
+                    ("קהה־זווית ושווה שוקיים", [(30, 30, 0), (70, 70, 0), (20, 40, 0), (45, 45, 180)]),
+                    ("חד־זווית ושווה צלעות", [(70, 70, 0), (45, 75, 0), (60, 60, 0), (45, 45, 0)]),
+                    ("ישר־זווית ושונה צלעות", [(45, 45, 0), (45, 75, 0), (25, 25, 180), (90, 35, 0)])]:
+    Ts = [tri_from_angles(a, b, rot=ro) for a, b, ro in specs]
+    names = [tri_class(T)[0] + " ו" + tri_class(T)[1] for T in Ts]
+    assert names.count(want) == 1, (want, names)
+    add("tri", SK_TD, "איזה משולש הוא %s?" % want.replace(" ו", " ו"), ["סרטוט %d" % i for i in range(1, 5)], "סרטוט %d" % (names.index(want)+1), tri_panels(Ts))
+
+# ================================================================ «מידע» box wording (board 30.11)
+add("par", SK_PDATA, "מה נכון לגבי זוג צלעות נגדיות במקבילית?", ["הן שוות ומקבילות", "הן נפגשות בקודקוד", "הן מאונכות", "אחת תמיד ארוכה מהשנייה"], "הן שוות ומקבילות")
+add("special", SK_S, "ריבוע – מה נכון לגבי הצלעות והזוויות?", ["כל הצלעות שוות וכל הזוויות ישרות (" + DEG(90) + ")", "רק הצלעות הנגדיות שוות", "כל הזוויות חדות", "יש בו זווית שטוחה"], "כל הצלעות שוות וכל הזוויות ישרות (" + DEG(90) + ")")
+add("special", SK_M, "מעוין – כמה צלעות שוות יש בו?", ["4", "2", "3", "אין צלעות שוות"], "4")
+add("sides", SK_OA, "צלעות סמוכות הן צלעות ש…", ["יש להן קודקוד משותף", "נמצאות זו מול זו", "תמיד מקבילות", "תמיד שוות"], "יש להן קודקוד משותף")
+
 # ---------------------------------------------------------------- checks + inject
 for it in ITEMS:
     assert 3 <= len(it["options"]) <= 4, it

@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SHOTS = os.environ.get("SHOTS")  # optional folder for screenshots
 CONSOLE = []
-TOPICS = ["exam", "exam-sides", "exam-angles", "exam-par", "exam-special", "exam-family", "tri", "quad", "mix"]
+TOPICS = ["exam", "exam-sides", "exam-angles", "exam-tri", "exam-par", "exam-special", "exam-family", "tri", "quad", "mix"]
 ITEM_KEYS = ["at", "attempts", "id", "outcome", "picks", "q", "sec", "skill", "topic"]
 
 def fail(m): print("FAIL:", m); sys.exit(1)
@@ -57,13 +57,13 @@ def main():
         n = page.evaluate("BANK_EXAM.length"); ok(f"bank ok ({n} quiz-prep items, answers inside options, ids unique)")
 
         # --- menu block ---
-        for t in ["exam", "exam-sides", "exam-angles", "exam-par", "exam-special", "exam-family", "tri", "quad", "mix"]:
+        for t in ["exam", "exam-sides", "exam-angles", "exam-tri", "exam-par", "exam-special", "exam-family", "tri", "quad", "mix"]:
             if not page.locator(f'#home:not(.hidden) button.topic[data-topic="{t}"]').first.is_visible():
                 fail(f"menu button {t} missing")
         if not page.locator('a.limudim-back[href="../"]').is_visible(): fail("back-to-hub link missing")
         box_exam = page.locator("#examBlock").bounding_box(); box_card = page.locator(".home-card").bounding_box()
         if not box_exam or box_exam["y"] > box_card["y"]: fail("quiz block is not above the regular topics")
-        ok("menu: «לקראת המבדק» block on top + 5 topic buttons, משולשים/מרובעים/הכול מעורב kept, hub link kept")
+        ok("menu: «לקראת המבדק» block on top + 6 topic buttons, משולשים/מרובעים/הכול מעורב kept, hub link kept")
         shot(page, "01-home.png")
 
         # --- deep links: hub → link → session; back → geometry menu; back → hub ---
@@ -79,14 +79,15 @@ def main():
             if info["n"] != 15 or info["uniq"] != 15: fail(f"{t}: queue {info['n']} uniq {info['uniq']}")
             if info["topic"] != t: fail(f"{t}: session topic {info['topic']}")
             if t.startswith("exam-"):
-                et = {"exam-sides": "sides", "exam-angles": "angles", "exam-par": "par", "exam-special": "special", "exam-family": "family"}[t]
+                et = {"exam-sides": "sides", "exam-angles": "angles", "exam-tri": "tri", "exam-par": "par", "exam-special": "special", "exam-family": "family"}[t]
                 wrong = [e for e in info["ets"] if e not in (et, "quad")]
                 if wrong: fail(f"{t}: off-topic items {wrong}")
                 if t != "exam-family" and len(set(info["skills"])) < 3: fail(f"{t}: skills not spread {set(info['skills'])}")
             if t == "exam":
                 from collections import Counter
                 c = Counter(e if e != "quad" else "family" for e in info["ets"])
-                if sorted(c.values()) != [3, 3, 3, 3, 3]: fail(f"exam mix not 3×5: {c}")
+                if len(c) != 6 or sum(c.values()) != 15 or min(c.values()) < 2 or max(c.values()) > 3: fail(f"exam mix not 2–3 × 6 groups: {c}")
+                print("   full set composition:", dict(c))
             page.go_back(); wait_menu(page)
             if "#" in page.url or "?" in page.url: fail(f"{t}: back did not land on clean menu: {page.url}")
             page.go_back(); page.wait_for_selector('#groups a.app[href="geometry/"]')
@@ -95,6 +96,18 @@ def main():
         page.goto(BASE + "/geometry/?show=exam", wait_until="domcontentloaded"); wait_menu(page)
         if "?" in page.url or page.locator("#practice:not(.hidden)").count(): fail("?show=exam")
         ok("?show=exam opens the menu at the quiz block")
+
+        # --- triangles: impossible names never correct / never offered as a figure's name; straight angle present ---
+        chk = page.evaluate("""() => { const bad=[], imp=['ישר־זווית ושווה צלעות','קהה־זווית ושווה צלעות'];
+            BANK_EXAM.filter(q=>q.et==='tri').forEach(q=>{
+              if(imp.indexOf(q.answer)>=0 && q.prompt.indexOf('אי אפשר')<0) bad.push('answer '+q.id);
+              if(q.prompt.indexOf('אי אפשר')<0 && q.options.some(o=>imp.indexOf(o)>=0)) bad.push('offered '+q.id); });
+            const straight = BANK_EXAM.filter(q=>q.et==='angles' && q.answer==='שטוחה').length
+              + BANK_EXAM.filter(q=>q.et==='angles' && /שטוחה/.test(q.prompt) && /סרטוט/.test(q.answer)).length;
+            return {bad, straight}; }""")
+        if chk["bad"]: fail("triangle names: " + ", ".join(chk["bad"]))
+        if chk["straight"] < 5: fail(f"straight-angle items: {chk['straight']}")
+        ok(f"triangles: impossible combos only in «אי אפשר לסרטט» questions; straight-angle items: {chk['straight']}")
 
         # --- 3 tries → ask an adult, answer never revealed ---
         page.goto(BASE + "/", wait_until="domcontentloaded")
