@@ -235,7 +235,7 @@ window.LIMUDIM = {
         {
           id: "exam-angles",
           title: "זוויות",
-          subtitle: "שיום, זיהוי וסידור לפי גודל",
+          subtitle: "חדה, ישרה, קהה ושטוחה: שיום, זיהוי וסידור לפי גודל",
           badge: "גיאומטריה",
           url: "geometry/?topic=exam-angles",
           status: "ready",
@@ -258,6 +258,16 @@ window.LIMUDIM = {
           subtitle: "השלמת נתונים לפי התכונות",
           badge: "גיאומטריה",
           url: "geometry/?topic=exam-special",
+          status: "ready",
+          teacher: "אלכסנדרה",
+          new: true
+        },
+        {
+          id: "exam-tri",
+          title: "משולשים",
+          subtitle: "שם המשולש לפי זוויות ולפי צלעות",
+          badge: "גיאומטריה",
+          url: "geometry/?topic=exam-tri",
           status: "ready",
           teacher: "אלכסנדרה",
           new: true
