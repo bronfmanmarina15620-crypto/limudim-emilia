@@ -223,6 +223,16 @@ window.LIMUDIM = {
           new: true
         },
         {
+          id: "exam-sheet",
+          title: "📝 דף העבודה מ־1.12",
+          subtitle: "התרגול שאורלי שלחה למבדק: צלעות וזוויות במרובעים",
+          badge: "גיאומטריה",
+          url: "geometry/?topic=exam-sheet",
+          status: "ready",
+          teacher: "אלכסנדרה",
+          new: true
+        },
+        {
           id: "exam-sides",
           title: "צלעות במרובעים",
           subtitle: "נגדיות, סמוכות, מקבילות ומאונכות",
