@@ -755,6 +755,229 @@ add("special", SK_S, "ריבוע – מה נכון לגבי הצלעות והז�
 add("special", SK_M, "מעוין – כמה צלעות שוות יש בו?", ["4", "2", "3", "אין צלעות שוות"], "4")
 add("sides", SK_OA, "צלעות סמוכות הן צלעות ש…", ["יש להן קודקוד משותף", "נמצאות זו מול זו", "תמיד מקבילות", "תמיד שוות"], "יש להן קודקוד משותף")
 
+# ================================================================ Orly's worksheet 1.12 («צלעות וזוויות במרובעים», קלחשבון) — et "sheet"
+SK_ABCD = "מרובעים: צלעות במרובע ABCD"
+SK_NPAR = "מרובעים: כמה זוגות של צלעות מקבילות"
+SK_PROT = "זוויות: מדידה במד זווית"
+SK_CNT = "זוויות: כמה חדות, ישרות וקהות במרובע"
+SK_TAB = "מרובעים: טבלת תכונות"
+SK_TF = "מרובעים: נכון או לא נכון ותיקון"
+SK_CLUE = "מרובעים: חידות לפי רמזים"
+SK_CLAIM = "מרובעים: בודקים טענה"
+SK_COND = "סרטוט: מרובע לפי תנאים"
+SK_COMP = "סרטוט: משלימים מרובע משתי צלעות"
+LAT = ["A", "B", "C", "D"]
+def lat_side(i): return "".join(sorted([LAT[i], LAT[(i+1) % 4]]))
+LS = [lat_side(i) for i in range(4)]
+# sec 1 — the sheet's rectangle ABCD and other shapes, one correct option each
+def abcd_item(P, fill, prompt_kind, i, grid=False, marks=True):
+    F = Fig(P, (0, 0, 280, 220), grid=grid); F.body(FILLS[fill % 5])
+    if marks: F.right(right_vertices(P))
+    F.hl_side(i).letters(LAT)
+    me = lat_side(i); others = [lat_side(j) for j in range(4) if j != i]
+    adj = [lat_side((i+1) % 4), lat_side((i+3) % 4)]; opp = lat_side((i+2) % 4)
+    par = [lat_side(j) for j in range(4) if j != i and is_par(P, i, j)]
+    perp = [lat_side(j) for j in range(4) if j != i and is_perp(P, i, j)]
+    diag = ["AC", "BD"]
+    if prompt_kind == "adj":
+        ans = adj[n_pick[0] % 2]; n_pick[0] += 1
+        opts = [ans, opp] + diag; q = "איזו צלע סמוכה לצלע %s?" % me
+    elif prompt_kind == "opp":
+        ans = opp; opts = [ans] + adj + diag[:1]; q = "איזו צלע נגדית לצלע %s?" % me
+    elif prompt_kind == "par":
+        ans = par[0] if par else "אין צלע מקבילה"; opts = others + ["אין צלע מקבילה"]; q = "איזו צלע מקבילה לצלע %s?" % me
+    else:
+        assert perp, "perp"
+        ans = perp[n_pick[0] % len(perp)]; n_pick[0] += 1
+        opts = [ans] + [x for x in others if x not in perp] + diag
+        q = "איזו צלע מאונכת לצלע %s?" % me
+    opts = list(dict.fromkeys(opts))[:4]
+    add("sheet", SK_ABCD, q + " (הצלע הצבועה)", opts, ans, wrap(F.svg()))
+n_pick = [0]
+R_ABCD = [(0, 0), (190, 0), (190, 120), (0, 120)]
+for kind_, i in [("adj", 0), ("opp", 0), ("par", 1), ("perp", 2), ("adj", 2), ("perp", 0)]:
+    abcd_item(R_ABCD, 2, kind_, i)
+for shape, kind_, i in [("trapR", "perp", 0), ("trapR", "par", 0), ("par", "par", 1), ("general", "par", 1), ("parB", "opp", 3), ("trap", "adj", 1)]:
+    abcd_item(G[shape], {"trapR": 0, "par": 1, "general": 3, "parB": 4, "trap": 1}[shape], kind_, i, grid=shape in ("general", "par"), marks=shape not in ("general", "par"))
+F = Fig(R_ABCD, (0, 0, 280, 220)); F.body(FILLS[2]).right([0, 1, 2, 3]).letters(LAT)
+add("sheet", SK_ABCD, "במלבן ABCD, אילו שתי צלעות סמוכות לצלע AB?", ["AD ו־BC", "CD בלבד", "BC ו־CD", "AC ו־BD"], "AD ו־BC", wrap(F.svg()))
+add("sheet", SK_ABCD, "במלבן ABCD, אילו צלעות מאונכות לצלע CD?", ["BC ו־AD", "AB בלבד", "AB ו־BC", "אין צלע מאונכת"], "BC ו־AD", wrap(F.svg()))
+
+# secs 2–3, 10ב — how many parallel pairs, with «אין»; exactly one pair = trapezoid
+NP = ["אין", "זוג אחד", "שני זוגות", "ארבעה זוגות"]
+def npar(P): return int(is_par(P, 0, 2)) + int(is_par(P, 1, 3))
+for n, shape in enumerate(["rect", "par", "trap", "kite", "general", "trapR", "rhombus", "ord3"]):
+    P = G[shape]; F = Fig(P, (0, 0, 280, 220), grid=True); F.body(FILLS[n % 5])
+    add("sheet", SK_NPAR, "כמה זוגות של צלעות מקבילות יש במרובע? אם אין זוגות – «אין».", NP, NP[npar(P)], wrap(F.svg()))
+for figs, want in [([G["kite"], G["par"], G["trapR"], G["rect"]], 1), ([G["parB"], G["ord1"], G["square"], G["trap"]], 1), ([G["trapV"], G["rhombusH"], G["general"], G["kite"]], 2)]:
+    hits = [npar(P) == want for P in figs]; assert hits.count(True) == 1
+    q = "באיזה מרובע יש בדיוק זוג אחד של צלעות מקבילות?" if want == 1 else "באיזה מרובע יש שני זוגות של צלעות מקבילות?"
+    add("sheet", SK_NPAR, q, ["סרטוט %d" % i for i in range(1, 5)], "סרטוט %d" % (hits.index(True)+1), panels(figs))
+add("sheet", SK_NPAR, "מרובע שיש בו בדיוק זוג אחד של צלעות מקבילות נקרא…", ["טרפז", "מקבילית", "מלבן", "מעוין"], "טרפז")
+add("sheet", SK_NPAR, "כמה זוגות של צלעות מקבילות יש בכל מקבילית?", NP, "שני זוגות")
+
+# sec 5 — protractor
+def protractor_svg(deg, base_right=True):
+    W, H = 300, 200; cx, cy, R = 150, 172, 118
+    o = ['<path d="M%s,%s A%d,%d 0 0 1 %s,%s Z" fill="#fff8e6" stroke="#c9a24a" stroke-width="1.5"/>' % (f(cx-R), f(cy), R, R, f(cx+R), f(cy))]
+    for t in range(0, 181, 5):
+        pos = math.radians(t if base_right else 180-t)
+        ln = 12 if t % 10 == 0 else 6
+        x1, y1 = cx+R*math.cos(pos), cy-R*math.sin(pos); x2, y2 = cx+(R-ln)*math.cos(pos), cy-(R-ln)*math.sin(pos)
+        o.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#8a6a20" stroke-width="%s"/>' % (f(x1), f(y1), f(x2), f(y2), "1.4" if t % 10 == 0 else "0.9"))
+        if t % 20 == 0:
+            tx, ty = cx+(R-24)*math.cos(pos), cy-(R-24)*math.sin(pos)+4
+            o.append('<text x="%s" y="%s" font-size="10.5" font-weight="700" text-anchor="middle" direction="ltr" fill="#6b4f12">%d</text>' % (f(tx), f(ty), t))
+    L = R+28
+    b = 0 if base_right else 180
+    for a in (b, (deg if base_right else 180-deg)):
+        r_ = math.radians(a)
+        o.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#333" stroke-width="2.6" stroke-linecap="round"/>' % (f(cx), f(cy), f(cx+L*math.cos(r_)), f(cy-L*math.sin(r_))))
+    a1, a2 = math.radians(b), math.radians(deg if base_right else 180-deg); ar = 26
+    sweep = 0 if base_right else 1
+    o.append('<path d="M%s,%s A%d,%d 0 0 %d %s,%s" fill="none" stroke="%s" stroke-width="3"/>' % (f(cx+ar*math.cos(a1)), f(cy-ar*math.sin(a1)), ar, ar, sweep, f(cx+ar*math.cos(a2)), f(cy-ar*math.sin(a2)), HL))
+    o.append('<circle cx="%s" cy="%s" r="3.5" fill="#333"/>' % (f(cx), f(cy)))
+    return wrap("".join(o), W, H, 300)
+for deg, right in [(30, True), (50, True), (70, True), (110, True), (130, True), (150, True), (40, False), (60, False), (120, False), (140, False), (45, True), (135, False)]:
+    alt = 180-deg
+    opts = [DEG(deg)] + ([DEG(alt)] if alt != deg else []) + [DEG(deg+10), DEG(deg-10)]
+    add("sheet", SK_PROT, "מדדו בעזרת מד הזווית: מה המידה של הזווית במעלות? (מתחילים לספור מ־0 על השוק התחתונה)", opts, DEG(deg), protractor_svg(deg, right))
+add("sheet", SK_PROT, "בחרי את המשפט הנכון על מדידה במד זווית:", ["שמים את מרכז מד הזווית על הקודקוד, ושוק אחת על 0", "שמים את מד הזווית באמצע אחת השוקיים", "מתחילים לספור מ־90", "לא משנה איפה שמים אותו"], "שמים את מרכז מד הזווית על הקודקוד, ושוק אחת על 0")
+
+# sec 7 — how many acute / right / obtuse (on square paper; no marks — find the right angles yourselves)
+G.update({"c112": [(1,1),(9,4),(9,8),(5,8)], "c121": [(3,1),(9,3),(9,7),(1,7)], "c211": [(2,2),(12,4),(9,7),(3,8)], "c301": [(5,2),(9,1),(8,9),(1,6)]})
+def kcount(P):
+    A = [angle(P, i) for i in range(4)]
+    for a in A: assert abs(a-90) < 1e-6 or abs(a-90) >= 14, (P, A)
+    return (sum(a < 90-1e-6 for a in A), sum(abs(a-90) < 1e-6 for a in A), sum(a > 90+1e-6 for a in A))
+def kstr(t): return "חדות: %d · ישרות: %d · קהות: %d" % t
+ALLT = [(a, r, 4-a-r) for a in range(5) for r in range(5) if a+r <= 4 and not (r == 3)]
+for n, shape in enumerate(["square", "parB", "rhombus", "c112", "c301", "trapR", "rect", "ord3"]):
+    P = G[shape]; t = kcount(P)
+    cand = sorted([x for x in ALLT if x != t], key=lambda x: (sum(abs(x[i]-t[i]) for i in range(3)), x))
+    opts = [kstr(t)] + [kstr(x) for x in cand[:3]]
+    F = Fig(P, (0, 0, 280, 220), grid=True); F.body(FILLS[n % 5])
+    add("sheet", SK_CNT, "חפשי את הזוויות הישרות (היעזרי במשבצות). כמה זוויות מכל סוג יש במרובע?", opts, kstr(t), wrap(F.svg()))
+
+# sec 8 — properties table
+TAB = [("ריבוע", 2, 4), ("מלבן", 2, 4), ("מקבילית שאינה מלבן", 2, 0), ("מעוין שאינו ריבוע", 2, 0)]
+for nm, pp, rr in TAB:
+    add("sheet", SK_TAB, "בטבלה: כמה זוגות של צלעות מקבילות יש ב%s?" % ("" + nm), ["0", "1", "2", "4"], str(pp))
+    add("sheet", SK_TAB, "בטבלה: כמה זוויות ישרות יש ב%s?" % nm, ["0", "1", "2", "4"], str(rr))
+    row = "%d זוגות מקבילים · %d זוויות ישרות" % (pp, rr)
+    alts = ["%d זוגות מקבילים · %d זוויות ישרות" % (pp, 4-rr), "1 זוג מקביל · %d זוויות ישרות" % rr, "%d זוגות מקבילים · 2 זוויות ישרות" % pp]
+    add("sheet", SK_TAB, "איזו שורה בטבלה מתאימה ל%s?" % nm, [row] + alts, row)
+
+# sec 9 — true / false + the right correction
+TF = [
+  ("בכל ריבוע ארבע זוויות ישרות.", "נכון", ["לא נכון: בכל ריבוע שתי זוויות ישרות", "לא נכון: בריבוע אין זוויות ישרות", "לא נכון: רק בחלק מהריבועים"]),
+  ("בכל מעוין ארבע זוויות ישרות.", "לא נכון: בכל מעוין ארבע צלעות שוות (זוויות ישרות יש רק במעוין שהוא ריבוע)",
+       ["נכון", "לא נכון: בכל מעוין שלוש זוויות ישרות", "לא נכון: במעוין אין צלעות שוות"]),
+  ("כל מלבן הוא גם מקבילית.", "נכון", ["לא נכון: מלבן הוא טרפז", "לא נכון: רק ריבוע הוא מקבילית", "לא נכון: במלבן אין צלעות מקבילות"]),
+  ("בכל מרובע הצלעות הנגדיות מקבילות.", "לא נכון: הצלעות הנגדיות מקבילות בכל מקבילית, לא בכל מרובע",
+       ["נכון", "לא נכון: בכל מרובע הצלעות הסמוכות מקבילות", "לא נכון: במרובע אף פעם אין צלעות מקבילות"]),
+  ("כל מעוין הוא ריבוע.", "לא נכון: כל ריבוע הוא מעוין, אבל לא כל מעוין הוא ריבוע",
+       ["נכון", "לא נכון: מעוין הוא מלבן", "לא נכון: מעוין הוא טרפז"]),
+  ("בכל מקבילית כל הצלעות שוות.", "לא נכון: בכל מקבילית הצלעות הנגדיות שוות",
+       ["נכון", "לא נכון: בכל מקבילית הצלעות הסמוכות שוות", "לא נכון: במקבילית אין צלעות שוות"]),
+  ("בכל טרפז שני זוגות של צלעות מקבילות.", "לא נכון: בטרפז יש בדיוק זוג אחד של צלעות מקבילות",
+       ["נכון", "לא נכון: בטרפז אין צלעות מקבילות", "לא נכון: בטרפז ארבעה זוגות"]),
+  ("כל ריבוע הוא גם מלבן.", "נכון", ["לא נכון: ריבוע הוא רק מעוין", "לא נכון: במלבן אין זוויות ישרות", "לא נכון: ריבוע אינו מקבילית"]),
+]
+for st, ans, wr in TF:
+    add("sheet", SK_TF, "«%s» נכון או לא נכון? ואם לא נכון – איזה תיקון מתאים?" % st, [ans] + wr, ans)
+
+# sec 10 — riddles
+CLUES = [("ארבע צלעות שוות וארבע זוויות ישרות.", "ריבוע", ["מעוין", "מלבן", "טרפז"]),
+         ("בדיוק זוג אחד של צלעות מקבילות.", "טרפז", ["מקבילית", "מלבן", "ריבוע"]),
+         ("ארבע זוויות ישרות, אך לא כל הצלעות שוות.", "מלבן", ["ריבוע", "מעוין", "טרפז"]),
+         ("ארבע צלעות שוות, ללא זוויות ישרות.", "מעוין", ["ריבוע", "מלבן", "טרפז"]),
+         ("שני זוגות של צלעות מקבילות, אין זוויות ישרות, ולא כל הצלעות שוות.", "מקבילית", ["מעוין", "מלבן", "טרפז"]),
+         ("אין אף זוג של צלעות מקבילות.", "מרובע בלי שם מיוחד", ["טרפז", "מקבילית", "מעוין"]),
+         ("שני זוגות של צלעות מקבילות וזווית ישרה אחת לפחות, וכל הצלעות שוות.", "ריבוע", ["מעוין שאינו ריבוע", "מלבן שאינו ריבוע", "טרפז"])]
+for c, a, w in CLUES:
+    add("sheet", SK_CLUE, "גלו את המרובע לפי הרמזים: " + c, [a] + w, a)
+
+# sec 11 — check a claim (counterexample)
+def ticks_marks(P, t=None):
+    return lambda F: (F.right(right_vertices(P)), F.ticks(t) if t else None)
+figs = [G["square"], G["rect"], G["tilted"], [(2,2),(8,2),(8,8),(2,8)]]
+assert [classify(P) for P in figs] == ["square", "rect", "square", "square"]
+add("sheet", SK_CLAIM, "הטענה: «אם למרובע שתי צלעות שוות, הוא בהכרח ריבוע». איזה סרטוט מראה שהטענה לא נכונה?",
+    ["סרטוט %d" % i for i in range(1, 5)], "סרטוט 2", panels(figs, marks=[ticks_marks(figs[0], [1,1,1,1]), ticks_marks(figs[1], [1,0,1,0]), ticks_marks(figs[2], [1,1,1,1]), ticks_marks(figs[3], [1,1,1,1])]))
+add("sheet", SK_CLAIM, "«אם למרובע שתי צלעות שוות, הוא בהכרח ריבוע». האם הטענה נכונה?",
+    ["לא: למלבן יש שתי צלעות נגדיות שוות, והוא לא תמיד ריבוע", "כן: כל מרובע עם שתי צלעות שוות הוא ריבוע", "כן: רק לריבוע יש צלעות שוות", "לא: לריבוע אין צלעות שוות"],
+    "לא: למלבן יש שתי צלעות נגדיות שוות, והוא לא תמיד ריבוע")
+figs = [G["square"], G["tilted"], G["rhombus"], [(2,2),(8,2),(8,8),(2,8)]]
+assert [classify(P) for P in figs] == ["square", "square", "rhombus", "square"]
+add("sheet", SK_CLAIM, "הטענה: «אם למרובע ארבע צלעות שוות, הוא בהכרח ריבוע». איזה סרטוט מראה שהטענה לא נכונה?",
+    ["סרטוט %d" % i for i in range(1, 5)], "סרטוט 3", panels(figs, marks=[ticks_marks(P, [1,1,1,1]) for P in figs]))
+add("sheet", SK_CLAIM, "«אם למרובע שתי זוויות ישרות, הוא בהכרח מלבן». האם הטענה נכונה?",
+    ["לא: בטרפז ישר־זווית יש שתי זוויות ישרות, והוא לא מלבן", "כן: תמיד", "כן: רק מלבן יש בו זוויות ישרות", "לא: במלבן אין זוויות ישרות"],
+    "לא: בטרפז ישר־זווית יש שתי זוויות ישרות, והוא לא מלבן")
+add("sheet", SK_CLAIM, "«אם למרובע זוג אחד של צלעות מקבילות, הוא בהכרח מקבילית». האם הטענה נכונה?",
+    ["לא: לטרפז יש זוג אחד של צלעות מקבילות, והוא לא מקבילית", "כן: תמיד", "כן: כי צלעות מקבילות שוות", "לא: לטרפז אין צלעות מקבילות"],
+    "לא: לטרפז יש זוג אחד של צלעות מקבילות, והוא לא מקבילית")
+add("sheet", SK_CLAIM, "«אם למרובע ארבע זוויות ישרות, הוא בהכרח ריבוע». האם הטענה נכונה?",
+    ["לא: למלבן יש ארבע זוויות ישרות, ולא כל הצלעות שלו שוות", "כן: תמיד", "כן: רק לריבוע יש זוויות ישרות", "לא: למעוין יש ארבע זוויות ישרות"],
+    "לא: למלבן יש ארבע זוויות ישרות, ולא כל הצלעות שלו שוות")
+add("sheet", SK_CLAIM, "«אם למרובע ארבע זוויות ישרות, הוא בהכרח מקבילית». האם הטענה נכונה?",
+    ["כן: כל מלבן (וגם כל ריבוע) הוא מקבילית", "לא: טרפז ישר־זווית הוא דוגמה נגדית", "לא: מעוין הוא דוגמה נגדית", "לא: למקבילית אין זוויות ישרות"],
+    "כן: כל מלבן (וגם כל ריבוע) הוא מקבילית")
+
+# secs 12 — quadrilateral by conditions (sheet wording)
+COND = [
+  ("שתי זוויות חדות ושתי זוויות קהות.", [G["rect"], G["parB"], G["trapR"], G["c112"]], lambda P: kcount(P) == (2, 0, 2)),
+  ("שתי זוויות ישרות בדיוק.", [G["square"], G["c301"], G["trapR"], G["parB"]], lambda P: kcount(P)[1] == 2),
+  ("ארבע צלעות שוות, ללא זוויות ישרות.", [G["square"], G["rhombus"], G["rect"], G["par"]], lambda P: classify(P) == "rhombus"),
+  ("ארבע זוויות ישרות ושני אורכי צלע שונים.", [G["square"], G["rhombusH"], G["rect"], G["trapR"]], lambda P: classify(P) == "rect"),
+  ("ארבע צלעות שוות, ללא זוויות ישרות.", [G["rhombusH"], G["tilted"], G["parB"], G["trap"]], lambda P: classify(P) == "rhombus"),
+  ("ארבע זוויות ישרות ושני אורכי צלע שונים.", [G["tilted"], G["tiltRect"], G["rhombus"], G["c121"]], lambda P: classify(P) == "rect"),
+]
+for c, figs, pred in COND:
+    hits = [pred(P) for P in figs]; assert hits.count(True) == 1, c
+    add("sheet", SK_COND, "איזה מרובע מתאים לתנאים: " + c, ["סרטוט %d" % i for i in range(1, 5)], "סרטוט %d" % (hits.index(True)+1), panels(figs, marks=[mk_marks(P) for P in figs]))
+
+# sec 13 — two given adjacent sides, which completion gives …  (given sides dark, added sides pink)
+GIVEN = [(1, 6), (5, 6), (7, 3)]   # like the sheet: horizontal side, then a slanted side up to the right
+COMPS = {"par": [(1,6),(5,6),(7,3),(3,3)], "trap": [(1,6),(5,6),(7,3),(2,3)], "trapR": [(1,6),(5,6),(7,3),(1,3)], "gen": [(1,6),(5,6),(7,3),(2,1)]}
+for k_, P in COMPS.items(): assert convex(P), k_
+assert classify(COMPS["par"]) == "par" and classify(COMPS["trap"]) == "trap" and classify(COMPS["trapR"]) == "trap" and classify(COMPS["gen"]) == "general"
+def comp_panels(keys):
+    W, H = 320, 250; cw, ch = W/2, H/2; o = []
+    for k, key in enumerate(keys):
+        P = COMPS[key]; r_, c = divmod(k, 2); x0 = W-(c+1)*cw
+        F = Fig(P, (x0+6, r_*ch+22, cw-12, ch-26), grid=True)
+        o.append('<rect x="%s" y="%s" width="%s" height="%s" rx="10" fill="none" stroke="#efe7e0"/>' % (f(x0+2), f(r_*ch+2), f(cw-4), f(ch-4)))
+        o.append('<circle cx="%s" cy="%s" r="10" fill="#33303c"/><text x="%s" y="%s" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">%d</text>' % (
+            f(x0+cw-16), f(r_*ch+15), f(x0+cw-16), f(r_*ch+19.5), k+1))
+        o.append(F.gridlines())
+        p = F.p
+        o.append('<polygon points="%s" fill="%s" fill-opacity="0.6" stroke="none"/>' % (" ".join(f(a)+","+f(b) for a, b in p), FILLS[k % 5]))
+        o.append('<polyline points="%s,%s %s,%s %s,%s" fill="none" stroke="%s" stroke-width="2.6" stroke-dasharray="6 4" stroke-linecap="round"/>' % (f(p[2][0]), f(p[2][1]), f(p[3][0]), f(p[3][1]), f(p[0][0]), f(p[0][1]), HL))
+        o.append('<polyline points="%s,%s %s,%s %s,%s" fill="none" stroke="#1d2b4f" stroke-width="3.2" stroke-linecap="round"/>' % (f(p[0][0]), f(p[0][1]), f(p[1][0]), f(p[1][1]), f(p[2][0]), f(p[2][1])))
+    return wrap("".join(o), W, H, 320)
+COMP_Q = [("מקבילית", ["trap", "par", "gen", "trapR"], lambda P: classify(P) == "par"),
+          ("מרובע בלי אף זוג של צלעות מקבילות", ["par", "trapR", "gen", "trap"], lambda P: classify(P) == "general"),
+          ("מרובע עם בדיוק זוג אחד של צלעות מקבילות, בלי זוויות ישרות", ["gen", "par", "trapR", "trap"], lambda P: classify(P) == "trap" and not right_vertices(P))]
+for nm, keys, pred in COMP_Q:
+    hits = [pred(COMPS[k]) for k in keys]; assert hits.count(True) == 1, nm
+    add("sheet", SK_COMP, "בכל רשת נתונות אותן שתי צלעות סמוכות (בכחול כהה). באיזו השלמה (בוורוד) יצא %s?" % nm,
+        ["סרטוט %d" % i for i in range(1, 5)], "סרטוט %d" % (hits.index(True)+1), comp_panels(keys))
+keys = ["par", "gen", "trapR", "trap"]
+add("sheet", SK_COMP, "בכל רשת נתונות אותן שתי צלעות סמוכות (בכחול כהה). באיזו השלמה יצא מרובע עם שתי זוויות ישרות?",
+    ["סרטוט %d" % i for i in range(1, 5)], "סרטוט 3", comp_panels(keys))
+assert [len(right_vertices(COMPS[k])) for k in keys] == [0, 0, 2, 0]
+keys = ["gen", "trapR", "par", "trap"]
+assert [npar(COMPS[k]) for k in keys] == [0, 1, 2, 1]
+add("sheet", SK_COMP, "בכל רשת נתונות אותן שתי צלעות סמוכות (בכחול כהה). באיזו השלמה יש שני זוגות של צלעות מקבילות?",
+    ["סרטוט %d" % i for i in range(1, 5)], "סרטוט 3", comp_panels(keys))
+# sec 14 — common property / different property
+add("sheet", SK_COMP, "מקבילית וטרפז: מה תכונה משותפת לשניהם?", ["בשניהם יש לפחות זוג אחד של צלעות מקבילות", "בשניהם ארבע זוויות ישרות", "בשניהם כל הצלעות שוות", "בשניהם שני זוגות של צלעות מקבילות"], "בשניהם יש לפחות זוג אחד של צלעות מקבילות")
+add("sheet", SK_COMP, "מקבילית וטרפז: מה תכונה שונה ביניהם?", ["במקבילית שני זוגות של צלעות מקבילות, ובטרפז זוג אחד", "במקבילית אין צלעות מקבילות", "בטרפז ארבע זוויות ישרות", "אין שום הבדל"], "במקבילית שני זוגות של צלעות מקבילות, ובטרפז זוג אחד")
+add("sheet", SK_COMP, "ריבוע ומעוין: מה תכונה שונה ביניהם?", ["בריבוע ארבע זוויות ישרות, ובמעוין שאינו ריבוע אין זוויות ישרות", "בריבוע הצלעות שוות ובמעוין לא", "במעוין אין צלעות מקבילות", "אין שום הבדל"], "בריבוע ארבע זוויות ישרות, ובמעוין שאינו ריבוע אין זוויות ישרות")
+add("sheet", SK_COMP, "ריבוע ומלבן: מה תכונה משותפת לשניהם?", ["בשניהם ארבע זוויות ישרות", "בשניהם כל הצלעות שוות", "בשניהם אין צלעות מקבילות", "בשניהם בדיוק זוג אחד של צלעות מקבילות"], "בשניהם ארבע זוויות ישרות")
+
 # ---------------------------------------------------------------- checks + inject
 for it in ITEMS:
     assert 3 <= len(it["options"]) <= 4, it

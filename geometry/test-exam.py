@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SHOTS = os.environ.get("SHOTS")  # optional folder for screenshots
 CONSOLE = []
-TOPICS = ["exam", "exam-sides", "exam-angles", "exam-tri", "exam-par", "exam-special", "exam-family", "tri", "quad", "mix"]
+TOPICS = ["exam", "exam-sheet", "exam-sides", "exam-angles", "exam-tri", "exam-par", "exam-special", "exam-family", "tri", "quad", "mix"]
 ITEM_KEYS = ["at", "attempts", "id", "outcome", "picks", "q", "sec", "skill", "topic"]
 
 def fail(m): print("FAIL:", m); sys.exit(1)
@@ -55,15 +55,22 @@ def main():
           return out; }""")
         if bad: fail("bank: " + ", ".join(bad[:10]))
         n = page.evaluate("BANK_EXAM.length"); ok(f"bank ok ({n} quiz-prep items, answers inside options, ids unique)")
+        sh = page.evaluate("""(function(){var s=BANK_EXAM.filter(function(q){return q.et==='sheet';});
+          return {n:s.length, skills:Array.from(new Set(s.map(function(q){return q.skill;}))).length,
+            abcd:s.filter(function(q){return q.skill.indexOf('ABCD')>=0 && /[ABCD]{2}/.test(q.prompt) && (q.svg||'').indexOf('>A<')>=0;}).length,
+            prot:s.filter(function(q){return q.skill==='זוויות: מדידה במד זווית' && (q.svg||'').indexOf('<svg')>=0;}).length,
+            noWrong:s.every(function(q){return (q.prompt+q.options.join(' ')).indexOf('טעות')<0;})};})()""")
+        if sh["n"] < 80 or sh["skills"] != 10 or sh["abcd"] < 10 or sh["prot"] < 10 or not sh["noWrong"]: fail(f"worksheet group: {sh}")
+        ok(f"worksheet 1.12 group: {sh['n']} items, {sh['skills']} skills, ABCD (Latin) items {sh['abcd']}, protractor drawings {sh['prot']}")
 
         # --- menu block ---
-        for t in ["exam", "exam-sides", "exam-angles", "exam-tri", "exam-par", "exam-special", "exam-family", "tri", "quad", "mix"]:
+        for t in ["exam", "exam-sheet", "exam-sides", "exam-angles", "exam-tri", "exam-par", "exam-special", "exam-family", "tri", "quad", "mix"]:
             if not page.locator(f'#home:not(.hidden) button.topic[data-topic="{t}"]').first.is_visible():
                 fail(f"menu button {t} missing")
         if not page.locator('a.limudim-back[href="../"]').is_visible(): fail("back-to-hub link missing")
         box_exam = page.locator("#examBlock").bounding_box(); box_card = page.locator(".home-card").bounding_box()
         if not box_exam or box_exam["y"] > box_card["y"]: fail("quiz block is not above the regular topics")
-        ok("menu: «לקראת המבדק» block on top + 6 topic buttons, משולשים/מרובעים/הכול מעורב kept, hub link kept")
+        ok("menu: «לקראת המבדק» block on top + 7 topic buttons, משולשים/מרובעים/הכול מעורב kept, hub link kept")
         shot(page, "01-home.png")
 
         # --- deep links: hub → link → session; back → geometry menu; back → hub ---
@@ -79,14 +86,15 @@ def main():
             if info["n"] != 15 or info["uniq"] != 15: fail(f"{t}: queue {info['n']} uniq {info['uniq']}")
             if info["topic"] != t: fail(f"{t}: session topic {info['topic']}")
             if t.startswith("exam-"):
-                et = {"exam-sides": "sides", "exam-angles": "angles", "exam-tri": "tri", "exam-par": "par", "exam-special": "special", "exam-family": "family"}[t]
+                et = {"exam-sheet": "sheet", "exam-sides": "sides", "exam-angles": "angles", "exam-tri": "tri", "exam-par": "par", "exam-special": "special", "exam-family": "family"}[t]
                 wrong = [e for e in info["ets"] if e not in (et, "quad")]
                 if wrong: fail(f"{t}: off-topic items {wrong}")
-                if t != "exam-family" and len(set(info["skills"])) < 3: fail(f"{t}: skills not spread {set(info['skills'])}")
+                if t == "exam-sheet" and len(set(info["skills"])) < 8: fail(f"exam-sheet skills not spread: {set(info['skills'])}")
+            if t != "exam-family" and len(set(info["skills"])) < 3: fail(f"{t}: skills not spread {set(info['skills'])}")
             if t == "exam":
                 from collections import Counter
                 c = Counter(e if e != "quad" else "family" for e in info["ets"])
-                if len(c) != 6 or sum(c.values()) != 15 or min(c.values()) < 2 or max(c.values()) > 3: fail(f"exam mix not 2–3 × 6 groups: {c}")
+                if len(c) != 7 or sum(c.values()) != 15 or c.get("sheet") != 3 or any(v != 2 for k, v in c.items() if k != "sheet"): fail(f"exam mix not sheet 3 + 2×6: {c}")
                 print("   full set composition:", dict(c))
             page.go_back(); wait_menu(page)
             if "#" in page.url or "?" in page.url: fail(f"{t}: back did not land on clean menu: {page.url}")
