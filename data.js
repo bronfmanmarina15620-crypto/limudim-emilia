@@ -81,6 +81,16 @@ window.LIMUDIM = {
       emoji: "🔢",
       items: [
         {
+          id: "mixsub",
+          title: "חיסור מספרים מעורבים",
+          subtitle: "חדש מ־2.12 · חיסור שברים עם פריטה, התרגילים מהלוח של אורלי",
+          badge: "חשבון",
+          url: "hisur/mivhan/?section=mixsub",
+          status: "ready",
+          teacher: "אורלי",
+          new: true
+        },
+        {
           id: "mivhan",
           title: "תרגול למבחן",
           subtitle: "שברים, ישר המספרים ועוד",
@@ -145,16 +155,6 @@ window.LIMUDIM = {
           subtitle: "מחברים מספרים מעורבים",
           badge: "חשבון",
           url: "hisur/mivhan/?section=mixadd",
-          status: "ready",
-          teacher: "אורלי",
-          new: true
-        },
-        {
-          id: "mixsub",
-          title: "חיסור מספרים מעורבים",
-          subtitle: "מחסרים מספרים מעורבים, כולל פריטת שלם",
-          badge: "חשבון",
-          url: "hisur/mivhan/?section=mixsub",
           status: "ready",
           teacher: "אורלי",
           new: true
