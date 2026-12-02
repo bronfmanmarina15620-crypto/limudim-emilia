@@ -246,33 +246,66 @@ console.log('focus topics OK');
  const H=r('index.html');a(H.includes('exam=a.exam||false;')&&!H.includes('exam=!!a.exam'),'resume keeps section');
  console.log('v14 OK');}
 
-// v15 (25.11): ?section=mixsub – subtracting mixed numbers (borrow a whole); ongoing «מספרים מעורבים» block, no date
+// v15 (25.11) + v19 (2.12): ?section=mixsub – פריטה (Orly's board); parent topic unchanged
 {const C=M.mixSubCalc,J=M.judgeRed,g=M.gcd;
  let c=C(5,1,4,2,2,3);a.deepStrictEqual([c.L,c.a,c.b,c.borrow,c.W,c.r,c.d],[12,3,8,true,2,7,12]);
  c=C(7,5,6,3,1,4);a.deepStrictEqual([c.borrow,c.W,c.r,c.d],[false,4,7,12]);c=C(6,1,2,2,3,4);a.deepStrictEqual([c.borrow,c.W,c.r,c.d],[true,3,3,4]);
- let pv=[],all=new Set(),cnt={},br=0,tot=0;
- for(let k=0;k<80;k++){const s=M.session({exam:true,sec:'mixsub',prevKeys:pv,stats:{},review:[]});a.strictEqual(s.length,10);
-  a.strictEqual(new Set(s.map(x=>x.key)).size,10);a(!s.some(x=>pv.includes(x.key)),'repeat');
-  a.deepStrictEqual(s.slice(0,6).map(x=>x.sub),['same','same','step','step','step','step']);a(s.slice(6).every(x=>x.sub==='own'));
-  a(s.filter(x=>x.sub==='step'&&x.borrow).length>=3,'guided borrow');a(s.filter(x=>x.borrow).length>=5,'borrow count');
-  for(const x of s){chk(x);cnt[x.sub]=(cnt[x.sub]||0)+1;all.add(x.key);tot++;if(x.borrow)br++;a.strictEqual(x.topic,'mixsub');
-   const [W1,n1,d1,W2,n2,d2]=x.ma,val=W1+n1/d1-(W2+n2/d2),fin=x.stages[x.stages.length-1],[W,r,d]=fin.fields.map(f=>f.want);
-   a(fin.red&&fin.mixed);a(W>=1&&Math.abs(W+r/d-val)<1e-9&&r>0&&r<d&&g(r,d)===1&&d1<=12&&d2<=12,JSON.stringify(x.ma));a.strictEqual(x.ans,W+' '+r+'/'+d);
-   a.strictEqual(x.borrow,n1/d1<n2/d2);
-   a.strictEqual(J(fin,[W,r,d]),'ok');a.strictEqual(J(fin,[W,2*r,2*d]),'unred');a.strictEqual(J(fin,[W,r+1,d]),'no');
-   if(x.sub==='same')a.strictEqual(d1,d2);else a(d1!==d2);
-   if(x.sub==='step'){const L=M.lcm(d1,d2),A=n1*L/d1;a.strictEqual(x.stages.length,4);a.strictEqual(x.stages[0].fields[0].want,L);a.deepStrictEqual(x.stages[1].fields.map(f=>f.want),[A,n2*L/d2]);
-    if(x.borrow)a.deepStrictEqual(x.stages[2].fields.map(f=>f.want),[W1-1,A+L]);else a.deepStrictEqual(x.stages[2].fields.map(f=>f.want),[W1-W2]);}
-   a(!(x.prompt+x.stages.map(st=>st.q||'').join(' ')+x.hints.join(' ')).includes(x.ans),'answer revealed');
-   a(x.guide.some(z=>/צמצ/.test(z)));if(x.borrow)a(x.guide.some(z=>/פורטים/.test(z)));a(!/מבחן|מבדק|בוחן/.test(JSON.stringify(x)));}
-  pv=s.map(x=>x.key);}
- a(all.size>500,'variety '+all.size);
+ c=C(19,0,3,4,2,3);a.deepStrictEqual([c.L,c.a,c.b,c.borrow,c.W,c.r,c.d],[3,0,2,true,14,1,3]);
+ c=C(7,2,3,4,3,4);a.deepStrictEqual([c.borrow,c.W,c.r,c.d],[true,2,11,12]);
+ c=C(9,1,5,3,1,3);a.deepStrictEqual([c.borrow,c.W,c.r,c.d],[true,5,13,15]);
+ c=C(10,1,2,3,3,4);a.deepStrictEqual([c.borrow,c.W,c.r,c.d],[true,6,3,4]);
+ c=C(15,1,2,4,2,3);a.deepStrictEqual([c.borrow,c.W,c.r,c.d],[true,10,5,6]);
+ c=C(6,1,6,2,2,6);a.deepStrictEqual([c.borrow,c.W,c.r,c.d],[true,3,5,6]);
  const Q=M.QUIZ;a.strictEqual(Q.date,null);a.strictEqual(Q.title,'מספרים מעורבים');a.deepStrictEqual(Q.items.slice(0,3),['mixadd','mixsub','fnl']);
  a(!/מבחן|מבדק|בוחן|רביעי/.test(Q.title+Q.what));
- a.deepStrictEqual(M.GROUPS.math[1][2].slice(4,8),['mixadd','mixsub','fnl','fnl:multi']);a(M.LABELS.mixsub&&M.HINTS.mixsub);
+ a.deepStrictEqual(M.GROUPS.math[1][2].slice(4,8),['mixadd','mixsub','fnl','fnl:multi']);a.strictEqual(M.LABELS.mixsub,'חיסור מספרים מעורבים','parent topic name unchanged');a(M.HINTS.mixsub);
  for(let k=0;k<100;k++){const s=M.session({exam:true,sec:'quiz',n:10,stats:{},prevKeys:[],review:[]});a.strictEqual(s.length,10);a(s.every(x=>['mixadd','mixsub','fnl','mixf','fops','fexp'].includes(x.topic)),s.map(x=>x.topic).join());}
- const H=require('fs').readFileSync(__dirname+'/index.html','utf8');a(H.includes('href="?section=mixsub"')&&H.indexOf('bQzMixsub')<H.indexOf('bQzFocus'));
- console.log('v15 mixsub OK',JSON.stringify({cnt,borrowShare:(br/tot).toFixed(2),unique:all.size}));}
+ const Hh=require('fs').readFileSync(__dirname+'/index.html','utf8');a(Hh.includes('href="?section=mixsub"')&&Hh.indexOf('bQzMixsub')<Hh.indexOf('bQzFocus'));
+ console.log('v15 mixsub labels/calc OK');}
+
+// v19 (2.12): mixsub follows Orly's פריטה board – 6 class exercises rotate, guided steps, reduced answers, no leaks
+{const C=M.mixSubCalc,J=M.judgeRed,g=M.gcd,bad=/מבחן|מבדק|בוחן/;
+ const BOARD=M.MIXSUB_BOARD,keys=BOARD.map(b=>M.mixSubKey.apply(null,b));
+ const val=(W1,n1,d1,W2,n2,d2)=>W1+n1/d1-(W2+n2/d2);
+ let pv=[],all=new Set(),cnt={},br=0,tot=0,boardSeen=new Set(),nWhole=0,nSame=0,nDiff=0,hiW=0;
+ for(let k=0;k<80;k++){const s=M.session({exam:true,sec:'mixsub',prevKeys:pv,stats:{},review:[]});a.strictEqual(s.length,10);
+  a.strictEqual(new Set(s.map(x=>x.key)).size,10);a(!s.some(x=>pv.includes(x.key)),'repeat');
+  const guided=s.filter(x=>/^st-/.test(x.sub)),own=s.filter(x=>x.sub==='own');
+  a(s.slice(0,2).every(x=>x.stages.length===1&&/^חימום/.test(x.prompt)),'warm first');
+  a(guided.length>=3&&guided.every(x=>x.stages.length>=3),'guided');
+  a(own.length>=2&&own.every(x=>x.stages.length===1),'own');
+  a(s.filter(x=>x.borrow).length>=6,'borrow emphasis');
+  const bGot=s.filter(x=>keys.includes(x.key));a.strictEqual(bGot.length,3,'3 board items per round '+bGot.map(x=>x.expr));
+  a(bGot.every(x=>x.board),'board flag');bGot.forEach(x=>boardSeen.add(x.key));
+  if(k%2===1){a.strictEqual(boardSeen.size,6,'all 6 board items in 2 rounds, have '+[...boardSeen].join('|'));boardSeen=new Set();}
+  for(const x of s){chk(x);cnt[x.sub]=(cnt[x.sub]||0)+1;all.add(x.key);tot++;if(x.borrow)br++;a.strictEqual(x.topic,'mixsub');
+   const [W1,n1,d1,W2,n2,d2]=x.ma,v=val(W1,n1,d1,W2,n2,d2),fin=x.stages[x.stages.length-1],[W,r,d]=fin.fields.map(f=>f.want),L=M.lcm(d1,d2),A=n1*L/d1,B=n2*L/d2;
+   a(fin.red&&fin.mixed);a(W>=1&&Math.abs(W+r/d-v)<1e-9&&r>0&&r<d&&g(r,d)===1&&d1<=12&&d2<=12,JSON.stringify(x.ma)+' -> '+x.ans);
+   a.strictEqual(x.ans,W+' '+r+'/'+d);a.strictEqual(x.borrow,A<B);
+   a.strictEqual(x.expr,(n1?W1+' '+n1+'/'+d1:String(W1))+' − '+(n2?W2+' '+n2+'/'+d2:String(W2))+' =');
+   a.strictEqual(J(fin,[W,r,d]),'ok');a.strictEqual(J(fin,[W,2*r,2*d]),'unred');a.strictEqual(J(fin,[W,r+1,d]),'no');
+   if(n1===0){nWhole++;a.strictEqual(x.msTyp,'whole');}else if(d1===d2){nSame++;a.strictEqual(x.msTyp,'same');}else{nDiff++;a.strictEqual(x.msTyp,'diff');}
+   hiW=Math.max(hiW,W1,W2);a(W1>=2&&W1<=20&&W2>=1&&W2<W1);
+   if(/^st-/.test(x.sub)){let i=0;
+    if(x.msTyp==='diff'){a.strictEqual(x.stages[i].fields[0].want,L);a.deepStrictEqual(x.stages[i+1].fields.map(f=>f.want),[A,B]);i+=2;}
+    else a.strictEqual(x.stages[0].t,'choice','same/whole skip common denom');
+    a.strictEqual(x.stages[i].t,'choice');a.strictEqual(x.stages[i].ans,x.borrow?0:1);a(/פריט|מספיק|בלי לפרוט/.test(x.stages[i].q+x.stages[i].opts.join(' ')));i++;
+    if(x.borrow){a.deepStrictEqual(x.stages[i].fields.map(f=>f.want),[W1-1,A+L],'borrow '+x.expr);a(/פריטה/.test(x.stages[i].q));i++;}
+    a.strictEqual(x.stages[i],fin);a(/מצמצמ/.test(fin.q));}
+   const help=(x.guide||[]).join(' ')+' '+(x.hints||[]).join(' ');
+   a(!help.includes(x.ans),'help leaks answer: '+help);
+   a(!bad.test(JSON.stringify(x)));a(x.guide.length>=2&&x.hints.length>=2);
+   a(/פריט/.test(x.prompt+' '+x.hints.join(' ')+x.guide.join(' ')),'mentions פריטה');
+   for(const st of x.stages){for(const f of st.fields||[])for(const h of (f.hints||[]))a(!new RegExp('(^|\\D)'+f.want+'(\\D|$)').test(h),'field hint leaks '+f.want+': '+h);
+    const tx=(st.q||'')+(st.opts||[]).join(' ');a(!/(^|[^{\d])\d+\/\d+(?![\d}])/.test(tx.replace(/\u2066|\u2069/g,'')),'raw fraction in title: '+tx);}}
+  pv=s.map(x=>x.key);}
+ a(all.size>400,'variety '+all.size);a(nWhole>20&&nSame>20&&nDiff>20,'types '+nWhole+'/'+nSame+'/'+nDiff);a(hiW>=19,'wholes up to 20, max '+hiW);
+ a(cnt['st-diff']>0&&cnt['st-same']>0&&cnt['st-whole']>0&&cnt.same>0&&cnt.own>0,JSON.stringify(cnt));
+ for(let k=0;k<50;k++){const s=M.session({only:'mixsub',n:10,stats:{},prevKeys:[],review:[]});a.strictEqual(s.length,10);s.forEach(chk);}
+ const H=require('fs').readFileSync(__dirname+'/index.html','utf8'),box=H.slice(H.indexOf('id="nowBox"'),H.indexOf('id="quizBox"'));
+ a(box.indexOf('section=mixsub"')>0&&box.indexOf('section=mixsub"')<box.indexOf('section=fcmp"'),'mixsub first in now-box');
+ a(!bad.test(box));a(H.includes('לפי פריטה'));
+ console.log('v19 mixsub פריטה OK',JSON.stringify({cnt,borrowShare:(br/tot).toFixed(2),unique:all.size,hiW,nWhole,nSame,nDiff}));}
 
 // v16 (27.11): ?section=fracqty / fracword / fracsub – every exercise re-checked mathematically
 {const J=M.judgeRed,g=M.gcd,lcm=M.lcm,bad=/מבחן|מבדק|בוחן/;
@@ -364,7 +397,7 @@ console.log('v16b guide OK');
  a(all.size>600,'variety '+all.size);a.strictEqual(eqN,300);for(const r of ['den','num','st-common','common','st-close','st-over1','st-half','st-num','half','close','over1'])a(cnt[r]>0,'seen '+r);
  for(let k=0;k<50;k++){const s=M.session({only:'fcmpst',n:10,stats:{},prevKeys:[],review:[]});a.strictEqual(s.length,10);s.forEach(chk);}
  const H=require('fs').readFileSync(__dirname+'/index.html','utf8'),box=H.slice(H.indexOf('id="nowBox"'),H.indexOf('id="quizBox"'));
- const ord=['section=fcmp"','section=fops"','section=fracsub"','section=fracqty"','section=fracword"'].map(z=>box.indexOf(z));a(ord.every((v,i)=>v>0&&(i===0||v>ord[i-1])),'now-box order '+ord);a(!bad.test(box));
+ const ord=['section=mixsub"','section=fcmp"','section=fops"','section=fracsub"','section=fracqty"','section=fracword"'].map(z=>box.indexOf(z));a(ord.every((v,i)=>v>0&&(i===0||v>ord[i-1])),'now-box order '+ord);a(!bad.test(box));
  a.strictEqual(M.GROUPS.math[1][2][0],'fcmpst');a.strictEqual(M.LABELS.fcmpst,'השוואת שברים – דרכים להשוואה','parent topic name unchanged');const gl=H.indexOf('href="?section=fcmp" style');a(gl>0&&gl<H.indexOf('href="?section=fracqty" style'),'group link first');
  a(H.includes("PH(o)"),'options render fractions');
  console.log('v18 fcmp (6 board rules) OK',JSON.stringify({cnt,unique:all.size}));}

@@ -32,7 +32,7 @@ var HINTS={
  fracqty:["קודם מחלקות את הכמות במכנה – כך יודעות כמה שווה חלק אחד.","ואז כופלות במונה: כמה חלקים לוקחים?"],
  fracword:["קראי לאט: מה שואלים? אילו מספרים יש בסיפור?","חלק מכמות: מחלקות במכנה וכופלות במונה. שברים: מכנה משותף, ובסוף מצמצמים."],
  fracsub:["מוצאות מכנה משותף ומרחיבות את שני השברים.","מחסירות רק את המונים – ובסוף מצמצמות."],
- mixsub:["מחסירות קודם שלמים משלמים, ואת השברים – עם מכנה משותף.","השבר הראשון קטן מהשני? פורטים שלם אחד לשבר ומוסיפים אותו למונה. ובסוף – מצמצמים."],
+ mixsub:["בודקות אם השבר הראשון מספיק. אם לא – פורטים שלם אחד (שלם = שבר שהמונה שווה למכנה) ומוסיפים למונה. אם המכנים שונים – קודם מכנה משותף.","לפי הלוח: מכנה משותף והרחבה (אם צריך), פריטה אם צריך, מחסירות שלמים ומונים, ובסוף מצמצמות."],
  mixadd:["מחברים קודם את השלמים, ואחר כך את השברים (עם מכנה משותף).","יצא שבר של 1 או יותר? מוציאים ממנו שלם ומוסיפים לשלמים. ובסוף – מצמצמים."],
  mixf:["שבר מדומה ← מעורב: כמה פעמים המכנה נכנס במונה? אלה השלמים. מה שנשאר – המונה החדש.","מעורב ← שבר מדומה: כופלים את השלמים במכנה ומוסיפים את המונה. המכנה לא משתנה."],
  miss:["נסי להציב את המספר שלך ובדקי אם יוצא נכון.","איזו פעולה הפוכה תעזור למצוא את המספר החסר?"]};
@@ -574,32 +574,58 @@ function fcmpSession(o){var pool=shuf(["den","num","half","close","over1"]).slic
  var fixed=plan.slice(0,7),own=shuf(plan.slice(7));plan=fixed.concat(own);var ci=[];plan.forEach(function(k,i){if(k[1]==="common")ci.push(i);});var e=P(ci);plan[e]=plan[e].concat([true]);
  return planSession(o,"fcmpst",plan,mkFcmpSt,function(a){return a;});}
 function mkFcmpStAny(){return mkFcmpSt("own",null,Math.random()<.15);}
-// ======== subtracting mixed numbers (?section=mixsub, 25.11) – borrow a whole when the first fraction is smaller ========
+// ======== subtracting mixed numbers (?section=mixsub, 2.12) – «חיסור שברים לפי פריטה» (Orly's board)
+var MIXSUB_BOARD=[[7,2,3,4,3,4],[9,1,5,3,1,3],[10,1,2,3,3,4],[19,0,3,4,2,3],[15,1,2,4,2,3],[6,1,6,2,2,6]];
+function mx(W,n,d){return n?W+" "+fr(n,d):String(W);}
 function mixSubCalc(W1,n1,d1,W2,n2,d2){var L=lcm(d1,d2),a=n1*L/d1,b=n2*L/d2,br=a<b,x=(br?a+L:a)-b,W=W1-W2-(br?1:0),r=redF(x,L);return {L:L,a:a,b:b,borrow:br,x:x,W:W,r:r[0],d:r[1]};}
-function mixSubNums(same,borrow){var d1=R(2,12),d2=same?d1:R(2,12);if(!same&&d1===d2)return null;var L=lcm(d1,d2);if(L>24)return null;
- var n1=R(1,d1-1),n2=R(1,d2-1);if(!same&&(gcd(n1,d1)!==1||gcd(n2,d2)!==1)&&Math.random()<.85)return null;
- var W1=R(2,12),W2=R(1,W1-1),c=mixSubCalc(W1,n1,d1,W2,n2,d2);if(c.x===0||c.x===L||c.borrow!==borrow||c.W<1)return null;return [W1,n1,d1,W2,n2,d2,c];}
-function mkMixSub(kind,borrow){if(borrow==null)borrow=Math.random()<.55;var z=mixSubNums(kind==="warm",borrow);if(!z)return null;
- var W1=z[0],n1=z[1],d1=z[2],W2=z[3],n2=z[4],d2=z[5],c=z[6],L=c.L,e=W1+" "+fr(n1,d1)+" − "+W2+" "+fr(n2,d2)+" =";
- var fin={t:"fields",mixed:true,red:true,q:"",fields:[{lab:"שלמים",want:c.W,hints:["מחסירות שלמים משלמים – ואם פרטת שלם אחד, יש שלם אחד פחות.","בדקי את מספר השלמים."]},{lab:"מונה",want:c.r,hints:["מחסירות את המונים אחרי שהמכנים שווים (ואם צריך – קודם פורטים שלם).","בדקי את המונה – ואם אפשר לצמצם."]},{lab:"מכנה",want:c.d,hints:["המכנה: המכנה המשותף – ואחרי צמצום, אם אפשר.","בדקי שצמצמת עד הסוף."]}]};
- var G=[];if(d1!==d2)G=G.concat(gd([n1,d1],[n2,d2],"−").slice(0,2));
- if(c.borrow)G.push("\u2066"+fr(c.a,L)+"\u2069 קטן מ־\u2066"+fr(c.b,L)+"\u2069: פורטים שלם אחד מ־"+W1+" ל־\u2066"+fr(L,L)+"\u2069, ועכשיו יש "+(W1-1)+" שלמים ו־\u2066"+fr(c.a+L,L)+"\u2069.");
- G.push("מחסירות שלמים משלמים, ומונה ממונה. המכנה נשאר "+L+".");G=G.concat(redGuide([c.x,L]));
- var it={topic:"mixsub",sub:kind==="warm"?"same":kind==="step"?"step":"own",prompt:kind==="warm"?"חימום – כמה יוצא? כתבי כמספר מעורב:":kind==="step"?"נחסיר צעד אחר צעד:":"כמה יוצא? כתבי כמספר מעורב:",expr:e,ans:c.W+" "+fr(c.r,c.d),stages:[fin],guide:G,key:"ms"+e,ma:[W1,n1,d1,W2,n2,d2],borrow:c.borrow,raw:[c.x,L]};
- if(kind==="step"){var m1=L/d1,m2=L/d2,st=[];
-  st.push({t:"fields",q:"שלב 1: מה המכנה המשותף הקטן ביותר?",fields:[{lab:"מכנה־משותף",want:L,hints:["כתבי את הכפולות של "+Math.max(d1,d2)+": איזו מהן מתחלקת גם ב־"+Math.min(d1,d2)+"?","המכנה המשותף הקטן ביותר מתחלק גם ב־"+d1+" וגם ב־"+d2+"."]}]});
-  st.push({t:"fields",q:"שלב 2: מרחיבות את שני השברים למכנה "+L+":",fields:[{lab:fr(n1,d1)+" = □/"+L,want:c.a,hints:["בכמה כופלים את "+d1+" כדי לקבל "+L+"? באותו מספר כופלים את המונה.","הרחבה: כופלים מונה ומכנה באותו מספר."]},{lab:fr(n2,d2)+" = □/"+L,want:c.b,hints:["בכמה כופלים את "+d2+" כדי לקבל "+L+"? באותו מספר כופלים את המונה.","הרחבה: כופלים מונה ומכנה באותו מספר."]}]});
-  if(c.borrow)st.push({t:"fields",q:"שלב 3: \u2066"+fr(c.a,L)+"\u2069 קטן מ־\u2066"+fr(c.b,L)+"\u2069 – פורטים שלם אחד מ־"+W1+": \u2066"+W1+"\u00a0"+fr(c.a,L)+"\u2069 = כמה שלמים, וכמה במונה?",fields:[{lab:"שלמים",want:W1-1,hints:["לקחנו שלם אחד מ־"+W1+" – כמה שלמים נשארו?","שלם אחד פחות."]},{lab:"□/"+L,want:c.a+L,hints:["שלם אחד = \u2066"+fr(L,L)+"\u2069. מוסיפים "+L+" למונה "+c.a+".","בדקי את החיבור במונה."]}]});
-  else st.push({t:"fields",q:"שלב 3: \u2066"+fr(c.a,L)+"\u2069 גדול מ־\u2066"+fr(c.b,L)+"\u2069 – אפשר להחסיר בלי לפרוט. כמה שלמים נשארים?",fields:[{lab:"שלמים",want:W1-W2,hints:["מחסירות רק את השלמים: "+W1+" − "+W2+".","בדקי את החיסור."]}]});
-  fin.q="שלב 4: מחסירות שלמים משלמים ומונה ממונה (\u2066"+fr(c.borrow?c.a+L:c.a,L)+" − "+fr(c.b,L)+"\u2069). בסוף מצמצמים. כתבי את התשובה:";
-  st.push(fin);it.stages=st;it.hints=["בדקי שוב את השלב הזה, לאט – אפשר להיעזר בלוח הכפל.","עוד ניסיון אחד – מה השלב מבקש בדיוק?"];}
+function mixSubTyp(W1,n1,d1,W2,n2,d2){return n1===0?"whole":d1===d2?"same":"diff";}
+function mixSubKey(W1,n1,d1,W2,n2,d2){return "ms"+mx(W1,n1,d1)+" − "+mx(W2,n2,d2)+" =";}
+function mixSubNums(typ,borrow){var d1,d2,n1,n2,W1,W2,L,c,ds=[2,3,4,5,6,8,10,12];
+ if(typ==="whole"){var d=P(ds);n2=R(1,d-1);W1=R(6,20);W2=R(1,W1-2);c=mixSubCalc(W1,0,d,W2,n2,d);if(c.x===0||c.x===c.L||!c.borrow||c.W<1||borrow===false)return null;return [W1,0,d,W2,n2,d,c];}
+ d1=P(ds);d2=typ==="same"?d1:P(ds);if(typ!=="same"&&d1===d2)return null;L=lcm(d1,d2);if(L>24)return null;
+ n1=R(1,d1-1);n2=R(1,d2-1);if(typ!=="same"&&(gcd(n1,d1)!==1||gcd(n2,d2)!==1)&&Math.random()<.7)return null;
+ W1=R(3,20);W2=R(1,W1-2);c=mixSubCalc(W1,n1,d1,W2,n2,d2);if(c.x===0||c.x===L||c.borrow!==borrow||c.W<1)return null;return [W1,n1,d1,W2,n2,d2,c];}
+function mkMixSub(kind,typ,borrow,fixed){if(typeof typ==="boolean"){fixed=borrow;borrow=typ;typ=null;}
+ var W1,n1,d1,W2,n2,d2,c,z;
+ if(fixed){W1=fixed[0];n1=fixed[1];d1=fixed[2];W2=fixed[3];n2=fixed[4];d2=fixed[5];c=mixSubCalc(W1,n1,d1,W2,n2,d2);}
+ else{if(!typ)typ=kind==="warm"?"same":P(["diff","diff","same","whole"]);if(borrow==null)borrow=typ==="whole"||Math.random()<.85;z=mixSubNums(typ,borrow);if(!z)return null;W1=z[0];n1=z[1];d1=z[2];W2=z[3];n2=z[4];d2=z[5];c=z[6];}
+ typ=mixSubTyp(W1,n1,d1,W2,n2,d2);var L=c.L,e=mx(W1,n1,d1)+" − "+mx(W2,n2,d2)+" =",XH=["בכמה כופלים את המכנה כדי לקבל את המכנה המשותף? באותו מספר כופלים את המונה.","הרחבה: כופלים מונה ומכנה באותו מספר."];
+ var fin={t:"fields",mixed:true,red:true,q:"",fields:[{lab:"שלמים",want:c.W,hints:["מחסירות שלמים משלמים – ואם פרטת שלם אחד, יש שלם אחד פחות.","בדקי את מספר השלמים."]},{lab:"מונה",want:c.r,hints:["מחסירות את המונים אחרי שהמכנים שווים (ואם צריך – קודם פריטה).","בדקי את המונה – ואם אפשר לצמצם."]},{lab:"מכנה",want:c.d,hints:["המכנה: המכנה המשותף – ואחרי צמצום, אם אפשר.","בדקי שצמצמת עד הסוף."]}]};
+ var G=[];if(typ==="diff")G.push("קודם מוצאות מכנה משותף ומרחיבות את שני השברים.");
+ if(typ==="whole")G.push("למספר השלם אין שבר – אי אפשר להחסיר ממנו שבר בלי לפרוט שלם אחד.");
+ G.push("בודקות: האם השבר של המספר הראשון מספיק כדי להחסיר? אם לא – פריטה.");
+ if(c.borrow)G.push("פריטה: שלם אחד הופך לשבר שהמונה שלו שווה למכנה. מוסיפים אותו לשבר הקיים, והשלמים קטנים באחד.");
+ else G.push("השבר הראשון מספיק – אפשר להחסיר בלי לפרוט.");
+ G.push("מחסירות שלמים משלמים, ומונה ממונה. המכנה נשאר כמו שהוא.");G=G.concat(redGuide([c.x,L]));
+ var sub=kind==="step"?"st-"+typ:kind==="warm"?(typ==="same"?"same":typ):"own";
+ var it={topic:"mixsub",sub:sub,prompt:kind==="warm"?"חימום – לפי פריטה. כמה יוצא? כתבי כמספר מעורב:":kind==="step"?"נחסיר צעד אחר צעד – לפי פריטה:":"כמה יוצא? כתבי כמספר מעורב (זכרי לפרוט אם צריך, ובסוף לצמצם):",
+  expr:e,ans:c.W+" "+fr(c.r,c.d),stages:[fin],guide:G,key:"ms"+e,ma:[W1,n1,d1,W2,n2,d2],borrow:c.borrow,raw:[c.x,L],msTyp:typ,board:!!fixed,
+  hints:["בודקות אם השבר הראשון מספיק. אם לא – פורטים שלם אחד (שלם = שבר שהמונה שווה למכנה) ומוסיפים למונה. אם המכנים שונים – קודם מכנה משותף.","לפי הלוח: מכנה משותף והרחבה (אם צריך), פריטה אם צריך, מחסירות שלמים ומונים, ובסוף מצמצמות."]};
+ if(kind==="step"){var st=[],si=1;
+  if(typ==="diff"){st.push({t:"fields",q:"שלב "+si+": מה המכנה המשותף הקטן ביותר?",fields:[{lab:"מכנה־משותף",want:L,hints:["כתבי את הכפולות של המכנה הגדול: איזו מהן מתחלקת גם במכנה הקטן?","המכנה המשותף הקטן ביותר מתחלק בשני המכנים."]}]});si++;
+   st.push({t:"fields",q:"שלב "+si+": מרחיבות את שני השברים למכנה "+L+":",fields:[{lab:fr(n1,d1)+" = □/"+L,want:c.a,hints:XH},{lab:fr(n2,d2)+" = □/"+L,want:c.b,hints:XH}]});si++;}
+  st.push({t:"choice",q:typ==="whole"?"שלב "+si+": ל־"+W1+" אין שבר. האם אפשר להחסיר {"+fr(c.b,L)+"} בלי לפרוט?":"שלב "+si+": האם {"+fr(c.a,L)+"} מספיק כדי להחסיר {"+fr(c.b,L)+"}?",opts:["לא – צריך לפרוט שלם אחד","כן – אפשר להחסיר בלי לפרוט"],ans:c.borrow?0:1});si++;
+  if(c.borrow){st.push({t:"fields",q:"שלב "+si+": פריטה – פורטים שלם אחד מ־"+W1+". כמה שלמים נשארו, ומה המונה החדש? (שלם אחד = {"+fr(L,L)+"})",fields:[{lab:"שלמים",want:W1-1,hints:["לקחנו שלם אחד – כמה שלמים נשארו?","שלם אחד פחות מהמספר השלם שהיה."]},{lab:"□/"+L,want:c.a+L,hints:["שלם אחד = שבר שהמונה שלו שווה למכנה. מוסיפים את החלקים האלה למונה שיש.","חיבור: המונה הקיים ועוד חלקי השלם שנפרט."]}]});si++;}
+  var wNow=c.borrow?W1-1:W1,nNow=c.borrow?c.a+L:c.a;
+  fin.q="שלב "+si+": מחסירות {"+wNow+" "+fr(nNow,L)+"} − {"+W2+" "+fr(c.b,L)+"}. בסוף מצמצמים. כתבי את התשובה:";
+  st.push(fin);it.stages=st;}
  return it;}
 function mkMixSubAny(){return mkMixSub("own");}
+function mixSubBoardPick(prev){var unused=[],used=[];(prev||[]).length;
+ MIXSUB_BOARD.forEach(function(b){((prev||[]).indexOf(mixSubKey.apply(null,b))>=0?used:unused).push(b);});return unused.concat(used).slice(0,3);}
 function mixSubSession(o){var n=o.n||10,seen={},out=[],i,g;(o.prevKeys||[]).forEach(function(k){seen[k]=1;});
  (o.review||[]).filter(function(it){return it.topic==="mixsub";}).slice(0,2).forEach(function(it){var c=JSON.parse(JSON.stringify(it));c.review=true;seen[c.key]=1;out.push(c);});
- var plan=[["warm",false],["warm",true],["step",true],["step",false],["step",true],["step",true]],own=[];for(i=6;i<n;i++)own.push(["own",i%3!==2]);
- plan=plan.concat(shuf(own)).slice(out.length?Math.min(out.length,2):0);
- plan.forEach(function(k){if(out.length>=n)return;for(g=0;g<800;g++){var x=mkMixSub(k[0],k[1]);if(x&&!seen[x.key]){seen[x.key]=1;x.hints=x.hints||HINTS.mixsub;x.ex="mixsub";out.push(x);return;}}});
+ var boards=mixSubBoardPick(o.prevKeys||[]),warms=[],steps=[],owns=[];
+ boards.forEach(function(b){var typ=mixSubTyp.apply(null,b);if(steps.length<5)steps.push(["step",typ,true,b]);else if(typ==="same"&&warms.length<2)warms.push(["warm",typ,true,b]);else owns.push(["own",typ,true,b]);});
+ while(warms.length<2)warms.push(["warm","same",true]);
+ if(!steps.some(function(k){return k[1]==="whole";}))steps.push(["step","whole",true]);
+ if(!steps.some(function(k){return k[1]==="same";})&&steps.length<5)steps.push(["step","same",true]);
+ while(steps.length<4)steps.push(["step","diff",true]);
+ owns=owns.concat(shuf([["own","diff",true],["own","same",true],["own","whole",true],["own","diff",false]]));
+ var plan=warms.concat(steps,owns).slice(0,n-out.length);
+ boards.forEach(function(b){var k=mixSubKey.apply(null,b);if(plan.some(function(p){return p[3]&&mixSubKey.apply(null,p[3])===k;}))return;
+  for(var j=plan.length-1;j>=0;j--)if(!plan[j][3]){plan[j]=[j<2?"warm":j<6?"step":"own",mixSubTyp.apply(null,b),true,b];break;}});
+ plan.forEach(function(k){if(out.length>=n)return;for(g=0;g<800;g++){var x=mkMixSub(k[0],k[1],k[2],k[3]);if(x&&!seen[x.key]){seen[x.key]=1;x.hints=x.hints||HINTS.mixsub;x.ex="mixsub";out.push(x);return;}if(k[3])break;}});
  return out.slice(0,n);}
 // math mix: reinforce adding fractions with different denominators (2–3 per session)
 function isAddDiff(x){return x.topic==="fops"&&/^(addst|diff\+|unrel\+)$/.test(x.sub||"");}
@@ -653,6 +679,6 @@ function session(o){o=o||{};var n=o.n||10,seen={},out=[],i;
  for(i=1;i<rest.length;i++){if(rest[i].topic===rest[i-1].topic){for(var j=i+1;j<rest.length;j++)if(rest[j].topic!==rest[i-1].topic){var tmp=rest[i];rest[i]=rest[j];rest[j]=tmp;break;}}}
  if(o.test){for(i=rest.length-1;i>0;i--){var r=Math.floor(Math.random()*(i+1));var t2=rest[i];rest[i]=rest[r];rest[r]=t2;}}
  return out.concat(rest).slice(0,n);}
-var api={fcmpSession:fcmpSession,mkFcmpSt:mkFcmpSt,cmpPair:cmpPair,fracQtySession:fracQtySession,fracWordSession:fracWordSession,fracSubSession:fracSubSession,mkFracQty:mkFracQty,mkFracWord:mkFracWord,mkFracSub:mkFracSub,mixSubCalc:mixSubCalc,mixSubSession:mixSubSession,mkMixSub:mkMixSub,mixAddCalc:mixAddCalc,mixAddSession:mixAddSession,mkMixAdd:mkMixAdd,mixSession:mixSession,mkMixStep:mkMixStep,mkMixOwn:mkMixOwn,isAddDiff:isAddDiff,addSession:addSession,mkAdd:mkAdd,QUIZ:QUIZ,GROUPS:GROUPS,SECN:SECN,secList:secList,secIds:secIds,secOf:secOf,entry:entry,judgeRed:judgeRed,redF:redF,lcm:lcm,EXAM:EXAM,label:label,isPrime:isPrime,pairOk:pairOk,words:words,REASONS:REASONS,gcd:gcd,session:session,make:make,TOPICS:TOPICS,LABELS:LABELS,HINTS:HINTS,fmt:fmt,S:S,weights:weights};
+var api={MIXSUB_BOARD:MIXSUB_BOARD,mixSubKey:mixSubKey,mixSubBoardPick:mixSubBoardPick,fcmpSession:fcmpSession,mkFcmpSt:mkFcmpSt,cmpPair:cmpPair,fracQtySession:fracQtySession,fracWordSession:fracWordSession,fracSubSession:fracSubSession,mkFracQty:mkFracQty,mkFracWord:mkFracWord,mkFracSub:mkFracSub,mixSubCalc:mixSubCalc,mixSubSession:mixSubSession,mkMixSub:mkMixSub,mixAddCalc:mixAddCalc,mixAddSession:mixAddSession,mkMixAdd:mkMixAdd,mixSession:mixSession,mkMixStep:mkMixStep,mkMixOwn:mkMixOwn,isAddDiff:isAddDiff,addSession:addSession,mkAdd:mkAdd,QUIZ:QUIZ,GROUPS:GROUPS,SECN:SECN,secList:secList,secIds:secIds,secOf:secOf,entry:entry,judgeRed:judgeRed,redF:redF,lcm:lcm,EXAM:EXAM,label:label,isPrime:isPrime,pairOk:pairOk,words:words,REASONS:REASONS,gcd:gcd,session:session,make:make,TOPICS:TOPICS,LABELS:LABELS,HINTS:HINTS,fmt:fmt,S:S,weights:weights};
 if(typeof module!=="undefined")module.exports=api;else root.Mivhan=api;
 })(this);
