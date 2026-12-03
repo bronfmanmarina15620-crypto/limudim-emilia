@@ -6,7 +6,8 @@ Every figure is built from exact coordinates and the facts each question relies
 on (parallel / perpendicular sides, right angles, equal sides, angle order,
 shape family) are CHECKED here with asserts, so a wrong drawing cannot ship.
 Vertices use Hebrew letters (א ב ג ד) as in Israeli elementary textbooks.
-Exam-topic keys (et): sides, angles, par, special, family.
+Exam-topic keys (et): sides, angles, par, special, family, sheet, tri.
+Midyear (23.12) items use topic "midyear" and et msides/mwho/mdiag/mnames/mperi.
 """
 import json, math, os, re
 
@@ -56,6 +57,31 @@ def is_family(P, name):
             "rect": c in ("rect", "square"), "rhombus": c in ("rhombus", "square"),
             "square": c == "square", "trap": c == "trap", "general": c == "general"}[name]
 
+def midpt(a, b): return ((a[0]+b[0])/2.0, (a[1]+b[1])/2.0)
+def diag_lens(P): return (norm(vec(P[0], P[2])), norm(vec(P[1], P[3])))
+def diags_equal(P):
+    a, b = diag_lens(P); return eq(a, b)
+def diags_perp(P):
+    u, v = vec(P[0], P[2]), vec(P[1], P[3])
+    return abs(dot(u, v)) < 1e-6 * norm(u) * norm(v)
+def diag_intersect(P):
+    A, C, B, D = P[0], P[2], P[1], P[3]
+    r, s = vec(A, C), vec(B, D)
+    den = cross(r, s)
+    assert abs(den) > 1e-9, ("diagonals do not meet", P)
+    t = cross(vec(A, B), s) / den
+    return (A[0]+t*r[0], A[1]+t*r[1])
+def diags_bisect(P):
+    I = diag_intersect(P)
+    def halves(a, b):
+        return eq(norm(vec(a, I)), norm(vec(b, I)))
+    return halves(P[0], P[2]) and halves(P[1], P[3])
+def is_kite(P):
+    ln = lengths(P)
+    a = eq(ln[0], ln[1]) and eq(ln[2], ln[3]) and not eq(ln[0], ln[2])
+    b = eq(ln[1], ln[2]) and eq(ln[3], ln[0]) and not eq(ln[1], ln[3])
+    return (a or b) and not is_family(P, "par")
+
 def right_vertices(P): return [i for i in range(4) if abs(angle(P, i)-90) < 1e-6]
 def side_name(i): return "".join(sorted([L[i], L[(i+1) % 4]], key=L.index))
 def angle_name(i): return L[i-1] + L[i] + L[(i+1) % 4]
@@ -64,13 +90,16 @@ def angle_name(i): return L[i-1] + L[i] + L[(i+1) % 4]
 class Fig:
     """Draws one quadrilateral into a box (x0,y0,w,h). grid=True: integer
     lattice coords, drawn on square paper with integer px per unit."""
-    def __init__(self, P, box, grid=False, flipy=False, pad=22):
+    def __init__(self, P, box, grid=False, flipy=False, pad=22, extent=None):
         self.P0 = P; x0, y0, w, h = box
         xs = [p[0] for p in P]; ys = [p[1] for p in P]
         pad = pad if not grid else 0
         if grid:
-            gx0, gx1 = math.floor(min(xs))-1, math.ceil(max(xs))+1
-            gy0, gy1 = math.floor(min(ys))-1, math.ceil(max(ys))+1
+            if extent:
+                gx0, gx1, gy0, gy1 = extent
+            else:
+                gx0, gx1 = math.floor(min(xs))-1, math.ceil(max(xs))+1
+                gy0, gy1 = math.floor(min(ys))-1, math.ceil(max(ys))+1
             u = max(6, int(min(w/(gx1-gx0), h/(gy1-gy0))))
             ox = x0 + (w-(gx1-gx0)*u)/2 - gx0*u
             oy = y0 + (h-(gy1-gy0)*u)/2 - gy0*u
@@ -157,6 +186,53 @@ class Fig:
         self.out.append('<text x="%s" y="%s" font-size="14" font-weight="700" text-anchor="middle" fill="%s" direction="rtl">%s</text>' % (f(x), f(y), color, text))
         return self
 
+    def draw_diags(self, color="#5a4a8a", sw=2.3, hl=None):
+        for k, (i, j) in enumerate(((0, 2), (1, 3))):
+            a, b = self.p[i], self.p[j]
+            col, w = (HL, 5.5) if hl == k else (color, sw)
+            self.out.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="%s" stroke-width="%s" stroke-linecap="round"/>' % (f(a[0]), f(a[1]), f(b[0]), f(b[1]), col, w))
+        return self
+
+    def dots(self, r=4.5, color="#333"):
+        for q in self.p:
+            self.out.append('<circle cx="%s" cy="%s" r="%s" fill="%s"/>' % (f(q[0]), f(q[1]), f(r), color))
+        return self
+
+    def x_mark(self, s=11):
+        """Right-angle mark at the diagonal intersection; only if the diagonals are perpendicular."""
+        assert diags_perp(self.P0), self.P0
+        I = diag_intersect(self.P0)
+        V = self.tr(I)
+        u = vec(self.P0[0], self.P0[2]); v = vec(self.P0[1], self.P0[3])
+        u = (u[0]/norm(u), u[1]/norm(u)); v = (v[0]/norm(v), v[1]/norm(v))
+        pts = [(V[0]+u[0]*s, V[1]+u[1]*s), (V[0]+u[0]*s+v[0]*s, V[1]+u[1]*s+v[1]*s), (V[0]+v[0]*s, V[1]+v[1]*s)]
+        self.out.append('<polyline points="%s" fill="none" stroke="#333" stroke-width="1.8"/>' % " ".join(f(x)+","+f(y) for x, y in pts))
+        return self
+
+    def diag_ticks(self, kind="equal"):
+        """kind='equal': one tick in the middle of each diagonal.
+           kind='bisect': the same tick on all four half-diagonals (they bisect each other)."""
+        I = diag_intersect(self.P0)
+        Vi = self.tr(I)
+        segs = [((0, 2), self.p[0], self.p[2]), ((1, 3), self.p[1], self.p[3])]
+        def tick(mx, my, ux, uy, k=1):
+            nx, ny = -uy, ux
+            for t in range(k):
+                off = (t-(k-1)/2)*6
+                x, y = mx+ux*off, my+uy*off
+                self.out.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#333" stroke-width="2"/>' % (f(x-nx*6), f(y-ny*6), f(x+nx*6), f(y+ny*6)))
+        if kind == "equal":
+            for _, a, b in segs:
+                Ln = math.hypot(b[0]-a[0], b[1]-a[1]); ux, uy = (b[0]-a[0])/Ln, (b[1]-a[1])/Ln
+                tick((a[0]+b[0])/2, (a[1]+b[1])/2, ux, uy, 1)
+        elif kind == "bisect":
+            for _, a, b in segs:
+                for end in (a, b):
+                    Ln = math.hypot(end[0]-Vi[0], end[1]-Vi[1]) or 1
+                    ux, uy = (end[0]-Vi[0])/Ln, (end[1]-Vi[1])/Ln
+                    tick((Vi[0]+end[0])/2, (Vi[1]+end[1])/2, ux, uy, 1)
+        return self
+
     def svg(self): return "".join(self.out)
 
 def wrap(inner, W=280, H=220, maxw=280):
@@ -184,12 +260,12 @@ def panels(figs, grid=True, marks=None):
         o.append(F.svg())
     return wrap("".join(o), W, H, 320)
 
-def add(et, skill, prompt, options, answer, svg=""):
+def add(et, skill, prompt, options, answer, svg="", topic="exam"):
     assert answer in options, (prompt, answer, options)
     options = list(dict.fromkeys(options))[:4]   # drop accidental duplicate distractors
     assert answer in options
     assert len(set(options)) == len(options), options
-    ITEMS.append({"id": "x%d" % (len(ITEMS)+1), "topic": "exam", "type": "exam", "et": et,
+    ITEMS.append({"id": "x%d" % (len(ITEMS)+1), "topic": topic, "type": "exam", "et": et,
                   "skill": skill, "prompt": prompt, "svg": svg, "options": options, "answer": answer})
 
 # ---------------------------------------------------------------- shapes
@@ -977,6 +1053,545 @@ add("sheet", SK_COMP, "מקבילית וטרפז: מה תכונה משותפת �
 add("sheet", SK_COMP, "מקבילית וטרפז: מה תכונה שונה ביניהם?", ["במקבילית שני זוגות של צלעות מקבילות, ובטרפז זוג אחד", "במקבילית אין צלעות מקבילות", "בטרפז ארבע זוויות ישרות", "אין שום הבדל"], "במקבילית שני זוגות של צלעות מקבילות, ובטרפז זוג אחד")
 add("sheet", SK_COMP, "ריבוע ומעוין: מה תכונה שונה ביניהם?", ["בריבוע ארבע זוויות ישרות, ובמעוין שאינו ריבוע אין זוויות ישרות", "בריבוע הצלעות שוות ובמעוין לא", "במעוין אין צלעות מקבילות", "אין שום הבדל"], "בריבוע ארבע זוויות ישרות, ובמעוין שאינו ריבוע אין זוויות ישרות")
 add("sheet", SK_COMP, "ריבוע ומלבן: מה תכונה משותפת לשניהם?", ["בשניהם ארבע זוויות ישרות", "בשניהם כל הצלעות שוות", "בשניהם אין צלעות מקבילות", "בשניהם בדיוק זוג אחד של צלעות מקבילות"], "בשניהם ארבע זוויות ישרות")
+
+# ================================================================ midyear 23.12 — Orly part ד׳
+# topic "midyear"; ets: msides, mwho, mdiag, mnames, mperi
+# sheet wording + variants; new content: diagonals, trapezoid by name, grid perimeter.
+
+def madd(et, skill, prompt, options, answer, svg=""):
+    add(et, skill, prompt, options, answer, svg, topic="midyear")
+
+def body_only(P, fill=0, grid=False, letters=False, marks=None, extent=None, box=(0, 0, 280, 220)):
+    F = Fig(P, box, grid=grid, extent=extent)
+    F.body(FILLS[fill % 5])
+    if marks: marks(F)
+    if letters: F.letters()
+    return F
+
+def diag_body(P, fill=0, letters=True, hl=None, grid=False, ticks=None, perp_mark=False, rights=False):
+    F = Fig(P, (0, 0, 280, 220), grid=grid)
+    F.body(FILLS[fill % 5])
+    if rights: F.right(right_vertices(P))
+    F.draw_diags(hl=hl)
+    if ticks: F.diag_ticks(ticks)
+    if perp_mark: F.x_mark()
+    if letters: F.letters()
+    return F
+
+def diag_only(P, letters=False, fill_hint=False):
+    """Like the review sheet: only the two diagonals, endpoints marked."""
+    F = Fig(P, (0, 0, 280, 220), pad=28)
+    if fill_hint:
+        F.out.append('<polygon points="%s" fill="%s" fill-opacity="0.18" stroke="none"/>' % (
+            " ".join(f(x)+","+f(y) for x, y in F.p), FILLS[0]))
+    F.draw_diags(color="#1d2b4f", sw=3)
+    F.dots(5, "#1d2b4f")
+    if letters: F.letters()
+    return F
+
+def named_best(c):
+    """Most specific name, and uniquely-correct option lists."""
+    return {
+        "square":  ("ריבוע", ["ריבוע", "מלבן שאינו ריבוע", "מעוין שאינו ריבוע", "טרפז"]),
+        "rect":    ("מלבן", ["מלבן", "ריבוע", "מעוין", "טרפז"]),
+        "rhombus": ("מעוין", ["מעוין", "ריבוע", "מלבן", "טרפז"]),
+        "par":     ("מקבילית", ["מקבילית", "מלבן", "מעוין", "ריבוע"]),
+        "trap":    ("טרפז", ["טרפז", "מקבילית", "מלבן", "דלתון"]),
+        "kite":    ("דלתון", ["דלתון", "מעוין", "טרפז", "מלבן"]),
+        "general": ("מרובע כללי", ["מרובע כללי (לא מקבילית ולא טרפז)", "מקבילית", "טרפז", "ריבוע"]),
+    }[c]
+
+# sheet Q19 figures: square from the PDF (exact); parallelogram cleaned
+# to a true parallelogram that keeps the same diagonal directions (PDF ink is slightly thick).
+SHEET_SQ  = [(416, 93), (678, 163), (608, 425), (346, 355)]
+_raw = [(551, 121), (741, 199), (472, 397), (283, 320)]
+_I = (sum(p[0] for p in _raw)/4.0, sum(p[1] for p in _raw)/4.0)
+_v1 = ((_raw[0][0]-_raw[2][0])/2.0, (_raw[0][1]-_raw[2][1])/2.0)
+_v2 = ((_raw[1][0]-_raw[3][0])/2.0, (_raw[1][1]-_raw[3][1])/2.0)
+SHEET_PAR = [(_I[0]+_v1[0], _I[1]+_v1[1]), (_I[0]+_v2[0], _I[1]+_v2[1]),
+             (_I[0]-_v1[0], _I[1]-_v1[1]), (_I[0]-_v2[0], _I[1]-_v2[1])]
+assert classify(SHEET_PAR) == "par" and diags_bisect(SHEET_PAR) and not diags_equal(SHEET_PAR) and not diags_perp(SHEET_PAR)
+assert classify(SHEET_SQ) == "square" and diags_bisect(SHEET_SQ) and diags_equal(SHEET_SQ) and diags_perp(SHEET_SQ)
+
+# extra free-form shapes (clear diagonal pictures)
+RH_PLUS = [(0, 3), (2, 0), (0, -3), (-2, 0)]          # rhombus, axis-aligned diagonals 6 and 4
+assert classify(RH_PLUS) == "rhombus" and diags_perp(RH_PLUS) and not diags_equal(RH_PLUS)
+RECT_WIDE = [(0, 0), (8, 0), (8, 3), (0, 3)]
+assert classify(RECT_WIDE) == "rect" and diags_equal(RECT_WIDE) and not diags_perp(RECT_WIDE)
+SQ_ROT = [(0, -2), (2, 0), (0, 2), (-2, 0)]
+assert classify(SQ_ROT) == "square"
+PAR_FLAT = [(0, 0), (7, 0), (9, 3), (2, 3)]
+assert classify(PAR_FLAT) == "par" and not diags_equal(PAR_FLAT) and not diags_perp(PAR_FLAT)
+TRAP_ISO = [(2, 0), (6, 0), (8, 3), (0, 3)]
+assert classify(TRAP_ISO) == "trap"
+KITE_UP = [(0, 0), (2, 3), (0, 7), (-2, 3)]
+assert is_kite(KITE_UP) and diags_perp(KITE_UP) and not diags_bisect(KITE_UP)
+
+# ---- Q17 adjacent / opposite, sheet wording (msides)
+SK_OA = "מרובעים: סמוכות ונגדיות"  # already defined; rebind is the same string
+# a sheet-like tilted parallelogram, bottom side highlighted, no letters
+SHEET_OA = [(0.2, 3.2), (3.6, 2.7), (4.0, 0.3), (0.6, 0.8)]  # clockwise from bottom-left? y down in lattice...
+# use free coords y-down: top-left, top-right, bottom-right, bottom-left
+SHEET_OA = [(0.6, 0.5), (4.2, 0.2), (3.7, 3.0), (0.1, 3.3)]
+assert convex(SHEET_OA)
+# highlight bottom (side 2) like the sheet
+F = Fig(SHEET_OA, (0, 0, 280, 220), pad=30); F.body(FILLS[3]).hl_side(2)
+madd("msides", SK_OA, "איזו צלע נגדית לצלע המודגשת?",
+     ["הצלע העליונה", "הצלע הימנית", "הצלע השמאלית", "אין צלע נגדית"], "הצלע העליונה", wrap(F.svg()))
+F = Fig(SHEET_OA, (0, 0, 280, 220), pad=30); F.body(FILLS[3]).hl_side(2)
+madd("msides", SK_OA, "איזו צלע סמוכה לצלע המודגשת?",
+     ["הצלע הימנית או הצלע השמאלית", "רק הצלע העליונה", "שתי הצלעות העליונה והתחתונה", "אין צלע סמוכה"],
+     "הצלע הימנית או הצלע השמאלית", wrap(F.svg()))
+
+# panels: same shape, given side stays pink; a second side marked in dark blue
+def oa_panels(P, given, marked_list):
+    W, H = 320, 250; cw, ch = W/2, H/2; o = []
+    for k, m in enumerate(marked_list):
+        r, c = divmod(k, 2); x0 = W-(c+1)*cw
+        F = Fig(P, (x0+6, r*ch+22, cw-12, ch-26), pad=16)
+        F.body(FILLS[k % 5], sw=2.2)
+        F.hl_side(given)
+        a, b = F.p[m], F.p[(m+1) % 4]
+        F.out.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#1d2b4f" stroke-width="5" stroke-linecap="round"/>' % (f(a[0]), f(a[1]), f(b[0]), f(b[1])))
+        o.append('<rect x="%s" y="%s" width="%s" height="%s" rx="10" fill="none" stroke="#efe7e0"/>' % (f(x0+2), f(r*ch+2), f(cw-4), f(ch-4)))
+        o.append('<circle cx="%s" cy="%s" r="10" fill="#33303c"/><text x="%s" y="%s" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">%d</text>' % (
+            f(x0+cw-16), f(r*ch+15), f(x0+cw-16), f(r*ch+19.5), k+1))
+        o.append(F.svg())
+    return wrap("".join(o), W, H, 320)
+
+OA_SHAPES = [SHEET_OA, G["par"], G["rect"], G["trap"], G["rhombusH"], G["general"], para(5, 3.5, 70)]
+for n, P in enumerate(OA_SHAPES):
+    given = n % 4
+    # opposite is (given+2)%4; adjacent given+1 and given-1
+    order = [(given+2) % 4, (given+1) % 4, (given+3) % 4, given]  # last marks the same side (not a second side)
+    # for "opposite" the first is correct; for "adjacent" use a list starting with an adjacent
+    madd("msides", SK_OA, "בכל סרטוט הצלע הוורודה נתונה. באיזה סרטוט מסומנת בכחול הצלע הנגדית לה?",
+         ["סרטוט %d" % i for i in range(1, 5)], "סרטוט 1", oa_panels(P, given, order))
+    order_a = [(given+1) % 4, (given+2) % 4, given, (given+2) % 4]
+    # wait, duplicate given+2; add() dedupes options not panels. Two panels could look similar (both opposite).
+    order_a = [(given+1) % 4, (given+2) % 4, given, (given+3) % 4]
+    # two adjacents: 1 and 4. Question asks for ONE adjacent — both 1 and 4 would be correct! Don't do that.
+    order_a = [(given+1) % 4, (given+2) % 4, given, given]  # two "same side" bad
+    # third panel: highlight a diagonal instead? Can't use hl_side for diagonal.
+    # Use three wrongs: opposite, same side (skip - looks odd), and... only 3 other sides.
+    # Only 4 sides: given, two adj, one opp. If I show given as a "second mark" it's the same pink+blue on one side.
+    # That's a valid wrong. The two adj would BOTH be correct if both shown.
+    # So show only ONE adjacent as correct, and don't show the other adjacent — but I have 4 panels and only 3 distinct side choices + maybe a diagonal mark.
+    # Panel 4: mark a diagonal in blue (not a side).
+    pass
+
+# rebuild adjacent panels properly
+def oa_panels_mixed(P, given, marks, kinds):
+    """marks: list of ('side', i) or ('diag', k) with k in 0,1."""
+    W, H = 320, 250; cw, ch = W/2, H/2; o = []
+    for k, (kind, i) in enumerate(marks):
+        r, c = divmod(k, 2); x0 = W-(c+1)*cw
+        F = Fig(P, (x0+6, r*ch+22, cw-12, ch-26), pad=16)
+        F.body(FILLS[k % 5], sw=2.2)
+        F.hl_side(given)
+        if kind == "side":
+            a, b = F.p[i], F.p[(i+1) % 4]
+        else:
+            a, b = F.p[i], F.p[(i+2) % 4]
+        F.out.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#1d2b4f" stroke-width="5" stroke-linecap="round"/>' % (f(a[0]), f(a[1]), f(b[0]), f(b[1])))
+        o.append('<rect x="%s" y="%s" width="%s" height="%s" rx="10" fill="none" stroke="#efe7e0"/>' % (f(x0+2), f(r*ch+2), f(cw-4), f(ch-4)))
+        o.append('<circle cx="%s" cy="%s" r="10" fill="#33303c"/><text x="%s" y="%s" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">%d</text>' % (
+            f(x0+cw-16), f(r*ch+15), f(x0+cw-16), f(r*ch+19.5), k+1))
+        o.append(F.svg())
+    return wrap("".join(o), W, H, 320)
+
+# remove the sloppy first panel loop's adjacent part by not having added broken adjacent yet.
+# I already added opposite panels in the loop. Good.
+# Now adjacent:
+for n, P in enumerate(OA_SHAPES):
+    given = (n+1) % 4
+    marks = [("side", (given+1) % 4), ("side", (given+2) % 4), ("side", given), ("diag", 0 if given % 2 == 0 else 1)]
+    madd("msides", SK_OA, "בכל סרטוט הצלע הוורודה נתונה. באיזה סרטוט מסומנת בכחול צלע סמוכה לה?",
+         ["סרטוט %d" % i for i in range(1, 5)], "סרטוט 1", oa_panels_mixed(P, given, marks, None))
+
+# lettered variants (sheet also works with אבגד)
+for n, (shape, i) in enumerate((("parB", 0), ("trap", 1), ("rect", 2), ("rhombus", 3), ("general", 0), ("par", 1))):
+    P = G[shape]; F = Fig(P, (0, 0, 280, 220)); F.body(FILLS[n % 5]).hl_side(i).letters()
+    opp, adj = side_name((i+2) % 4), side_name((i+1) % 4)
+    opts = [side_name(j) for j in range(4)]
+    madd("msides", SK_OA, "איזו צלע נגדית לצלע המודגשת?", opts, opp, wrap(F.svg()))
+    F = Fig(P, (0, 0, 280, 220)); F.body(FILLS[(n+2) % 5]).hl_side(i).letters()
+    opts2 = [side_name((i+1)%4), side_name((i+2)%4), "אג", "בד"]
+    madd("msides", SK_OA, "איזו צלע סמוכה לצלע המודגשת?", opts2, side_name((i+1)%4), wrap(F.svg()))
+
+madd("msides", SK_OA, "צלע סמוכה לצלע מודגשת במרובע היא צלע ש…",
+     ["נוגעת בה בקודקוד משותף", "נמצאת מולה ולא נוגעת בה", "תמיד מקבילה לה", "תמיד שווה לה באורך"],
+     "נוגעת בה בקודקוד משותף")
+madd("msides", SK_OA, "צלע נגדית לצלע מודגשת במרובע היא צלע ש…",
+     ["נמצאת מולה ולא נוגעת בה", "נוגעת בה בקודקוד משותף", "תמיד מאונכת לה", "תמיד קצרה ממנה"],
+     "נמצאת מולה ולא נוגעת בה")
+
+# ---- Q18 who is right (mwho)
+SK_WHO = "מרובעים: מי צודק?"
+madd("mwho", SK_WHO, "המורה ביקשה לסרטט מרובע שכל צלעותיו שוות. דנה סרטטה מעוין, ורון סרטט ריבוע. מי צודק?",
+     ["שניהם צודקים", "רק דנה צודקת", "רק רון צודק", "שניהם אינם צודקים"], "שניהם צודקים")
+madd("mwho", SK_WHO, "המורה ביקשה לסרטט מרובע עם ארבע זוויות ישרות. נועה סרטטה מלבן, ויונתן סרטט ריבוע. מי צודק?",
+     ["שניהם צודקים", "רק נועה צודקת", "רק יונתן צודק", "שניהם אינם צודקים"], "שניהם צודקים")
+madd("mwho", SK_WHO, "המורה ביקשה לסרטט מרובע עם שני זוגות של צלעות מקבילות. תמר סרטטה מקבילית, ויעל סרטטה מלבן. מי צודק?",
+     ["שניהם צודקים", "רק תמר צודקת", "רק יעל צודקת", "שניהם אינם צודקים"], "שניהם צודקים")
+madd("mwho", SK_WHO, "המורה ביקשה לסרטט מרובע שכל צלעותיו שוות וכל זוויותיו ישרות. דנה סרטטה מעוין שאינו ריבוע, ורון סרטט ריבוע. מי צודק?",
+     ["רק רון צודק", "רק דנה צודקת", "שניהם צודקים", "שניהם אינם צודקים"], "רק רון צודק")
+madd("mwho", SK_WHO, "המורה ביקשה לסרטט מרובע עם ארבע זוויות ישרות, בלי לדרוש שכל הצלעות שוות. עמית סרטט מלבן שאינו ריבוע, וגיל סרטט מעוין שאינו ריבוע. מי צודק?",
+     ["רק עמית צודק", "רק גיל צודק", "שניהם צודקים", "שניהם אינם צודקים"], "רק עמית צודק")
+madd("mwho", SK_WHO, "המורה ביקשה לסרטט מרובע שיש לו רק זוג אחד של צלעות מקבילות. דנה סרטטה טרפז, ורון סרטט מקבילית. מי צודק?",
+     ["רק דנה צודקת", "רק רון צודק", "שניהם צודקים", "שניהם אינם צודקים"], "רק דנה צודקת")
+madd("mwho", SK_WHO, "המורה ביקשה לסרטט מרובע שכל צלעותיו שוות אבל זוויותיו אינן ישרות. נועה סרטטה מעוין שאינו ריבוע, ויונתן סרטט ריבוע. מי צודק?",
+     ["רק נועה צודקת", "רק יונתן צודק", "שניהם צודקים", "שניהם אינם צודקים"], "רק נועה צודקת")
+madd("mwho", SK_WHO, "המורה ביקשה לסרטט מקבילית. תמר סרטטה ריבוע, ויעל סרטטה מלבן. מי צודק?",
+     ["שניהם צודקים", "רק תמר צודקת", "רק יעל צודקת", "שניהם אינם צודקים"], "שניהם צודקים")
+madd("mwho", SK_WHO, "האם ריבוע הוא גם מעוין?",
+     ["כן: בריבוע כל הצלעות שוות, לכן הוא מעוין", "לא: למעוין אין זוויות ישרות", "לא: ריבוע הוא רק מלבן", "כן: אבל רק אם מסובבים אותו"],
+     "כן: בריבוע כל הצלעות שוות, לכן הוא מעוין")
+madd("mwho", SK_WHO, "האם מעוין הוא תמיד ריבוע?",
+     ["לא: רק מעוין עם זוויות ישרות הוא ריבוע", "כן: לכל מעוין יש זוויות ישרות", "כן: כל הצלעות שוות ולכן זה ריבוע", "לא: מעוין הוא תמיד טרפז"],
+     "לא: רק מעוין עם זוויות ישרות הוא ריבוע")
+madd("mwho", SK_WHO, "האם ריבוע הוא גם מלבן?",
+     ["כן: בריבוע ארבע זוויות ישרות, לכן הוא מלבן", "לא: למלבן לא כל הצלעות שוות", "לא: ריבוע הוא רק מעוין", "כן: אבל רק אם הוא גדול"],
+     "כן: בריבוע ארבע זוויות ישרות, לכן הוא מלבן")
+madd("mwho", SK_WHO, "האם מלבן הוא תמיד ריבוע?",
+     ["לא: רק מלבן שכל צלעותיו שוות הוא ריבוע", "כן: לכל מלבן כל הצלעות שוות", "כן: לכל מלבן יש אלכסונים מאונכים", "לא: מלבן הוא תמיד טרפז"],
+     "לא: רק מלבן שכל צלעותיו שוות הוא ריבוע")
+madd("mwho", SK_WHO, "המורה ביקשה לסרטט מעוין. עמית סרטט ריבוע, וגיל סרטט מעוין שאינו ריבוע. מי צודק?",
+     ["שניהם צודקים", "רק עמית צודק", "רק גיל צודק", "שניהם אינם צודקים"], "שניהם צודקים")
+madd("mwho", SK_WHO, "המורה ביקשה לסרטט מלבן. דנה סרטטה ריבוע, ורון סרטט מעוין שאינו ריבוע. מי צודק?",
+     ["רק דנה צודקת", "רק רון צודק", "שניהם צודקים", "שניהם אינם צודקים"], "רק דנה צודקת")
+madd("mwho", SK_WHO, "המורה ביקשה לסרטט מרובע שכל זוויותיו ישרות וכל צלעותיו שוות. נועה סרטטה מלבן שאינו ריבוע, ויונתן סרטט ריבוע. מי צודק?",
+     ["רק יונתן צודק", "רק נועה צודקת", "שניהם צודקים", "שניהם אינם צודקים"], "רק יונתן צודק")
+madd("mwho", SK_WHO, "המורה ביקשה לסרטט טרפז. תמר סרטטה מלבן, ויעל סרטטה טרפז שאינו מקבילית. מי צודק?",
+     ["רק יעל צודקת", "רק תמר צודקת", "שניהם צודקים", "שניהם אינם צודקים"], "רק יעל צודקת")
+madd("mwho", SK_WHO, "האם ריבוע הוא גם מקבילית?",
+     ["כן: בריבוע שני זוגות של צלעות מקבילות", "לא: לריבוע יש זוויות ישרות", "לא: ריבוע אינו מעוין", "כן: רק אם מסובבים אותו"],
+     "כן: בריבוע שני זוגות של צלעות מקבילות")
+
+# ---- Q19 / diagonals (mdiag)
+SK_D1 = "מרובעים: אלכסונים"
+SK_D2 = "מרובעים: מהאלכסונים אל המרובע"
+SK_D3 = "מרובעים: תכונות של אלכסונים"
+
+# count + identify
+for n, (nm, P, grid) in enumerate((("ריבוע", G["square"], True), ("מלבן", G["rect"], True),
+        ("מעוין", G["rhombus"], True), ("מקבילית", G["parB"], True), ("טרפז", G["trap"], True),
+        ("מרובע", G["general"], True), ("ריבוע", G["tilted"], False), ("מלבן", G["tiltRect"], False))):
+    F = Fig(P, (0, 0, 280, 220), grid=grid); F.body(FILLS[n % 5])
+    if grid or nm != "מרובע":
+        pass
+    if classify(P) in ("square", "rect"): F.right(right_vertices(P))
+    F.letters()
+    madd("mdiag", SK_D1, "כמה אלכסונים יש ל%s אבגד?" % nm, ["2", "1", "3", "4"], "2", wrap(F.svg()))
+
+# with diagonals already drawn, count them
+for n, P in enumerate((G["square"], G["par"], G["rhombusH"], G["trapR"], SHEET_PAR, SQ_ROT)):
+    F = diag_body(P, n, letters=True)
+    madd("mdiag", SK_D1, "בסרטוט שורטטו גם הצלעות וגם האלכסונים. כמה אלכסונים יש במרובע?",
+         ["2", "1", "4", "6"], "2", wrap(F.svg()))
+
+# which segment is a diagonal
+for n, (P, hl) in enumerate(((G["rect"], 0), (G["parB"], 1), (G["rhombus"], 0), (G["trap"], 1), (G["square"], 1), (G["general"], 0))):
+    F = diag_body(P, n, letters=True, hl=hl)
+    ans = "אג" if hl == 0 else "בד"
+    opts = ["אג", "בד", "אב", "בג"]
+    madd("mdiag", SK_D1, "איזה קטע מסומן בורוד — האלכסון?", opts, ans, wrap(F.svg()))
+
+madd("mdiag", SK_D1, "אלכסון במרובע אבגד הוא קטע שמחבר…",
+     ["שני קודקודים שאינם סמוכים, למשל א עם ג", "שני קודקודים סמוכים, למשל א עם ב", "אמצעי שתי צלעות נגדיות", "קודקוד עם אמצע הצלע שמולו"],
+     "שני קודקודים שאינם סמוכים, למשל א עם ג")
+madd("mdiag", SK_D1, "במרובע אבגד, איזה זוג קודקודים מחברים באלכסון?",
+     ["א ו־ג", "א ו־ב", "ב ו־ג", "ג ו־ד"], "א ו־ג")
+madd("mdiag", SK_D1, "במרובע אבגד יש שני אלכסונים. מהם?",
+     ["אג ו־בד", "אב ו־גד", "אד ו־בג", "אב ו־בג"], "אג ו־בד")
+
+# which sketch shows both diagonals
+def diag_id_panels(P, modes):
+    """modes: 'both', 'sides-only', 'one', 'sides-and-one' etc."""
+    W, H = 320, 250; cw, ch = W/2, H/2; o = []
+    for k, mode in enumerate(modes):
+        r, c = divmod(k, 2); x0 = W-(c+1)*cw
+        F = Fig(P, (x0+6, r*ch+22, cw-12, ch-26), pad=14)
+        F.body(FILLS[k % 5], sw=2.2)
+        if mode == "both":
+            F.draw_diags()
+        elif mode == "one":
+            F.draw_diags(hl=0)
+            # only first: draw_diags always draws both; do manual one
+            F.out = [x for x in F.out if "stroke-width=\"2.3\"" not in x and "stroke-width=\"5.5\"" not in x]
+            a, b = F.p[0], F.p[2]
+            F.out.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#5a4a8a" stroke-width="2.3" stroke-linecap="round"/>' % (f(a[0]), f(a[1]), f(b[0]), f(b[1])))
+        elif mode == "none":
+            pass
+        elif mode == "ext":  # an extra side-to-side midlines (not diagonals)
+            m01 = midpt(F.p[0], F.p[1]); m23 = midpt(F.p[2], F.p[3])
+            m12 = midpt(F.p[1], F.p[2]); m30 = midpt(F.p[3], F.p[0])
+            F.out.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#5a4a8a" stroke-width="2.3"/>' % (f(m01[0]), f(m01[1]), f(m23[0]), f(m23[1])))
+            F.out.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#5a4a8a" stroke-width="2.3"/>' % (f(m12[0]), f(m12[1]), f(m30[0]), f(m30[1])))
+        o.append('<rect x="%s" y="%s" width="%s" height="%s" rx="10" fill="none" stroke="#efe7e0"/>' % (f(x0+2), f(r*ch+2), f(cw-4), f(ch-4)))
+        o.append('<circle cx="%s" cy="%s" r="10" fill="#33303c"/><text x="%s" y="%s" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">%d</text>' % (
+            f(x0+cw-16), f(r*ch+15), f(x0+cw-16), f(r*ch+19.5), k+1))
+        o.append(F.svg())
+    return wrap("".join(o), W, H, 320)
+
+for n, P in enumerate((G["parB"], G["rect"], G["rhombus"], G["trap"], SQ_ROT, G["general"])):
+    modes = ["both", "none", "one", "ext"]
+    # rotate so correct isn't always 1 — actually keep 1 for simplicity of answer, panels are RTL so 1 is on the right
+    madd("mdiag", SK_D1, "באיזה סרטוט שורטטו שני האלכסונים של המרובע?",
+         ["סרטוט %d" % i for i in range(1, 5)], "סרטוט 1", diag_id_panels(P, modes))
+
+# Q19 style: from diagonals to the name
+FROM = [
+    (SHEET_SQ, "square", "לפניכם האלכסונים של מרובע (כמו בדף החזרה). אם מחברים בסרגל את קצות האלכסונים, מה שם המרובע שיתקבל?"),
+    (SHEET_PAR, "par", "לפניכם האלכסונים של מרובע (כמו בדף החזרה). אם מחברים בסרגל את קצות האלכסונים, מה שם המרובע שיתקבל?"),
+    (SQ_ROT, "square", "לפניכם אלכסונים של מרובע. אם מחברים את קצות האלכסונים, מה שם המרובע שיתקבל?"),
+    (RH_PLUS, "rhombus", "לפניכם אלכסונים של מרובע. אם מחברים את קצות האלכסונים, מה שם המרובע שיתקבל?"),
+    (RECT_WIDE, "rect", "לפניכם אלכסונים של מרובע. אם מחברים את קצות האלכסונים, מה שם המרובע שיתקבל?"),
+    (PAR_FLAT, "par", "לפניכם אלכסונים של מרובע. אם מחברים את קצות האלכסונים, מה שם המרובע שיתקבל?"),
+    (G["tilted"], "square", "לפניכם אלכסונים של מרובע. אם מחברים את קצות האלכסונים, מה שם המרובע שיתקבל?"),
+    (G["tiltRect"], "rect", "לפניכם אלכסונים של מרובע. אם מחברים את קצות האלכסונים, מה שם המרובע שיתקבל?"),
+    (G["rhombusH"], "rhombus", "לפניכם אלכסונים של מרובע. אם מחברים את קצות האלכסונים, מה שם המרובע שיתקבל?"),
+    (G["parV"], "par", "לפניכם אלכסונים של מרובע. אם מחברים את קצות האלכסונים, מה שם המרובע שיתקבל?"),
+]
+for n, (P, c, prompt) in enumerate(FROM):
+    assert classify(P) == c, (c, classify(P))
+    ans, opts = named_best(c)
+    madd("mdiag", SK_D2, prompt, opts, ans, wrap(diag_only(P).svg()))
+
+# same idea but with completed faint outline as a second wave (still "connect")
+for n, (P, c) in enumerate(((G["square"], "square"), (G["rect"], "rect"), (G["rhombus"], "rhombus"),
+                             (G["par"], "par"), (KITE_UP, "kite"), (TRAP_ISO, "trap"))):
+    if c == "kite":
+        assert is_kite(P)
+    else:
+        assert classify(P) == c
+    ans, opts = named_best(c)
+    F = diag_body(P, n, letters=False, rights=(c in ("square", "rect")))
+    madd("mdiag", SK_D2, "בסרטוט שורטטו מרובע ואלכסוניו. מה השם המתאים ביותר למרובע?", opts, ans, wrap(F.svg()))
+
+# properties
+# text facts at grade 5
+madd("mdiag", SK_D3, "במקבילית, האלכסונים…",
+     ["חוצים זה את זה (כל אלכסון נחלק לשני חלקים שווים)", "תמיד שווים זה לזה", "תמיד מאונכים זה לזה", "לא נפגשים"],
+     "חוצים זה את זה (כל אלכסון נחלק לשני חלקים שווים)")
+madd("mdiag", SK_D3, "במלבן, האלכסונים…",
+     ["שווים זה לזה (וגם חוצים זה את זה)", "מאונכים זה לזה, אבל לא שווים", "לא חוצים זה את זה", "יש רק אלכסון אחד"],
+     "שווים זה לזה (וגם חוצים זה את זה)")
+madd("mdiag", SK_D3, "במעוין, האלכסונים…",
+     ["מאונכים זה לזה (וגם חוצים זה את זה)", "שווים תמיד, אבל לא מאונכים", "לא נפגשים בתוך המעוין", "מקבילים זה לזה"],
+     "מאונכים זה לזה (וגם חוצים זה את זה)")
+madd("mdiag", SK_D3, "בריבוע, האלכסונים…",
+     ["שווים זה לזה וגם מאונכים זה לזה", "שווים, אבל לא מאונכים", "מאונכים, אבל לא שווים", "לא חוצים זה את זה"],
+     "שווים זה לזה וגם מאונכים זה לזה")
+madd("mdiag", SK_D3, "אם האלכסונים של מרובע שווים ומאונכים זה לזה וחוצים זה את זה, המרובע הוא…",
+     ["ריבוע", "מלבן שאינו ריבוע", "מעוין שאינו ריבוע", "טרפז"], "ריבוע")
+madd("mdiag", SK_D3, "אם האלכסונים חוצים זה את זה, מאונכים, אבל אינם שווים, המרובע הוא…",
+     ["מעוין שאינו ריבוע", "ריבוע", "מלבן שאינו ריבוע", "טרפז"], "מעוין שאינו ריבוע")
+madd("mdiag", SK_D3, "אם האלכסונים שווים וחוצים זה את זה, אבל אינם מאונכים, המרובע הוא…",
+     ["מלבן שאינו ריבוע", "ריבוע", "מעוין שאינו ריבוע", "דלתון"], "מלבן שאינו ריבוע")
+
+# look at a figure: are the diagonals equal / perpendicular / bisecting?
+PROP_FIGS = [
+    (SQ_ROT, "square"), (RH_PLUS, "rhombus"), (RECT_WIDE, "rect"), (PAR_FLAT, "par"),
+    (G["tilted"], "square"), (G["rhombusH"], "rhombus"), (G["tiltRect"], "rect"), (G["parB"], "par"),
+    (SHEET_SQ, "square"), (SHEET_PAR, "par"),
+]
+for n, (P, c) in enumerate(PROP_FIGS):
+    assert classify(P) == c
+    F = diag_body(P, n, letters=False, rights=(c in ("square", "rect") and not (min(p[1] for p in P) < -0.1)))
+    # right() asserts exact 90; tilted square has 90 so OK; skip if we want clean X for rot square - rights on rotated is fine
+    yes, no = "כן", "לא"
+    madd("mdiag", SK_D3, "האם האלכסונים בסרטוט שווים זה לזה?",
+         [yes, no, "אי אפשר לדעת", "רק אחד מהם"], yes if diags_equal(P) else no, wrap(F.svg()))
+    F = diag_body(P, (n+1) % 5, letters=False)
+    madd("mdiag", SK_D3, "האם האלכסונים בסרטוט מאונכים זה לזה?",
+         [yes, no, "אי אפשר לדעת", "רק בקודקודים"], yes if diags_perp(P) else no, wrap(F.svg()))
+
+# panels: which sketch has perpendicular / equal diagonals
+def diag_prop_panels(figs, marks=None):
+    W, H = 320, 250; cw, ch = W/2, H/2; o = []
+    for k, P in enumerate(figs):
+        r, c = divmod(k, 2); x0 = W-(c+1)*cw
+        F = Fig(P, (x0+6, r*ch+22, cw-12, ch-26), pad=14)
+        F.body(FILLS[k % 5], sw=2.2)
+        F.draw_diags()
+        o.append('<rect x="%s" y="%s" width="%s" height="%s" rx="10" fill="none" stroke="#efe7e0"/>' % (f(x0+2), f(r*ch+2), f(cw-4), f(ch-4)))
+        o.append('<circle cx="%s" cy="%s" r="10" fill="#33303c"/><text x="%s" y="%s" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">%d</text>' % (
+            f(x0+cw-16), f(r*ch+15), f(x0+cw-16), f(r*ch+19.5), k+1))
+        o.append(F.svg())
+    return wrap("".join(o), W, H, 320)
+
+DP = [
+    ("באיזה סרטוט האלכסונים מאונכים זה לזה?", [PAR_FLAT, RECT_WIDE, RH_PLUS, TRAP_ISO], lambda P: diags_perp(P)),
+    ("באיזה סרטוט האלכסונים מאונכים זה לזה?", [G["par"], G["tiltRect"], G["trap"], G["rhombus"]], lambda P: diags_perp(P)),
+    ("באיזה סרטוט האלכסונים שווים, אבל לא מאונכים?", [RH_PLUS, RECT_WIDE, SQ_ROT, PAR_FLAT], lambda P: diags_equal(P) and not diags_perp(P)),
+    ("באיזה סרטוט האלכסונים שווים וגם מאונכים?", [RECT_WIDE, PAR_FLAT, RH_PLUS, SQ_ROT], lambda P: diags_equal(P) and diags_perp(P)),
+    ("באיזה סרטוט האלכסונים חוצים זה את זה, אבל אינם שווים ואינם מאונכים?", [RECT_WIDE, SHEET_PAR, SQ_ROT, KITE_UP], lambda P: diags_bisect(P) and not diags_equal(P) and not diags_perp(P)),
+]
+for prompt, figs, pred in DP:
+    hits = [pred(P) for P in figs]
+    assert hits.count(True) == 1, (prompt, hits, [classify(P) for P in figs])
+    madd("mdiag", SK_D3, prompt, ["סרטוט %d" % i for i in range(1, 5)], "סרטוט %d" % (hits.index(True)+1), diag_prop_panels(figs))
+
+# ---- Q20 which quadrilateral by properties (mnames)
+SK_NM = "מרובעים: איזה מרובע לפי תכונות"
+madd("mnames", SK_NM, "סמנו את המרובע שיש לו רק זוג אחד של צלעות מקבילות.",
+     ["טרפז", "מלבן", "מקבילית", "דלתון"], "טרפז")
+madd("mnames", SK_NM, "סמנו את המרובע שכל צלעותיו שוות אבל זוויותיו אינן ישרות.",
+     ["מעוין", "ריבוע", "מלבן", "טרפז"], "מעוין")
+madd("mnames", SK_NM, "איזה מרובע יש לו ארבע זוויות ישרות, אבל לא כל צלעותיו שוות?",
+     ["מלבן", "ריבוע", "מעוין", "טרפז"], "מלבן")
+madd("mnames", SK_NM, "איזה מרובע יש לו ארבע צלעות שוות וארבע זוויות ישרות?",
+     ["ריבוע", "מלבן", "מעוין", "טרפז"], "ריבוע")
+madd("mnames", SK_NM, "איזה מרובע יש לו שני זוגות של צלעות מקבילות, בלי זוויות ישרות ובלי שכל הצלעות שוות?",
+     ["מקבילית", "מלבן", "מעוין", "טרפז"], "מקבילית")
+madd("mnames", SK_NM, "מה התכונה שמבדילה טרפז ממקבילית?",
+     ["בטרפז יש רק זוג אחד של צלעות מקבילות, ובמקבילית שני זוגות", "בטרפז כל הצלעות שוות", "במקבילית אין צלעות מקבילות", "אין הבדל"],
+     "בטרפז יש רק זוג אחד של צלעות מקבילות, ובמקבילית שני זוגות")
+madd("mnames", SK_NM, "מה התכונה שמבדילה מעוין שאינו ריבוע מריבוע?",
+     ["במעוין שאינו ריבוע הזוויות אינן ישרות, ובריבוע הן ישרות", "במעוין הצלעות אינן שוות", "בריבוע אין צלעות מקבילות", "אין הבדל"],
+     "במעוין שאינו ריבוע הזוויות אינן ישרות, ובריבוע הן ישרות")
+madd("mnames", SK_NM, "איזה מרובע הוא תמיד גם מעוין וגם מלבן?",
+     ["ריבוע", "מלבן שאינו ריבוע", "מעוין שאינו ריבוע", "טרפז"], "ריבוע")
+madd("mnames", SK_NM, "סמנו את המרובע שיש לו שני זוגות של צלעות מקבילות וארבע זוויות ישרות.",
+     ["מלבן (או ריבוע)", "טרפז", "מעוין שאינו ריבוע", "דלתון"], "מלבן (או ריבוע)")
+madd("mnames", SK_NM, "סמנו את המרובע שיש לו רק זוג אחד של צלעות מקבילות, ואולי גם זוויות ישרות.",
+     ["טרפז", "מקבילית", "מלבן", "ריבוע"], "טרפז")
+
+# panels: which sketch is a trapezoid / rhombus-not-square
+NM_PANELS = [
+    ("איזה סרטוט הוא טרפז (רק זוג אחד של צלעות מקבילות)?", [G["rect"], G["par"], G["trap"], G["rhombus"]], lambda P: classify(P) == "trap"),
+    ("איזה סרטוט הוא טרפז (רק זוג אחד של צלעות מקבילות)?", [G["square"], G["trapR"], G["parB"], G["kite"]], lambda P: classify(P) == "trap"),
+    ("איזה סרטוט הוא טרפז (רק זוג אחד של צלעות מקבילות)?", [G["trapV"], G["tilted"], G["parV"], G["general"]], lambda P: classify(P) == "trap"),
+    ("איזה סרטוט הוא מעוין שאינו ריבוע (כל הצלעות שוות, הזוויות אינן ישרות)?", [G["square"], G["rect"], G["rhombus"], G["trap"]], lambda P: classify(P) == "rhombus"),
+    ("איזה סרטוט הוא מעוין שאינו ריבוע?", [G["rhombusH"], G["tilted"], G["parB"], G["tiltRect"]], lambda P: classify(P) == "rhombus"),
+    ("איזה סרטוט הוא מלבן שאינו ריבוע?", [G["square"], G["rhombus"], G["rect"], G["trapR"]], lambda P: classify(P) == "rect"),
+    ("איזה סרטוט הוא ריבוע?", [G["rhombus"], G["tiltRect"], G["par"], G["tilted"]], lambda P: classify(P) == "square"),
+    ("איזה סרטוט הוא טרפז (רק זוג אחד של צלעות מקבילות)?", [G["parB"], G["square"], G["kite"], G["trap"]], lambda P: classify(P) == "trap"),
+    ("איזה סרטוט הוא מעוין שאינו ריבוע?", [G["rect"], G["trapR"], G["rhombus"], G["square"]], lambda P: classify(P) == "rhombus"),
+]
+for prompt, figs, pred in NM_PANELS:
+    hits = [pred(P) for P in figs]
+    assert hits.count(True) == 1, (prompt, hits)
+    madd("mnames", SK_NM, prompt, ["סרטוט %d" % i for i in range(1, 5)], "סרטוט %d" % (hits.index(True)+1),
+         panels(figs, grid=True, marks=[(lambda F, P=P: F.right(right_vertices(P)) if right_vertices(P) else None) for P in figs]))
+
+# ---- Q21 perimeter on a grid (mperi)
+SK_PE = "מרובעים: היקף מלבן על רשת"
+CM = "ס״מ"
+
+def aarect(w, h, x=1, y=1):
+    return [(x, y), (x+w, y), (x+w, y+h), (x, y+h)]
+
+def perim(w, h):
+    return 2*(w+h)
+
+# compute perimeter from a drawing
+COMPUTE = [(6, 4), (5, 5), (7, 3), (8, 2), (4, 4), (9, 1), (3, 5), (2, 8), (6, 2), (7, 1), (3, 3), (10, 2), (4, 6), (5, 3)]
+for n, (w, h) in enumerate(COMPUTE):
+    P = aarect(w, h, 1, 1)
+    assert classify(P) in ("rect", "square")
+    F = Fig(P, (0, 0, 280, 240), grid=True)
+    F.body(FILLS[n % 5])
+    p = perim(w, h)
+    # distractors: area, half (sum of two sides), wrong walk (w+h+w or 2w+h)
+    d1, d2, d3 = w*h, w+h, 2*w+h
+    opts = ["%d %s" % (x, CM) for x in [p, d1, d2, d3]]
+    # if area equals perimeter (e.g. 4x4: 16=16) or other collision, replace
+    uniq = []
+    for x in [p, d1, d2, d3, p+2, p-2, 2*h+w, w*h+2]:
+        lab = "%d %s" % (x, CM)
+        if x > 0 and lab not in uniq:
+            uniq.append(lab)
+        if len(uniq) == 4: break
+    assert uniq[0] == "%d %s" % (p, CM)
+    nm = "הריבוע" if w == h else "המלבן"
+    madd("mperi", SK_PE, "מה ההיקף של %s? כל משבצת היא 1 %s על 1 %s." % (nm, CM, CM),
+         uniq, uniq[0], wrap(F.svg(), 280, 240, 280))
+
+# identify a rectangle with a given perimeter (especially 20, like the sheet)
+def peri_panels(rects, extent):
+    W, H = 320, 250; cw, ch = W/2, H/2; o = []
+    for k, P in enumerate(rects):
+        r, c = divmod(k, 2); x0 = W-(c+1)*cw
+        F = Fig(P, (x0+6, r*ch+22, cw-12, ch-26), grid=True, extent=extent)
+        F.body(FILLS[k % 5], sw=2.2)
+        o.append('<rect x="%s" y="%s" width="%s" height="%s" rx="10" fill="none" stroke="#efe7e0"/>' % (f(x0+2), f(r*ch+2), f(cw-4), f(ch-4)))
+        o.append('<circle cx="%s" cy="%s" r="10" fill="#33303c"/><text x="%s" y="%s" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">%d</text>' % (
+            f(x0+cw-16), f(r*ch+15), f(x0+cw-16), f(r*ch+19.5), k+1))
+        o.append(F.svg())
+    return wrap("".join(o), W, H, 320)
+
+def place(wh_list, extent):
+    gx0, gx1, gy0, gy1 = extent
+    out = []
+    for i, (w, h) in enumerate(wh_list):
+        # place with 1-cell margin, stagger a bit so they don't all sit in the corner
+        maxw, maxh = (gx1-1) - (gx0+1), (gy1-1) - (gy0+1)
+        assert w <= maxw and h <= maxh, (w, h, extent)
+        ox = gx0 + 1 + (i % 2)
+        oy = gy0 + 1 + (i // 2)
+        if ox+w > gx1-1: ox = gx0+1
+        if oy+h > gy1-1: oy = gy0+1
+        P = aarect(w, h, ox, oy)
+        assert classify(P) in ("rect", "square")
+        out.append(P)
+    return out
+
+EXT = (0, 12, 0, 10)  # shared cell size in all 4 panels
+# (want_p, four (w,h) pairs, of which exactly one has that perimeter)
+IDSETS = [
+    (20, [(4, 6), (4, 5), (6, 6), (3, 5)]),          # 20, 18, 24, 16
+    (20, [(5, 5), (4, 4), (2, 7), (8, 3)]),          # 20, 16, 18, 22
+    (20, [(2, 8), (5, 4), (3, 6), (7, 4)]),          # 20, 18, 18, 22
+    (20, [(3, 7), (3, 3), (10, 2), (1, 8)]),         # 20, 12, 24, 18
+    (16, [(4, 4), (5, 5), (3, 6), (2, 8)]),          # 16, 20, 18, 20  WAIT two 20s and want 16 — OK only one 16
+    (16, [(3, 5), (4, 6), (2, 4), (5, 4)]),          # 16, 20, 12, 18
+    (18, [(4, 5), (4, 6), (5, 5), (3, 3)]),          # 18, 20, 20 — TWO 20s, one 18, one 12. OK
+    (18, [(3, 6), (2, 8), (6, 4), (7, 2)]),          # 18, 20, 20, 18 — TWO 18s! bad
+    (24, [(6, 6), (4, 6), (5, 5), (3, 7)]),          # 24, 20, 20, 20 — three 20s, OK unique 24
+    (12, [(3, 3), (2, 5), (4, 4), (1, 6)]),          # 12, 14, 16, 14
+    (14, [(2, 5), (3, 3), (4, 4), (3, 5)]),          # 14, 12, 16, 16
+]
+# fix the bad set
+IDSETS[7] = (18, [(3, 6), (2, 8), (6, 2), (5, 5)])   # 18, 20, 16, 20
+
+for want, whs in IDSETS:
+    pers = [perim(w, h) for w, h in whs]
+    assert pers.count(want) == 1, (want, pers, whs)
+    figs = place(whs, EXT)
+    # also assert no non-rect
+    madd("mperi", SK_PE, "באיזה סרטוט יש מלבן שההיקף שלו %d %s? כל משבצת היא 1 %s על 1 %s." % (want, CM, CM, CM),
+         ["סרטוט %d" % i for i in range(1, 5)], "סרטוט %d" % (pers.index(want)+1), peri_panels(figs, EXT))
+
+# one set with a non-rectangle distractor (parallelogram that looks similar)
+P20 = aarect(4, 6, 2, 2)
+P18 = aarect(4, 5, 2, 2)
+PSQ = aarect(5, 5, 2, 2)
+PPAR = [(2, 3), (8, 3), (10, 7), (4, 7)]  # par, sides 6 and ~5, not a rectangle
+assert classify(PPAR) == "par"
+figs = [P18, PPAR, P20, PSQ]
+pers_ok = [18, None, 20, 20]
+# want 20 — TWO rectangles with 20 (4x6 and 5x5)! bad
+# use 3x5 = 16 instead of 5x5
+PSM = aarect(3, 3, 3, 3)
+figs = [P18, PPAR, P20, PSM]  # 18, par, 20, 12
+madd("mperi", SK_PE, "באיזה סרטוט יש מלבן שההיקף שלו 20 %s? כל משבצת היא 1 %s על 1 %s." % (CM, CM, CM),
+     ["סרטוט 1", "סרטוט 2", "סרטוט 3", "סרטוט 4"], "סרטוט 3", peri_panels(figs, EXT))
+
+madd("mperi", SK_PE, "סרטטו על רשת מלבן שההיקף שלו 20 %s. כל משבצת היא 1 %s. איזה מלבן מתאים?" % (CM, CM),
+     ["מלבן באורך 6 %s ורוחב 4 %s" % (CM, CM), "מלבן באורך 6 %s ורוחב 5 %s" % (CM, CM),
+      "מלבן באורך 8 %s ורוחב 8 %s" % (CM, CM), "מלבן באורך 10 %s ורוחב 2 %s, היקף 24 %s" % (CM, CM, CM)],
+     "מלבן באורך 6 %s ורוחב 4 %s" % (CM, CM))
+madd("mperi", SK_PE, "אילו ממדים מתאימים למלבן שההיקף שלו 20 %s? כל משבצת היא 1 %s." % (CM, CM),
+     ["5 על 5", "4 על 5", "3 על 6", "8 על 3"], "5 על 5")
+# 4+5=9*2=18, 3+6=18, 8+3=22, 5+5=10*2=20. Good. 5x5 is a square, which is a rectangle.
+madd("mperi", SK_PE, "גם ריבוע הוא מלבן. איזה ריבוע היקפו 20 %s? כל משבצת היא 1 %s." % (CM, CM),
+     ["ריבוע שצלעו 5 %s" % CM, "ריבוע שצלעו 4 %s" % CM, "ריבוע שצלעו 10 %s" % CM, "ריבוע שצלעו 20 %s" % CM],
+     "ריבוע שצלעו 5 %s" % CM)
+madd("mperi", SK_PE, "איך מחשבים היקף של מלבן על רשת, כשכל משבצת היא 1 %s?" % CM,
+     ["מחברים את ארבע הצלעות: 2 × (אורך + רוחב)", "מכפילים אורך ברוחב", "מחברים רק שתי צלעות סמוכות", "סופרים את כל המשבצות שבפנים"],
+     "מחברים את ארבע הצלעות: 2 × (אורך + רוחב)")
 
 # ---------------------------------------------------------------- checks + inject
 for it in ITEMS:

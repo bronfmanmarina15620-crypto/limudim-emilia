@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SHOTS = os.environ.get("SHOTS")  # optional folder for screenshots
 CONSOLE = []
-TOPICS = ["exam", "exam-sheet", "exam-sides", "exam-angles", "exam-tri", "exam-par", "exam-special", "exam-family", "tri", "quad", "mix"]
+TOPICS = ["midyear", "midyear-sides", "midyear-who", "midyear-diag", "midyear-names", "midyear-peri", "exam", "exam-sheet", "exam-sides", "exam-angles", "exam-tri", "exam-par", "exam-special", "exam-family", "tri", "quad", "mix"]
 ITEM_KEYS = ["at", "attempts", "id", "outcome", "picks", "q", "sec", "skill", "topic"]
 
 def fail(m): print("FAIL:", m); sys.exit(1)
@@ -62,15 +62,36 @@ def main():
             noWrong:s.every(function(q){return (q.prompt+q.options.join(' ')).indexOf('טעות')<0;})};})()""")
         if sh["n"] < 80 or sh["skills"] != 10 or sh["abcd"] < 10 or sh["prot"] < 10 or not sh["noWrong"]: fail(f"worksheet group: {sh}")
         ok(f"worksheet 1.12 group: {sh['n']} items, {sh['skills']} skills, ABCD (Latin) items {sh['abcd']}, protractor drawings {sh['prot']}")
+        mid = page.evaluate("""(function(){var s=BANK_EXAM.filter(function(q){return q.topic==='midyear';});
+          var skills=Array.from(new Set(s.map(function(q){return q.skill;})));
+          var ets={}; s.forEach(function(q){ets[q.et]=(ets[q.et]||0)+1;});
+          return {n:s.length, skills:skills.length, ets:ets,
+            diag:s.filter(function(q){return q.et==='mdiag';}).length,
+            peri:s.filter(function(q){return q.skill==='מרובעים: היקף מלבן על רשת' && (q.svg||'').indexOf('<svg')>=0;}).length,
+            p20:s.filter(function(q){return /היקף שלו 20/.test(q.prompt);}).length,
+            sheet19:s.filter(function(q){return q.prompt.indexOf('כמו בדף החזרה')>=0;}).length,
+            who:s.filter(function(q){return q.prompt.indexOf('דנה סרטטה מעוין')>=0 && q.answer==='שניהם צודקים';}).length,
+            trap:s.filter(function(q){return q.prompt.indexOf('רק זוג אחד של צלעות מקבילות')>=0 && q.answer==='טרפז';}).length,
+            noWrong:s.every(function(q){return (q.prompt+q.options.join(' ')).indexOf('טעות')<0;}),
+            noFmt:s.every(function(q){return q.prompt.indexOf('%s')<0;})};})()""")
+        if (mid["n"] < 80 or mid["skills"] != 7 or mid["diag"] < 20 or mid["peri"] < 15 or mid["p20"] < 4
+            or mid["sheet19"] < 2 or mid["who"] < 1 or mid["trap"] < 1 or not mid["noWrong"] or not mid["noFmt"]):
+            fail(f"midyear group: {mid}")
+        ok(f"midyear 23.12 group: {mid['n']} items, {mid['skills']} skills, diagonals {mid['diag']}, grid-perimeter {mid['peri']}, P=20 items {mid['p20']}")
 
         # --- menu block ---
-        for t in ["exam", "exam-sheet", "exam-sides", "exam-angles", "exam-tri", "exam-par", "exam-special", "exam-family", "tri", "quad", "mix"]:
+        for t in ["midyear", "midyear-sides", "midyear-who", "midyear-diag", "midyear-names", "midyear-peri",
+                  "exam", "exam-sheet", "exam-sides", "exam-angles", "exam-tri", "exam-par", "exam-special", "exam-family", "tri", "quad", "mix"]:
             if not page.locator(f'#home:not(.hidden) button.topic[data-topic="{t}"]').first.is_visible():
                 fail(f"menu button {t} missing")
         if not page.locator('a.limudim-back[href="../"]').is_visible(): fail("back-to-hub link missing")
+        box_mid = page.locator("#midyearBlock").bounding_box()
         box_exam = page.locator("#examBlock").bounding_box(); box_card = page.locator(".home-card").bounding_box()
-        if not box_exam or box_exam["y"] > box_card["y"]: fail("quiz block is not above the regular topics")
-        ok("menu: «לקראת המבדק» block on top + 7 topic buttons, משולשים/מרובעים/הכול מעורב kept, hub link kept")
+        if not box_mid or not box_exam or box_mid["y"] > box_exam["y"]: fail("midyear block is not above the 4.12 quiz block")
+        if box_exam["y"] > box_card["y"]: fail("quiz block is not above the regular topics")
+        when = page.inner_text("#midWhen"); title = page.inner_text("#midTitle")
+        if "23.12" not in when or "מבחן אמצע השנה" not in title: fail(f"midyear countdown {when!r} title {title!r}")
+        ok("menu: midyear block (23.12) above the 4.12 quiz block + topic buttons, regular topics and hub link kept")
         shot(page, "01-home.png")
 
         # --- deep links: hub → link → session; back → geometry menu; back → hub ---
@@ -90,7 +111,18 @@ def main():
                 wrong = [e for e in info["ets"] if e not in (et, "quad")]
                 if wrong: fail(f"{t}: off-topic items {wrong}")
                 if t == "exam-sheet" and len(set(info["skills"])) < 8: fail(f"exam-sheet skills not spread: {set(info['skills'])}")
-            if t != "exam-family" and len(set(info["skills"])) < 3: fail(f"{t}: skills not spread {set(info['skills'])}")
+            if t.startswith("midyear-"):
+                et = {"midyear-sides": "msides", "midyear-who": "mwho", "midyear-diag": "mdiag", "midyear-names": "mnames", "midyear-peri": "mperi"}[t]
+                wrong = [e for e in info["ets"] if e != et]
+                if wrong: fail(f"{t}: off-topic items {wrong}")
+                if t == "midyear-diag" and len(set(info["skills"])) < 3: fail(f"midyear-diag skills not spread: {set(info['skills'])}")
+            single = t in ("exam-family", "midyear-sides", "midyear-who", "midyear-names", "midyear-peri")
+            if not single and len(set(info["skills"])) < 3: fail(f"{t}: skills not spread {set(info['skills'])}")
+            if t == "midyear":
+                from collections import Counter
+                c = Counter(info["ets"])
+                if len(c) != 5 or sum(c.values()) != 15 or any(v != 3 for v in c.values()): fail(f"midyear mix not 3×5 groups: {c}")
+                print("   midyear full set composition:", dict(c))
             if t == "exam":
                 from collections import Counter
                 c = Counter(e if e != "quad" else "family" for e in info["ets"])
@@ -104,6 +136,9 @@ def main():
         page.goto(BASE + "/geometry/?show=exam", wait_until="domcontentloaded"); wait_menu(page)
         if "?" in page.url or page.locator("#practice:not(.hidden)").count(): fail("?show=exam")
         ok("?show=exam opens the menu at the quiz block")
+        page.goto(BASE + "/geometry/?show=midyear", wait_until="domcontentloaded"); wait_menu(page)
+        if "?" in page.url or page.locator("#practice:not(.hidden)").count(): fail("?show=midyear")
+        ok("?show=midyear opens the menu at the midyear block")
 
         # --- triangles: impossible names never correct / never offered as a figure's name; straight angle present ---
         chk = page.evaluate("""() => { const bad=[], imp=['ישר־זווית ושווה צלעות','קהה־זווית ושווה צלעות'];
