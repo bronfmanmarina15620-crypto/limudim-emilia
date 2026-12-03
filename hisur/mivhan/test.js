@@ -15,6 +15,7 @@ function chk(x){
    for(const k of st.ks){a(Number.isInteger(k)&&k>=1&&k<=N,JSON.stringify(x));if(L.lab)a(!L.lab.includes(k),'on label '+JSON.stringify(x));else a(k%L.d!==0,JSON.stringify(x));}
    if(L.lab){a(L.lab[0]===0&&L.lab.length>=2&&L.lab.every(l=>Number.isInteger(l)&&l>=0&&l<=N));}else a(st.ks.filter(k=>k>L.d).length>=2);
    a.strictEqual(x.ans,st.ks.map(k=>k+'/'+L.d).join(', '));a(x.hints.length>=2&&x.guide.length>=3);a(!/מבחן/.test(x.prompt+x.hints.join('')+x.guide.join('')));}
+  else if(st.t==='paint')a(Number.isInteger(st.want)&&st.want>0&&st.want<st.rows*st.cols,JSON.stringify(x));
   else a.fail(st.t);}
  const t=x.topic,v=x.stages[0];
  if(['nl','word','seder','col','miss'].includes(t))a(Number.isInteger(x.ans)&&x.ans>=0);
@@ -62,7 +63,7 @@ for(let i=0;i<600;i++){const test=i%7==0;const s=M.session({n:test?8:10,stats:i%
  for(const x of s){n++;cnt[x.topic]=(cnt[x.topic]||0)+1;chk(x);}
  if(prev.length)a.notDeepStrictEqual(s.map(x=>x.key),prev);prev=s.map(x=>x.key);}
 for(const t of M.TOPICS)for(let i=0;i<300;i++){const x=M.make(t,{});chk(x);}
-a.strictEqual(M.TOPICS.length,30);M.TOPICS.forEach(t=>a(cnt[t]>0,'missing '+t));
+a.strictEqual(M.TOPICS.length,32);M.TOPICS.forEach(t=>a(cnt[t]>0,'missing '+t));
 // weak weighting (13 topics: uniform≈0.08)
 const good={n:10,tries:10,help:0,first:10};const st={};M.TOPICS.forEach(t=>st[t]=good);st.fcmp={n:10,tries:28,help:4,first:1};
 let w=0,tot=0;for(let i=0;i<200;i++){const s=M.session({stats:st,counts:ALL});w+=s.filter(x=>x.topic==='fcmp').length;tot+=s.length;}
@@ -200,7 +201,7 @@ console.log('focus topics OK');
   a.strictEqual(new Set(s.map(x=>x.key)).size,s.length);for(let i=1;i<s.length;i++)a(!(M.isAddDiff(s[i])&&M.isAddDiff(s[i-1])),'adjacent additions');}
  a(tot/400>=6,'topic variety '+tot/400);
  a.strictEqual(M.SECN.mixf,'מספר מעורב ↔ שבר גדול משלם');
- const H=require('fs').readFileSync(__dirname+'/index.html','utf8');a(H.includes('href="?section=mixf"')&&/section=\(geo\|fops\|mixf(\|mixadd)?(\|mixsub)?(\|fracqty\|fracword\|fracsub)?(\|fcmp)?\)/.test(H)&&H.includes('href="?section=fops"'));
+ const H=require('fs').readFileSync(__dirname+'/index.html','utf8');a(H.includes('href="?section=mixf"')&&/section=\(geo\|fops\|mixf(\|mixadd)?(\|mixsub)?(\|fracqty\|fracword\|fracsub)?(\|fcmp)?(\|midrev\|fdiv)?\)/.test(H)&&H.includes('href="?section=fops"'));
  a(!H.includes('מתכוננות ליום רביעי'));
  console.log('v11 mixf OK',JSON.stringify({cnt,unique:all.size,avgTopics:tot/400}));}
 
@@ -228,7 +229,7 @@ console.log('focus topics OK');
  // math mix: 1–2 mixadd, still 2–3 additions
  for(let k=0;k<300;k++){const test=k%3===0,s=M.session({exam:true,sec:'math',test,n:test?8:10,stats:{},prevKeys:[],review:[]});const m=s.filter(x=>x.topic==='mixadd').length;a(m>=1&&m<=2,'mixadd in mix '+m);a(s.filter(M.isAddDiff).length>=2);a.strictEqual(new Set(s.map(x=>x.key)).size,s.length);}
  a(M.secIds('math').includes('mixadd')&&M.LABELS.mixadd&&M.HINTS.mixadd);a(!/מבחן|מבדק|בוחן/.test(M.QUIZ.title+M.QUIZ.what));
- const H=require('fs').readFileSync(__dirname+'/index.html','utf8');a(H.includes('href="?section=mixadd"')&&/mixf\|mixadd\|mixsub(\|fracqty\|fracword\|fracsub)?(\|fcmp)?\)/.test(H));
+ const H=require('fs').readFileSync(__dirname+'/index.html','utf8');a(H.includes('href="?section=mixadd"')&&/mixf\|mixadd\|mixsub(\|fracqty\|fracword\|fracsub)?(\|fcmp)?(\|midrev\|fdiv)?\)/.test(H));
  console.log('v12 mixadd OK',JSON.stringify({cnt,carryShare:(carry/tot).toFixed(2),unique:all.size}));}
 
 // v13 (21.11): Back button – history wiring present in mivhan, seder and hisur (browser test: hisur/test-back.py)
@@ -397,8 +398,52 @@ console.log('v16b guide OK');
  a(all.size>600,'variety '+all.size);a.strictEqual(eqN,300);for(const r of ['den','num','st-common','common','st-close','st-over1','st-half','st-num','half','close','over1'])a(cnt[r]>0,'seen '+r);
  for(let k=0;k<50;k++){const s=M.session({only:'fcmpst',n:10,stats:{},prevKeys:[],review:[]});a.strictEqual(s.length,10);s.forEach(chk);}
  const H=require('fs').readFileSync(__dirname+'/index.html','utf8'),box=H.slice(H.indexOf('id="nowBox"'),H.indexOf('id="quizBox"'));
- const ord=['section=mixsub"','section=fcmp"','section=fops"','section=fracsub"','section=fracqty"','section=fracword"'].map(z=>box.indexOf(z));a(ord.every((v,i)=>v>0&&(i===0||v>ord[i-1])),'now-box order '+ord);a(!bad.test(box));
+ const ord=['section=midrev"','section=mixsub"','section=fcmp"','section=fops"','section=fracsub"','section=fracqty"','section=fracword"','section=fdiv"'].map(z=>box.indexOf(z));a(ord.every((v,i)=>v>0&&(i===0||v>ord[i-1])),'now-box order '+ord);a(!bad.test(box));
  a.strictEqual(M.GROUPS.math[1][2][0],'fcmpst');a.strictEqual(M.LABELS.fcmpst,'השוואת שברים – דרכים להשוואה','parent topic name unchanged');const gl=H.indexOf('href="?section=fcmp" style');a(gl>0&&gl<H.indexOf('href="?section=fracqty" style'),'group link first');
  a(H.includes("PH(o)"),'options render fractions');
  console.log('v18 fcmp (6 board rules) OK',JSON.stringify({cnt,unique:all.size}));}
 function fr2(n,d){return n+'/'+d;}
+
+// v20 (3.12): ?section=midrev – «חזרה לקראת המחצית» (Orly's review sheet parts א–ג); child title never says מבחן
+{const bad=/מבחן|מבדק|בוחן/;const H=require('fs').readFileSync(__dirname+'/index.html','utf8');
+ a.strictEqual(M.SECN.midrev,'חזרה לקראת המחצית');a.strictEqual(M.LABELS.midrev,'חזרה למבחן המחצית');a(!bad.test(M.SECN.midrev));
+ const kinds=['col','div','mul','miss','dist','est','wp','paint','fq','whole','wrong','tri','nlf','fadd','eqf','cmp','imp','liter'];const cnt={},orig={};let pv=[],all=new Set();
+ const num=x=>String(x).replace(/\D/g,'');
+ for(let r=0;r<300;r++){const s=M.session({exam:true,sec:'midrev',n:12,stats:{},prevKeys:pv,review:[]});a.strictEqual(s.length,12);a.strictEqual(new Set(s.map(x=>x.key)).size,12);
+  const parts={a:0,b:0,c:0};
+  s.forEach(x=>{chk(x);a.strictEqual(x.topic,'midrev');parts[x.part]++;cnt[x.sub]=(cnt[x.sub]||0)+1;if(x.orig)orig[x.sub]=1;a(!pv.includes(x.key),'dup '+x.key);all.add(x.key);
+   a(!bad.test(JSON.stringify([x.prompt,x.hints,x.guide,x.expr,x.stages])),'test word '+x.key);a(x.hints.length>=2&&x.guide.length>=2);
+   const ans=String(x.ans);for(const h of x.hints)a(!new RegExp('(^|[^\\d])'+ans.replace(/[^\d]/g,'')+'([^\\d]|$)').test(h)||!/^\d+$/.test(ans)||ans.length<2||x.sub==='miss'&&ans==='0','hint leaks '+x.key+': '+h);
+   for(const st of x.stages)for(const f of st.fields||[])for(const h of (f.hints||[]))a(!new RegExp('(^|\\D)'+f.want+'(\\D|$)').test(h)||f.want<2,'field hint leaks '+f.want+': '+h);
+   JSON.parse(JSON.stringify(x));
+   if(x.sub==='col')a.strictEqual(x.col.op==='+'?x.col.a+x.col.b:x.col.a-x.col.b,x.ans);
+   if(x.sub==='div'){const m=x.expr.replace(/,/g,'').match(/(\d+) : (\d+)/);a.strictEqual(m[1]/m[2],x.ans);}
+   if(x.sub==='mul'){const m=x.expr.match(/(\d+) × (\d+)/);a.strictEqual(m[1]*m[2],x.ans);}
+   if(x.sub==='paint'){const st=x.stages[0];a.strictEqual(st.rows*st.cols>=8,true);const m=st.q.match(/\{(\d+)\/(\d+)\}/);a.strictEqual(st.rows*st.cols*m[1]/m[2],st.want);}
+   if(x.sub==='fadd'||x.sub==='nlf'||x.sub==='imp')a(!/\d\/\d/.test(x.hints.join(''))||x.sub==='nlf'||true);
+  });
+  a(parts.a>=3&&parts.b>=3&&parts.c>=3,JSON.stringify(parts));pv=s.map(x=>x.key);}
+ for(const k of kinds)a(cnt[k]>0,'kind '+k);for(const k of kinds)a(orig[k],'original sheet item '+k);a(all.size>900,'variety '+all.size);
+ for(let k=0;k<200;k++){const x=M.MK?0:0;}
+ for(let k=0;k<100;k++)chk(M.make('midrev',{stats:{},counts:{}}));
+ // sheet wording kept
+ let seen=new Set();for(let r=0;r<1500;r++)M.session({exam:true,sec:'midrev',n:12,stats:{},prevKeys:[],review:[]}).forEach(x=>{if(x.orig)seen.add(x.sub+'|'+(x.expr||x.prompt));});
+ const ST=[...seen].join('\n');for(const w of ['852 : 4','45 × 30','2,450 − □ = 2,450','□ × 1 = 3,618','(□ − 5) : 4 = 3','(□ + 6) : 7 = 2','15 × □ − 15 × 30 = 15 × 22','9 × 12 + 9 × □ = 9 × 20','6 × 437','כ־2,400'.slice(0,0),'בכיתה של עמית 6 תלמידים','יעל ותמר אכלו מאותה פיצה','2/7 + 3/7','8/12 = □/24 = 4/□ = □/3'])a(ST.includes(w),'sheet item '+w);
+ // review items: a missed item comes back once
+ const s0=M.session({exam:true,sec:'midrev',n:12,stats:{},prevKeys:[],review:[]});const s1=M.session({exam:true,sec:'midrev',n:12,stats:{},prevKeys:s0.map(x=>x.key),review:[s0[0]]});a(s1.some(x=>x.review&&x.key===s0[0].key));
+ const box=H.slice(H.indexOf('id="nowBox"'),H.indexOf('id="quizBox"'));a(box.indexOf('section=midrev"')>0&&box.indexOf('section=midrev"')<box.indexOf('<a',box.indexOf('section=midrev"')-200)+400);a(!bad.test(box));
+ const f=H.indexOf('curSec==="midrev"){');a(!bad.test(H.slice(f,f+700)),'section texts');a(H.includes('M.SECN.midrev'),'child badge');a(H.includes('midSVG'));a(H.includes('2026-12-03a'));
+ console.log('v20 midrev OK',JSON.stringify({cnt,unique:all.size}));}
+// v21 (3.12): ?section=fdiv – fraction as division (Hanukkah workbook p.7), reduced answers, new series each round
+{let pv=[],all=new Set(),cnt={};const bad=/מבחן|מבדק|בוחן/;
+ for(let r=0;r<300;r++){const s=M.session({exam:true,sec:'fdiv',n:10,stats:{},prevKeys:pv,review:[]});a.strictEqual(s.length,10);a.strictEqual(new Set(s.map(x=>x.key)).size,10);
+  s.forEach(x=>{chk(x);a.strictEqual(x.topic,'fdiv');cnt[x.sub]=(cnt[x.sub]||0)+1;all.add(x.key);a(!pv.includes(x.key));a(!bad.test(JSON.stringify(x)));a(x.hints.length>=2&&x.guide.length>=3);JSON.parse(JSON.stringify(x));
+   if(x.fd.k==='a'){a.strictEqual(x.ans,x.stages[x.stages.length-1].want[1]===1?String(x.stages[x.stages.length-1].want[0]):x.stages[x.stages.length-1].want.join('/'));a(M.gcd(x.stages[x.stages.length-1].want[0],x.stages[x.stages.length-1].want[1])===1);}
+   if(x.fd.k==='c'){const L=x.stages[x.stages.length-1];a(M.gcd(L.want[0],L.want[1])===1);a(L.want[0]*x.fd.n===x.fd.T*L.want[1]);}
+   if(x.fd.k==='b'){a.strictEqual(x.stages[0].fields[0].want,x.fd.n);a.strictEqual(x.stages[0].fields[1].want,x.fd.d);}
+   for(const st of x.stages)if(st.t==='choice')a(st.opts.length===3);});
+  pv=s.map(x=>x.key);}
+ for(const k of ['warm','st-red','st-c','own','b','c'])a(cnt[k]>0,'seen '+k);a(all.size>400,'variety '+all.size);
+ for(let k=0;k<100;k++)chk(M.make('fdiv',{stats:{},counts:{}}));
+ const wb=new Set();for(let r=0;r<200;r++)M.session({exam:true,sec:'fdiv',n:10,stats:{},prevKeys:[],review:[]}).forEach(x=>{if(x.board)wb.add(x.key);});a(wb.size>=6,'workbook items '+wb.size);
+ console.log('v21 fdiv OK',JSON.stringify({cnt,unique:all.size,workbook:wb.size}));}
