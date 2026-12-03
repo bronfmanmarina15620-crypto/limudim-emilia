@@ -213,6 +213,16 @@ window.LIMUDIM = {
           new: true
         },
         {
+          id: "geo-midyear",
+          title: "⭐ חזרה למבחן אמצע השנה: מרובעים",
+          subtitle: "מדפי החזרה מ־3.12: סמוכות ונגדיות, אלכסונים, טרפז ומעוין, היקף על רשת",
+          badge: "גיאומטריה",
+          url: "geometry/?topic=midyear",
+          status: "ready",
+          teacher: "אורלי",
+          new: true
+        },
+        {
           id: "geo-exam-full",
           title: "תרגול מלא למבדק",
           subtitle: "15 שאלות מכל הנושאים יחד",
