@@ -81,6 +81,16 @@ window.LIMUDIM = {
       emoji: "🔢",
       items: [
         {
+          id: "midrev",
+          title: "⭐ חזרה לקראת המחצית",
+          subtitle: "מדפי החזרה מ־3.12: חשבון במאונך, בעיות מילוליות ושברים",
+          badge: "חשבון",
+          url: "hisur/mivhan/?section=midrev",
+          status: "ready",
+          teacher: "אורלי",
+          new: true
+        },
+        {
           id: "mixsub",
           title: "חיסור מספרים מעורבים",
           subtitle: "חדש מ־2.12 · חיסור שברים עם פריטה, התרגילים מהלוח של אורלי",
@@ -125,6 +135,16 @@ window.LIMUDIM = {
           subtitle: "שאלות מילוליות בשברים · לומדים עכשיו בכיתה",
           badge: "חשבון",
           url: "hisur/mivhan/?section=fracword",
+          status: "ready",
+          teacher: "אורלי",
+          new: true
+        },
+        {
+          id: "fdiv",
+          title: "שבר כמנת חילוק",
+          subtitle: "מחוברת החנוכה",
+          badge: "חשבון",
+          url: "hisur/mivhan/?section=fdiv",
           status: "ready",
           teacher: "אורלי",
           new: true
@@ -214,7 +234,7 @@ window.LIMUDIM = {
         },
         {
           id: "geo-midyear",
-          title: "⭐ חזרה למבחן אמצע השנה: מרובעים",
+          title: "⭐ חזרה לקראת המחצית: מרובעים",
           subtitle: "מדפי החזרה מ־3.12: סמוכות ונגדיות, אלכסונים, טרפז ומעוין, היקף על רשת",
           badge: "גיאומטריה",
           url: "geometry/?topic=midyear",
