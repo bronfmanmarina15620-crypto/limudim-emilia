@@ -3,64 +3,45 @@
 window.LIMUDIM = {
   title: "הלימודים של אמיליה",
   subtitle: "כיתה ה1 · מגד",
-  weekLabel: "29.11–4.12.2026",
-  weekNote: "לפי התוכנית השבועית שאורלי שלחה",
+  weekLabel: "13–25.12.2026",
+  weekNote: "חוזרים ללימודים אחרי חנוכה · לפי העדכונים של אורלי",
 
   thisWeek: [
     {
-      date: "2026-11-29",
-      dateLabel: "29.11",
+      date: "2026-12-13",
+      dateLabel: "13.12",
       weekday: "יום ראשון",
-      title: "להביא ספר קריאה",
-      detail: "חובה · וגם נעלי ספורט",
+      title: "חוזרים ללימודים אחרי חנוכה",
+      detail: "חוברת החנוכה בחשבון + שיעורי בית בגאוגרפיה (עמ׳ 52, שאלות 17–18)",
       subject: "other",
       highlight: false
     },
     {
-      date: "2026-11-30",
-      dateLabel: "30.11",
+      date: "2026-12-14",
+      dateLabel: "14.12",
       weekday: "יום שני",
-      title: "טקס כ״ט בנובמבר · חולצה לבנה",
-      detail: "בשיעור הראשון · אחר כך תרגול גיאומטריה לקראת המבדק, והמשך השוואת שברים",
+      title: "הצגה «מול כולם» בבית יד לבנים",
+      detail: "יציאה ב־10:20, חזרה ב־12:00 · נעליים סגורות ואישור יציאה במשוב",
       subject: "other",
       highlight: true
-    },
-    {
-      date: "2026-12-02",
-      dateLabel: "2.12",
-      weekday: "יום רביעי",
-      title: "מבחן באנגלית",
-      detail: "Unit 1 Hey! Friends · שיעורים 5–6 · יש תרגול באפליקציה",
-      subject: "english",
-      highlight: true,
-      countdown: true
-    },
-    {
-      date: "2026-12-04",
-      dateLabel: "4.12",
-      weekday: "יום שישי",
-      title: "מבדק בגיאומטריה",
-      detail: "צלעות וזוויות במרובעים, מקבילית, מלבן, מעוין וריבוע · יש תרגול באפליקציה",
-      subject: "geometry",
-      highlight: true,
-      countdown: true
-    },
-    {
-      date: "2026-12-04",
-      dateLabel: "4.12",
-      weekday: "יום שישי",
-      title: "חלוקת סופגניות ותערוכה",
-      detail: "סופגניות ב־10:00 במגרש · תערוכה ב־11:45",
-      subject: "other",
-      highlight: false
     },
     {
       date: "2026-12-23",
       dateLabel: "23.12",
       weekday: "יום רביעי",
       title: "מבחן מחצית במתמטיקה",
-      detail: "אורלי תשלח פירוט נושאים ותרגילים לדוגמה",
+      detail: "חשבון, שברים ומרובעים · יש תרגול באפליקציה לפי דפי החזרה של אורלי",
       subject: "math",
+      highlight: true,
+      countdown: true
+    },
+    {
+      date: "2026-12-25",
+      dateLabel: "25.12",
+      weekday: "יום שישי",
+      title: "מבחן בגאוגרפיה",
+      detail: "נושא מפות",
+      subject: "geography",
       highlight: true,
       countdown: true
     }
