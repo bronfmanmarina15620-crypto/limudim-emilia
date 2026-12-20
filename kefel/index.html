@@ -43,7 +43,7 @@
   .steps{display:flex;flex-direction:column;gap:8px;margin-top:12px}
   .step{display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr}
   .step .lbl{font-size:24px;font-weight:800;min-width:110px;text-align:right}
-  .step .ans{margin:0;width:120px;height:54px;font-size:30px}
+  .step .ans{margin:0;width:132px;height:54px;font-size:28px}
   .msg{min-height:26px;margin-top:10px;font-size:16px;font-weight:700}
   .msg.ok{color:var(--mint)}.msg.no{color:var(--bad)}.msg.hint{color:#8a6410}
   .msg small{display:block;color:var(--muted);font-weight:600;font-size:13px;margin-top:2px}
@@ -103,7 +103,7 @@ a.limudim-back{display:block;text-align:center;text-decoration:none;font-weight:
       <button class="mode sel" data-m="facts">לוח הכפל<small>10 תרגילים מלוח הכפל</small></button>
       <button class="mode" data-m="dd">כפל דו־ספרתי בדו־ספרתי<small>לדוגמה 23×14, בשלבים — 10 תרגילים</small></button>
       <button class="mode" data-m="test">מבחן קטן<small>8 תרגילים מעורבים לקראת המבחן</small></button>
-      <button class="mode" data-m="midterm">חזרה למבחן המחצית<small>כפל בעשרות שלמות, חוק הפילוג ואומדן — 10 תרגילים</small></button>
+      <button class="mode" data-m="midterm">חזרה למבחן המחצית<small>עשרות שלמות, תלת־ספרתי בדו־ספרתי, פילוג ואומדן — 10 תרגילים</small></button>
     </div>
     <button class="big" id="btnStart">מתחילות סיבוב!</button>
     <button class="send" id="btnReport">שלחי דוח לאמא</button>
@@ -379,6 +379,17 @@ function pickDD(seen){
   }
   return {type:"dd", a:23, b:14};
 }
+function pickDD3(seen){
+  for(var tries=0; tries<80; tries++){
+    var a = (tries === 0 && !seen["d346x57"] && recentDist("d346x57") < 0) ? 346 : (112 + Math.floor(Math.random()*378));
+    var b = (a === 346 && tries === 0) ? 57 : (12 + Math.floor(Math.random()*58));
+    if(a % 10 === 0 || b % 10 === 0) continue;
+    var k = "d" + a + "x" + b;
+    if(seen[k] || recentDist(k) >= 0) continue;
+    return {type:"dd", a:a, b:b};
+  }
+  return {type:"dd", a:346, b:57};
+}
 var EST_BANK = [
   {a:60,b:39},{a:50,b:29},{a:40,b:51},{a:70,b:31},{a:80,b:19},{a:30,b:68},
   {a:90,b:41},{a:60,b:49},{a:40,b:79},{a:30,b:89},{a:50,b:78},{a:70,b:59},
@@ -483,19 +494,20 @@ function buildRound(mode){
   /* up to 3 due review items first */
   var due = Object.keys(db.review).filter(function(k){
     var r = db.review[k]; if(r.due > now) return false;
-    var c = k.charAt(0), isDD = c === "d", isMid = (c === "t" || c === "p" || c === "e"), isFact = !isDD && !isMid;
+    var c = k.charAt(0), isDD = c === "d", isDD3 = isDD && parseQ(k).a >= 100;
+    var isMid = (c === "t" || c === "p" || c === "e" || isDD3), isFact = !isDD && !isMid;
     if(mode === "midterm") return isMid;
-    if(mode === "test") return isFact || isDD;
-    if(mode === "dd") return isDD;
+    if(mode === "test") return isFact || (isDD && !isDD3);
+    if(mode === "dd") return isDD && !isDD3;
     return isFact;
   }).sort(function(x,y){ return db.review[x].due - db.review[y].due; }).slice(0,3);
   due.forEach(function(k){ var q = parseQ(k); q.review = true; list.push(q); seen[k] = 1; });
   if(mode === "midterm"){
-    var plan = ["tens","dist1","est","tens","dist2","est","tens","dist3","est","tens"];
+    var plan = ["tens","dist1","est","dd3","tens","dist2","est","dd3","dist3","tens"];
     var idx = 0;
     while(list.length < n){
       var kind = plan[idx % plan.length]; idx++;
-      var qm = kind === "tens" ? pickTens(seen) : kind === "est" ? pickEst(seen) : pickDist(seen, +kind.slice(4));
+      var qm = kind === "tens" ? pickTens(seen) : kind === "est" ? pickEst(seen) : kind === "dd3" ? pickDD3(seen) : pickDist(seen, +kind.slice(4));
       seen[qkey(qm)] = 1; list.push(qm);
     }
     for(var mi=list.length-1;mi>due.length;mi--){ var mj=due.length+Math.floor(Math.random()*(mi-due.length+1)); var mt=list[mi]; list[mi]=list[mj]; list[mj]=mt; }
@@ -569,7 +581,7 @@ function loadQ(){
   $("starTxt").textContent = "⭐ " + R.stars;
   var tag = cur.review ? "חזרה על תרגיל מפעם קודמת" : "";
   if(!tag){
-    if(cur.type === "dd") tag = "כפל דו בדו — בשלבים";
+    if(cur.type === "dd") tag = cur.a >= 100 ? "כפל תלת־ספרתי בדו־ספרתי — בשלבים" : "כפל דו בדו — בשלבים";
     else if(cur.type === "tens") tag = "כפל בעשרות שלמות";
     else if(cur.type === "dist") tag = cur.sub === 1 ? "חוק הפילוג — בלי לפתור את כל התרגיל" : "חוק הפילוג — השלימי את המספר החסר";
     else if(cur.type === "est") tag = "אומדן — עגלי למספר עגול קרוב";
@@ -666,11 +678,11 @@ function hintFor(f, idx, attempt){
     }
     return dir;
   }
-  var t = Math.floor(cur.b/10), u = cur.b % 10, at = Math.floor(cur.a/10)*10, au = cur.a % 10;
+  var t = Math.floor(cur.b/10), u = cur.b % 10, ah = Math.floor(cur.a/100)*100, at = Math.floor((cur.a%100)/10)*10, au = cur.a % 10;
   var names = ["שורה ראשונה","שורה שנייה","סכום"];
   if(attempt === 1){
     if(idx === 0) return names[0] + ": חשבי " + cur.a + "×" + t + " ואז הוסיפי 0 בסוף";
-    if(idx === 1) return names[1] + ": פרקי — " + at + "×" + u + " ועוד " + au + "×" + u;
+    if(idx === 1) return names[1] + ": פרקי — " + (ah ? ah + "×" + u + " ועוד " : "") + at + "×" + u + " ועוד " + au + "×" + u;
     return names[2] + ": חברי את שתי השורות שלמעלה";
   }
   return names[idx] + ": " + dir;
@@ -843,7 +855,7 @@ function hardest(n){
   return arr.slice(0,n);
 }
 function typeOf(e){
-  if(e.type === "dd") return "כפל דו בדו";
+  if(e.type === "dd") return parseQ(e.k).a >= 100 ? "כפל תלת־ספרתי בדו־ספרתי" : "כפל דו בדו";
   if(e.type === "tens") return "כפל בעשרות שלמות";
   if(e.type === "dist") return "חוק הפילוג";
   if(e.type === "est") return "אומדן בכפל";
