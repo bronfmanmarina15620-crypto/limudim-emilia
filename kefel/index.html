@@ -28,6 +28,13 @@
   .qcard{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:20px 14px;text-align:center;box-shadow:0 6px 18px rgba(80,60,70,.05);position:relative}
   .tag{font-size:12px;color:var(--muted);font-weight:700;min-height:16px}
   .q{font-size:clamp(40px,14vw,62px);font-weight:800;letter-spacing:1px;direction:ltr}
+  .q.prose{font-size:clamp(19px,5.2vw,24px);letter-spacing:0;direction:rtl;line-height:1.5;font-weight:700;padding:4px 2px}
+  .q.eq{font-size:clamp(22px,6.2vw,30px);letter-spacing:0;direction:ltr;line-height:1.4;font-weight:800;padding:6px 0}
+  .choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+  .ch{padding:15px 10px;border-radius:16px;border:2px solid var(--line);background:#fffdfa;font-size:20px;font-weight:800;color:var(--ink);cursor:pointer}
+  .ch:active{transform:scale(.97)}
+  .ch.ok{border-color:var(--mint);background:#eefaf6;color:var(--mint)}
+  .ch.no{border-color:var(--bad);background:#fdeef0;color:var(--bad);opacity:.7;cursor:default}
   .ans{margin:12px auto 0;width:160px;height:66px;border-radius:18px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:800;direction:ltr;background:#fffdfa;cursor:pointer}
   .ans.filled{border-style:solid;border-color:var(--sky)}
   .ans.ok{border-color:var(--mint);background:#eefaf6;color:var(--mint)}
@@ -96,6 +103,7 @@ a.limudim-back{display:block;text-align:center;text-decoration:none;font-weight:
       <button class="mode sel" data-m="facts">לוח הכפל<small>10 תרגילים מלוח הכפל</small></button>
       <button class="mode" data-m="dd">כפל דו־ספרתי בדו־ספרתי<small>לדוגמה 23×14, בשלבים — 10 תרגילים</small></button>
       <button class="mode" data-m="test">מבחן קטן<small>8 תרגילים מעורבים לקראת המבחן</small></button>
+      <button class="mode" data-m="midterm">חזרה למבחן המחצית<small>כפל בעשרות שלמות, חוק הפילוג ואומדן — 10 תרגילים</small></button>
     </div>
     <button class="big" id="btnStart">מתחילות סיבוב!</button>
     <button class="send" id="btnReport">שלחי דוח לאמא</button>
@@ -112,6 +120,7 @@ a.limudim-back{display:block;text-align:center;text-decoration:none;font-weight:
       <div class="q" id="qText"></div>
       <div id="single"><div class="ans" id="ansBox">?</div></div>
       <div class="steps hidden" id="steps"></div>
+      <div class="choices hidden" id="choices"></div>
       <div class="msg" id="msg"></div>
       <div class="tries" id="tries"></div>
     </div>
@@ -370,23 +379,127 @@ function pickDD(seen){
   }
   return {type:"dd", a:23, b:14};
 }
-function qkey(q){ return q.type === "dd" ? "d" + q.a + "x" + q.b : fkey(q.a,q.b); }
+var EST_BANK = [
+  {a:60,b:39},{a:50,b:29},{a:40,b:51},{a:70,b:31},{a:80,b:19},{a:30,b:68},
+  {a:90,b:41},{a:60,b:49},{a:40,b:79},{a:30,b:89},{a:50,b:78},{a:70,b:59},
+  {a:80,b:29},{a:60,b:21},{a:50,b:61},{a:40,b:38}
+];
+function pickTens(seen){
+  var bOpts = [20,30,40,50,60,70,80,90];
+  for(var tries=0; tries<80; tries++){
+    var a = tries === 0 && !seen["t45x30"] && recentDist("t45x30") < 0 ? 45 : (12 + Math.floor(Math.random()*78));
+    var b = (a === 45 && tries === 0) ? 30 : bOpts[Math.floor(Math.random()*bOpts.length)];
+    if(a % 10 === 0) continue;
+    var k = "t" + a + "x" + b;
+    if(seen[k] || recentDist(k) >= 0) continue;
+    return {type:"tens", a:a, b:b};
+  }
+  return {type:"tens", a:45, b:30};
+}
+function pickDist(seen, forceSub){
+  var sub = forceSub || (1 + Math.floor(Math.random()*3));
+  for(var tries=0; tries<80; tries++){
+    var q;
+    if(sub === 1){
+      var n2 = 3 + Math.floor(Math.random()*6), diff = Math.random() < 0.75 ? 1 : 2, n1 = n2 + diff;
+      var base = 123 + Math.floor(Math.random()*650);
+      if(tries === 0 && !seen["p1_6_5_437"] && recentDist("p1_6_5_437") < 0){ n1=6; n2=5; base=437; }
+      q = {type:"dist", sub:1, n1:n1, n2:n2, base:base};
+    } else if(sub === 2){
+      var a2 = 6 + Math.floor(Math.random()*14), big2 = (2 + Math.floor(Math.random()*4))*10;
+      var d2 = 2 + Math.floor(Math.random()*8), m2 = big2 - d2;
+      if(tries === 0 && !seen["p2_15_22_30"] && recentDist("p2_15_22_30") < 0){ a2=15; m2=22; big2=30; }
+      q = {type:"dist", sub:2, a:a2, m:m2, big:big2};
+    } else {
+      var a3 = 6 + Math.floor(Math.random()*14), big3 = (2 + Math.floor(Math.random()*4))*10;
+      var d3 = 2 + Math.floor(Math.random()*8), m3 = big3 - d3;
+      if(tries === 0 && !seen["p3_9_12_20"] && recentDist("p3_9_12_20") < 0){ a3=9; m3=12; big3=20; }
+      q = {type:"dist", sub:3, a:a3, m:m3, big:big3};
+    }
+    var k = qkey(q);
+    if(seen[k] || recentDist(k) >= 0) continue;
+    return q;
+  }
+  return {type:"dist", sub:1, n1:6, n2:5, base:437};
+}
+function pickEst(seen){
+  var pool = EST_BANK.filter(function(x){ var k = "e"+x.a+"x"+x.b; return !seen[k] && recentDist(k) < 0; });
+  if(!pool.length) pool = EST_BANK.filter(function(x){ return !seen["e"+x.a+"x"+x.b]; });
+  if(!pool.length) pool = EST_BANK;
+  var x = pool[Math.floor(Math.random()*pool.length)];
+  return {type:"est", a:x.a, b:x.b};
+}
+function estChoices(a, b){
+  var rb = Math.round(b/10)*10, ok = a * rb;
+  var altB = rb >= 30 ? (rb - 10) : (rb + 10);
+  var wrong1 = a * altB;
+  if(wrong1 === ok) wrong1 = a * (rb + 10);
+  var arr = [ok, Math.round(ok/10), wrong1, ok*10];
+  /* deduplicate just in case */
+  var u = []; arr.forEach(function(v){ if(u.indexOf(v) < 0) u.push(v); });
+  while(u.length < 4) u.push(ok + 100*(u.length));
+  for(var i=u.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=u[i]; u[i]=u[j]; u[j]=t; }
+  return u;
+}
+function fmtNum(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+function qkey(q){
+  if(q.type === "dd") return "d" + q.a + "x" + q.b;
+  if(q.type === "tens") return "t" + q.a + "x" + q.b;
+  if(q.type === "est") return "e" + q.a + "x" + q.b;
+  if(q.type === "dist") return q.sub === 1 ? ("p1_" + q.n1 + "_" + q.n2 + "_" + q.base) : ("p" + q.sub + "_" + q.a + "_" + q.m + "_" + q.big);
+  return fkey(q.a,q.b);
+}
 function parseQ(k){
-  if(k.charAt(0) === "d"){ var p = k.slice(1).split("x"); return {type:"dd", a:+p[0], b:+p[1]}; }
+  var c = k.charAt(0);
+  if(c === "d"){ var p = k.slice(1).split("x"); return {type:"dd", a:+p[0], b:+p[1]}; }
+  if(c === "t"){ var pt = k.slice(1).split("x"); return {type:"tens", a:+pt[0], b:+pt[1]}; }
+  if(c === "e"){ var pe = k.slice(1).split("x"); return {type:"est", a:+pe[0], b:+pe[1]}; }
+  if(c === "p"){
+    var pp = k.split("_");
+    if(pp[0] === "p1") return {type:"dist", sub:1, n1:+pp[1], n2:+pp[2], base:+pp[3]};
+    if(pp[0] === "p2") return {type:"dist", sub:2, a:+pp[1], m:+pp[2], big:+pp[3]};
+    return {type:"dist", sub:3, a:+pp[1], m:+pp[2], big:+pp[3]};
+  }
   var f = parseKey(k); return {type:"fact", a:f[0], b:f[1]};
 }
-function qLabel(q){ return q.a + "×" + q.b; }
+function qLabel(q){
+  if(q.type === "est") return "אומדן " + q.a + "×" + q.b;
+  if(q.type === "dist"){
+    if(q.sub === 1) return q.n1 + "×" + q.base + " מול " + q.n2 + "×" + q.base;
+    if(q.sub === 2) return q.a + "×" + q.m + " = " + q.a + "×" + q.big + " − □×" + q.a;
+    return q.a + "×" + q.m + " + " + q.a + "×□ = " + q.a + "×" + q.big;
+  }
+  return q.a + "×" + q.b;
+}
+function qAnswer(q){
+  if(q.type === "est") return q.a * Math.round(q.b/10) * 10;
+  if(q.type === "dist") return q.sub === 1 ? (q.n1 - q.n2) * q.base : (q.big - q.m);
+  return q.a * q.b;
+}
 
 function buildRound(mode){
   var n = mode === "test" ? 8 : 10, list = [], seen = {}, now = Date.now();
   /* up to 3 due review items first */
   var due = Object.keys(db.review).filter(function(k){
     var r = db.review[k]; if(r.due > now) return false;
-    var isDD = k.charAt(0) === "d";
-    return mode === "test" || (mode === "dd") === isDD || (mode === "dd" && !isDD && false);
+    var c = k.charAt(0), isDD = c === "d", isMid = (c === "t" || c === "p" || c === "e"), isFact = !isDD && !isMid;
+    if(mode === "midterm") return isMid;
+    if(mode === "test") return isFact || isDD;
+    if(mode === "dd") return isDD;
+    return isFact;
   }).sort(function(x,y){ return db.review[x].due - db.review[y].due; }).slice(0,3);
   due.forEach(function(k){ var q = parseQ(k); q.review = true; list.push(q); seen[k] = 1; });
-  if(mode === "test"){
+  if(mode === "midterm"){
+    var plan = ["tens","dist1","est","tens","dist2","est","tens","dist3","est","tens"];
+    var idx = 0;
+    while(list.length < n){
+      var kind = plan[idx % plan.length]; idx++;
+      var qm = kind === "tens" ? pickTens(seen) : kind === "est" ? pickEst(seen) : pickDist(seen, +kind.slice(4));
+      seen[qkey(qm)] = 1; list.push(qm);
+    }
+    for(var mi=list.length-1;mi>due.length;mi--){ var mj=due.length+Math.floor(Math.random()*(mi-due.length+1)); var mt=list[mi]; list[mi]=list[mj]; list[mj]=mt; }
+  } else if(mode === "test"){
     var nDD = 3 - due.filter(function(k){return k.charAt(0)==="d";}).length;
     while(list.length < n){
       var q = (nDD > 0 && (list.length % 2 === 1 || n - list.length <= nDD)) ? (nDD--, pickDD(seen)) : pickFact(seen);
@@ -420,26 +533,82 @@ Array.prototype.forEach.call(document.querySelectorAll(".mode"), function(b){
     Array.prototype.forEach.call(document.querySelectorAll(".mode"), function(x){ x.classList.toggle("sel", x === b); });
   });
 });
-var MODE_NAME = { facts:"לוח הכפל", dd:"דו בדו", test:"מבחן קטן" };
+var MODE_NAME = { facts:"לוח הכפל", dd:"דו בדו", test:"מבחן קטן", midterm:"חזרה למבחן המחצית" };
 
 function startRound(){
   currentSession();
   R = { mode:mode, start:Date.now(), list:buildRound(mode), i:0, stars:0, first:0, fixed:0, adult:[], breakDone:false, breakTaken:false };
   navTo("round"); show("play"); loadQ();
 }
+function pickChoice(val, btn){
+  if(locked || btn.disabled) return;
+  cur.attempts++;
+  cur.given.push(String(val));
+  var want = qAnswer(cur);
+  if(val === want){
+    btn.classList.add("ok");
+    return finish(cur.attempts === 1 ? "first" : "fixed");
+  }
+  btn.classList.add("no"); btn.disabled = true;
+  if(cur.attempts >= 3) return finish("adult");
+  var rb = Math.round(cur.b/10)*10;
+  var hint = cur.attempts === 1
+    ? ("לאיזה מספר עגול קרוב " + cur.b + "?")
+    : ("עגלי את " + cur.b + " ל־" + rb + " וחשבי כמה אפסים יש במכפלה");
+  $("msg").className = "msg hint";
+  $("msg").innerHTML = (cur.attempts === 1 ? "כמעט! נסי שוב" : "עוד ניסיון אחד") + "<small>" + hint + "</small>";
+  $("tries").textContent = "ניסיון " + (cur.attempts+1) + " מתוך 3";
+}
 function loadQ(){
   cur = R.list[R.i];
   cur.t0 = Date.now(); cur.attempts = 0; cur.given = [];
-  $("btnNext").classList.add("hidden"); $("pad").classList.remove("hidden");
+  $("btnNext").classList.add("hidden");
   var n = R.list.length;
   $("barFill").style.width = Math.round(100*R.i/n) + "%";
   $("progTxt").textContent = (R.i+1) + " מתוך " + n;
   $("starTxt").textContent = "⭐ " + R.stars;
-  $("qTag").textContent = cur.review ? "חזרה על תרגיל מפעם קודמת" : (cur.type === "dd" ? "כפל דו בדו — בשלבים" : "");
-  $("qText").textContent = cur.a + " × " + cur.b + " = ?";
+  var tag = cur.review ? "חזרה על תרגיל מפעם קודמת" : "";
+  if(!tag){
+    if(cur.type === "dd") tag = "כפל דו בדו — בשלבים";
+    else if(cur.type === "tens") tag = "כפל בעשרות שלמות";
+    else if(cur.type === "dist") tag = cur.sub === 1 ? "חוק הפילוג — בלי לפתור את כל התרגיל" : "חוק הפילוג — השלימי את המספר החסר";
+    else if(cur.type === "est") tag = "אומדן — עגלי למספר עגול קרוב";
+  }
+  $("qTag").textContent = tag;
+  var qt = $("qText");
+  qt.className = "q";
+  if(cur.type === "dist"){
+    if(cur.sub === 1){
+      qt.className = "q prose";
+      qt.innerHTML = 'בכמה גדולה התוצאה של <span dir="ltr">' + cur.n1 + ' × ' + cur.base + '</span> מהתוצאה של <span dir="ltr">' + cur.n2 + ' × ' + cur.base + '</span>?';
+    } else if(cur.sub === 2){
+      qt.className = "q eq";
+      qt.textContent = cur.a + " × " + cur.m + " = " + cur.a + " × " + cur.big + " − □ × " + cur.a;
+    } else {
+      qt.className = "q eq";
+      qt.textContent = cur.a + " × " + cur.m + " + " + cur.a + " × □ = " + cur.a + " × " + cur.big;
+    }
+  } else if(cur.type === "est"){
+    qt.className = "q prose";
+    qt.innerHTML = 'כמה בערך זה <span dir="ltr">' + cur.a + ' × ' + cur.b + '</span>?';
+  } else {
+    qt.textContent = cur.a + " × " + cur.b + " = ?";
+  }
   $("msg").textContent = ""; $("msg").className = "msg"; $("tries").textContent = "";
-  var st = $("steps");
-  if(cur.type === "dd"){
+  var st = $("steps"), ch = $("choices");
+  ch.classList.add("hidden"); ch.innerHTML = "";
+  if(cur.type === "est"){
+    st.classList.add("hidden"); $("single").classList.add("hidden"); $("pad").classList.add("hidden");
+    fields = [];
+    estChoices(cur.a, cur.b).forEach(function(val){
+      var b = document.createElement("button"); b.className = "ch";
+      b.textContent = "כ־" + fmtNum(val);
+      b.addEventListener("click", function(){ pickChoice(val, b); });
+      ch.appendChild(b);
+    });
+    ch.classList.remove("hidden");
+  } else if(cur.type === "dd"){
+    $("pad").classList.remove("hidden");
     var t = Math.floor(cur.b/10)*10, u = cur.b % 10;
     cur.parts = [cur.a*t, cur.a*u, cur.a*cur.b];
     var labs = [cur.a + "×" + t + " =", cur.a + "×" + u + " =", "סכום ="];
@@ -454,8 +623,9 @@ function loadQ(){
     });
     st.classList.remove("hidden"); $("single").classList.add("hidden");
   } else {
+    $("pad").classList.remove("hidden");
     st.classList.add("hidden"); $("single").classList.remove("hidden");
-    fields = [{el:$("ansBox"), v:"", ok:false, want:cur.a*cur.b}];
+    fields = [{el:$("ansBox"), v:"", ok:false, want:qAnswer(cur)}];
   }
   active = 0; locked = false; paint();
 }
@@ -472,7 +642,7 @@ function typeKey(k){
   if(locked) return;
   var f = fields[active]; if(!f || f.ok) return;
   if(k === "del") f.v = f.v.slice(0,-1);
-  else if(f.v.length < 4) f.v += k;
+  else if(f.v.length < 5) f.v += k;
   f.bad = false; paint();
 }
 function nextOpen(from){ for(var i=1;i<=fields.length;i++){ var j=(from+i)%fields.length; if(!fields[j].ok) return j; } return from; }
@@ -483,6 +653,18 @@ function hintFor(f, idx, attempt){
     if(attempt === 1) return dir;
     var small = Math.min(cur.a,cur.b), big = Math.max(cur.a,cur.b);
     return "רמז: " + big + "×" + (small-1) + " ועוד " + big + " אחד";
+  }
+  if(cur.type === "tens"){
+    if(attempt === 1) return "חשבי קודם " + cur.a + "×" + (cur.b/10) + " ואז הוסיפי 0 בסוף";
+    return dir;
+  }
+  if(cur.type === "dist"){
+    if(attempt === 1){
+      if(cur.sub === 1) return cur.n1 - cur.n2 === 1 ? ("ב־" + cur.n1 + " פעמים " + cur.base + " יש עוד פעם אחת של " + cur.base) : ("ב־" + cur.n1 + " פעמים " + cur.base + " יש עוד " + (cur.n1 - cur.n2) + " פעמים של " + cur.base);
+      if(cur.sub === 2) return "כמה צריך להוריד מ־" + cur.big + " כדי להגיע ל־" + cur.m + "?";
+      return "כמה צריך להוסיף ל־" + cur.m + " כדי להגיע ל־" + cur.big + "?";
+    }
+    return dir;
   }
   var t = Math.floor(cur.b/10), u = cur.b % 10, at = Math.floor(cur.a/10)*10, au = cur.a % 10;
   var names = ["שורה ראשונה","שורה שנייה","סכום"];
@@ -515,7 +697,7 @@ function finish(result){
   locked = true; touchSession();
   var s = currentSession(), k = qkey(cur), ms = Date.now() - cur.t0, now = Date.now();
   s.q++; db.answers++;
-  var st = cur.type === "dd" ? (db.dd[k] || (db.dd[k] = {seen:0,correct:0,wrong:0,streak:0,lastWrongAt:-9999})) : fact(cur.a,cur.b);
+  var st = cur.type === "fact" ? fact(cur.a,cur.b) : (db.dd[k] || (db.dd[k] = {seen:0,correct:0,wrong:0,streak:0,lastWrongAt:-9999}));
   st.seen++;
   if(result === "first"){ st.correct++; st.streak++; s.correct++; } else { st.wrong++; st.streak = 0; st.lastWrongAt = db.answers; }
   if(result === "fixed") st.correct++;
@@ -660,7 +842,13 @@ function hardest(n){
   arr.sort(function(x,y){ return y.wrong !== x.wrong ? y.wrong - x.wrong : (x.correct/x.seen) - (y.correct/y.seen); });
   return arr.slice(0,n);
 }
-function typeOf(e){ if(e.type === "dd") return "כפל דו בדו"; var q = parseQ(e.k); return "כפולות של " + Math.max(q.a,q.b); }
+function typeOf(e){
+  if(e.type === "dd") return "כפל דו בדו";
+  if(e.type === "tens") return "כפל בעשרות שלמות";
+  if(e.type === "dist") return "חוק הפילוג";
+  if(e.type === "est") return "אומדן בכפל";
+  var q = parseQ(e.k); return "כפולות של " + Math.max(q.a,q.b);
+}
 function todayLogs(){ var d = new Date(); d.setHours(0,0,0,0); return db.log.filter(function(e){ return e.t >= d.getTime(); }); }
 
 /* ===== report ===== */
@@ -724,7 +912,7 @@ function attentionToday(L){
 }
 var PSEL = 0;
 function dayStart(t){ var d = new Date(t); d.setHours(0,0,0,0); return d.getTime(); }
-function tblOf(e){ if(e.type === "dd") return 0; var q = parseQ(e.k); return Math.max(q.a, q.b); }
+function tblOf(e){ if(e.type && e.type !== "fact") return 0; var q = parseQ(e.k); return Math.max(q.a, q.b); }
 function rateOf(x){ return x.length ? x.filter(function(e){ return e.result === "first"; }).length / x.length : 0; }
 function daySummary(){
   var days = {}; db.log.forEach(function(e){ days[dayStart(e.t)] = 1; });
@@ -780,10 +968,10 @@ function buildParent(){
   if(stuck.length){
     h += '<div class="note">לחצי על תרגיל כדי לפתוח אותו.</div>';
     stuck.forEach(function(e){
-      var q = parseQ(e.k), ans = e.answers || [], ok = q.a*q.b;
+      var q = parseQ(e.k), ans = e.answers || [], ok = qAnswer(q);
       var shown = function(a){ return String(Array.isArray(a) ? a.join(" / ") : a).split("|").join(" / "); };
       h += '<details class="sx"><summary><span dir="ltr">' + qLabel(q) + '</span> <small>' + fmtDate(e.t) + ' ' + fmtTime(e.t) + '</small></summary>';
-      h += '<div class="sxq" dir="ltr">' + q.a + ' × ' + q.b + ' = ?</div><div class="sxa">';
+      h += '<div class="sxq" dir="ltr">' + (q.type === "dist" || q.type === "est" ? qLabel(q) : (q.a + ' × ' + q.b + ' = ?')) + '</div><div class="sxa">';
       if(ans.length){
         ans.forEach(function(a, i){ h += '<span class="tr">' + (e.ordered === false ? '' : '<b>' + (i+1) + '</b> ') + '<span dir="ltr">' + (shown(a) || "—") + '</span></span>'; });
       } else h += '<span class="note">לא נשמרו תשובות</span>';
