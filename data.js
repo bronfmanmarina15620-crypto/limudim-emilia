@@ -3,34 +3,16 @@
 window.LIMUDIM = {
   title: "הלימודים של אמיליה",
   subtitle: "כיתה ה1 · מגד",
-  weekLabel: "13–25.12.2026",
-  weekNote: "חוזרים ללימודים אחרי חנוכה · לפי העדכונים של אורלי",
+  weekLabel: "20–25.12.2026",
+  weekNote: "שבוע מבחני מחצית · לפי העדכונים של אורלי",
 
   thisWeek: [
-    {
-      date: "2026-12-13",
-      dateLabel: "13.12",
-      weekday: "יום ראשון",
-      title: "חוזרים ללימודים אחרי חנוכה",
-      detail: "חוברת החנוכה בחשבון + שיעורי בית בגאוגרפיה (עמ׳ 52, שאלות 17–18)",
-      subject: "other",
-      highlight: false
-    },
-    {
-      date: "2026-12-14",
-      dateLabel: "14.12",
-      weekday: "יום שני",
-      title: "הצגה «מול כולם» בבית יד לבנים",
-      detail: "יציאה ב־10:20, חזרה ב־12:00 · נעליים סגורות ואישור יציאה במשוב",
-      subject: "other",
-      highlight: true
-    },
     {
       date: "2026-12-23",
       dateLabel: "23.12",
       weekday: "יום רביעי",
       title: "מבחן מחצית במתמטיקה",
-      detail: "חשבון, שברים ומרובעים · יש תרגול באפליקציה לפי דפי החזרה של אורלי",
+      detail: "חשבון, שברים ומרובעים · יש תרגול באפליקציה לפי דפי החזרה והמבחן לדוגמה",
       subject: "math",
       highlight: true,
       countdown: true
@@ -64,9 +46,19 @@ window.LIMUDIM = {
         {
           id: "midrev",
           title: "⭐ חזרה לקראת המחצית",
-          subtitle: "מדפי החזרה מ־3.12: חשבון במאונך, בעיות מילוליות ושברים",
+          subtitle: "מדפי החזרה והמבחן לדוגמה מ־14.12: חשבון, מספרים גדולים, בעיות ושברים",
           badge: "חשבון",
           url: "hisur/mivhan/?section=midrev",
+          status: "ready",
+          teacher: "אורלי",
+          new: true
+        },
+        {
+          id: "bignum",
+          title: "מספרים גדולים ומבנה עשרוני",
+          subtitle: "חדש מהמבחן לדוגמה מ־14.12",
+          badge: "חשבון",
+          url: "hisur/mivhan/?section=bignum",
           status: "ready",
           teacher: "אורלי",
           new: true
