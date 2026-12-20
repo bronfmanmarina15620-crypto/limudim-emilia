@@ -3,8 +3,8 @@ var S=(typeof module!=="undefined")?require("../seder/engine.js"):root.Seder;
 var R=function(a,b){return a+Math.floor(Math.random()*(b-a+1));};
 var P=function(a){return a[Math.floor(Math.random()*a.length)];};
 var fmt=S.fmt;
-var TOPICS=["nl","word","seder","col","miss","mul","fpic","fnl","fcmp","fword","fops","geo","chart","fexp","wmin","comp1","ineq","zero1","round","poly","terms","divis","prime","mixf","mixadd","mixsub","fracqty","fracword","fracsub","fcmpst","midrev","fdiv"];
-var LABELS={nl:"ישר המספרים",word:"שאלות מילוליות",seder:"סדר פעולות",col:"חיבור וחיסור במאונך",miss:"מספר חסר",mul:"כפל דו־ספרתי",fpic:"שברים בציור ובמילים",fnl:"שברים על ישר",fcmp:"השוואת שברים",fword:"שאלות עם שברים",fops:"חיבור וחיסור שברים",geo:"צלעות מקבילות וסמוכות",chart:"דיאגרמות",fexp:"הרחבה וצמצום שברים",wmin:"שלם פחות שבר",comp1:"השלמה לשלם",ineq:"אי־שוויונות (גדול, קטן, שווה)",zero1:"תכונות האפס והאחד",round:"כפל מספרים עגולים",poly:"מצולעים ואלכסונים",terms:"סכום, הפרש, מכפלה, מנה",divis:"סימני התחלקות",prime:"מספרים ראשוניים ופריקים",mixf:"שבר מדומה ↔ מספר מעורב",mixadd:"חיבור מספרים מעורבים",mixsub:"חיסור מספרים מעורבים",fracqty:"חלק מכמות",fracword:"שאלות סיפור עם שברים",fracsub:"חיסור שברים",fcmpst:"השוואת שברים – דרכים להשוואה",midrev:"חזרה למבחן המחצית",fdiv:"שבר כמנת חילוק"};
+var TOPICS=["nl","word","seder","col","miss","mul","fpic","fnl","fcmp","fword","fops","geo","chart","fexp","wmin","comp1","ineq","zero1","round","poly","terms","divis","prime","mixf","mixadd","mixsub","fracqty","fracword","fracsub","fcmpst","midrev","fdiv","bignum"];
+var LABELS={nl:"ישר המספרים",word:"שאלות מילוליות",seder:"סדר פעולות",col:"חיבור וחיסור במאונך",miss:"מספר חסר",mul:"כפל דו־ספרתי",fpic:"שברים בציור ובמילים",fnl:"שברים על ישר",fcmp:"השוואת שברים",fword:"שאלות עם שברים",fops:"חיבור וחיסור שברים",geo:"צלעות מקבילות וסמוכות",chart:"דיאגרמות",fexp:"הרחבה וצמצום שברים",wmin:"שלם פחות שבר",comp1:"השלמה לשלם",ineq:"אי־שוויונות (גדול, קטן, שווה)",zero1:"תכונות האפס והאחד",round:"כפל מספרים עגולים",poly:"מצולעים ואלכסונים",terms:"סכום, הפרש, מכפלה, מנה",divis:"סימני התחלקות",prime:"מספרים ראשוניים ופריקים",mixf:"שבר מדומה ↔ מספר מעורב",mixadd:"חיבור מספרים מעורבים",mixsub:"חיסור מספרים מעורבים",fracqty:"חלק מכמות",fracword:"שאלות סיפור עם שברים",fracsub:"חיסור שברים",fcmpst:"השוואת שברים – דרכים להשוואה",midrev:"חזרה למבחן המחצית",fdiv:"שבר כמנת חילוק",bignum:"מספרים גדולים ומבנה עשרוני"};
 var HINTS={
  nl:["כמה קפיצות יש בין שני המספרים הכתובים? חלקי כדי לגלות כמה שווה כל קפיצה.","התחילי מהמספר הכתוב הקרוב, וספרי קפיצות עד הנקודה."],
  word:["סמני את המספרים ואת המילה שקובעת איזו פעולה לעשות.","כתבי את החישוב הראשון בתיבת הביניים. האם התשובה הגיונית?"],
@@ -29,6 +29,7 @@ var HINTS={
  divis:["השתמשי בכלל ההתחלקות – אין צורך לחלק עד הסוף.","בדקי שוב: ספרת האחדות? סכום הספרות?"],
  prime:["ראשוני = רק 2 מחלקים: 1 והמספר עצמו.","נסי לחלק ב־2, 3, 5, 7."],
  midrev:["חשבי לאט, צעד אחר צעד – ואפשר לכתוב את דרך הפתרון על דף.","בדקי שוב את החישוב, ואם צריך – חשבי בדרך אחרת."],
+ bignum:["חלקי את המספר לשלשות מימין לשמאל: יחידות, אלפים, מיליונים.","בדקי כל ספרה ומיקומה – ושימי לב לאפסים במקומות הריקים."],
  fdiv:["חילוק אפשר לכתוב כשבר: המספר שמחלקים הוא המונה, והמספר שמחלקים בו הוא המכנה.","קו השבר הוא סימן חילוק. ובסוף – בודקות אם אפשר לצמצם."],
  fcmpst:["בדקי מה זהה בשני השברים, או השווי לחצי או לשלם – ואם לא, מכנה משותף.","איזה כלל מהלוח מתאים כאן? מכנים זהים? מונים זהים? השוואה לחצי? השוואה לשלם? הכי קרוב לשלם? או מכנה משותף?"],
  fracqty:["קודם מחלקות את הכמות במכנה – כך יודעות כמה שווה חלק אחד.","ואז כופלות במונה: כמה חלקים לוקחים?"],
@@ -337,7 +338,7 @@ function mkMixf(){var d=R(2,11),W=R(1,11),r=R(1,d-1),n=W*d+r;if(n>110||gcd(r,d)!
  return {topic:"mixf",sub:"toFrac",prompt:"המירי את המספר המעורב לשבר מדומה:",expr:W+" "+fr(r,d)+" =",ans:fr(n,d),mx:[W,r,d],
   stages:[{t:"frac",want:[n,d],red:true}],key:"mxB"+W+"_"+r+"/"+d,
   guide:["כל שלם הוא "+fr(d,d)+". כופלות את השלמים במכנה: "+W+" × "+d+".","מוסיפות את המונה "+r+" – זה המונה החדש.","המכנה נשאר "+d+"."]};}
-var MK={midrev:mkMidAny,fdiv:mkFdivAny,fcmpst:mkFcmpStAny,fracqty:mkFracQtyAny,fracword:mkFracWordAny,fracsub:mkFracSubAny,mixsub:mkMixSubAny,mixadd:mkMixAddAny,mixf:mkMixf,divis:mkDivis,prime:mkPrime,fexp:mkFexp,wmin:mkWmin,comp1:mkComp1,ineq:mkIneq,zero1:mkZero1,round:mkRound,poly:mkPoly,terms:mkTerms,mul:mkMul,fpic:mkFpic,fnl:mkFnl,fcmp:mkFcmp,fword:mkFword,fops:mkFops,geo:mkGeo,chart:mkChart,nl:mkNL,word:mkWord,seder:mkSeder,col:mkCol,miss:mkMiss};
+var MK={midrev:mkMidAny,fdiv:mkFdivAny,bignum:mkBignAny,fcmpst:mkFcmpStAny,fracqty:mkFracQtyAny,fracword:mkFracWordAny,fracsub:mkFracSubAny,mixsub:mkMixSubAny,mixadd:mkMixAddAny,mixf:mkMixf,divis:mkDivis,prime:mkPrime,fexp:mkFexp,wmin:mkWmin,comp1:mkComp1,ineq:mkIneq,zero1:mkZero1,round:mkRound,poly:mkPoly,terms:mkTerms,mul:mkMul,fpic:mkFpic,fnl:mkFnl,fcmp:mkFcmp,fword:mkFword,fops:mkFops,geo:mkGeo,chart:mkChart,nl:mkNL,word:mkWord,seder:mkSeder,col:mkCol,miss:mkMiss};
 var EXAM=[["nl","nl",null,"מספרים גדולים על ישר המספרים"],["word","word",null,"שאלות מילוליות (חיבור, חיסור, כפל)"],["mul","mul",null,"כפל דו־ספרתי בדו־ספרתי"],["seder","seder",null,"סדר פעולות"],["col","col",null,"חיבור וחיסור במאונך"],["miss","miss",null,"משוואות: מספר חסר"],
  ["fpic","fpic",null,"זיהוי שבר – במילים ובמספרים"],["fnl","fnl",null,"שברים על ישר המספרים"],["fnl:multi","fnl","^multi$","כמה שברים על אותו ישר"],["fcmp:r","fcmp","^c[23]$","השוואת שברים עם נימוק (חצי, שלם)"],["fword","fword",null,"שאלות מילוליות עם שברים"],
  ["fops:same","fops","^same","חיבור וחיסור שברים – אותו מכנה"],["fops:diff","fops","^(diff|unrel)","חיבור וחיסור שברים – מכנים שונים"],["mixf","mixf",null,"שבר מדומה ↔ מספר מעורב"],["fexp","fexp",null,"הרחבה וצמצום שברים"],["geo:par","geo","^par$","זיהוי צלעות מקבילות"],["geo:adj","geo","^adj$","זיהוי צלעות סמוכות"],["chart","chart",null,"דיאגרמות"]];
@@ -345,10 +346,10 @@ var EXAM=[["nl","nl",null,"מספרים גדולים על ישר המספרים"
 // QUIZ: the only thing to edit when the class moves to the next quiz. Child screens never show test words.
 // date:null = no countdown (block always shown). 18.11: new class topic – mixed number <-> improper fraction.
 var QUIZ={title:"מספרים מעורבים",icon:"🔢",what:"חיבור וחיסור של מספרים מעורבים, שברים על ישר המספרים, והמרה בין מספר מעורב לשבר גדול משלם",date:null,focus:"mixsub",items:["mixadd","mixsub","fnl","fnl:multi","mixf","fops:diff","fexp"],w:{"mixadd":2,"mixsub":2,"fnl":1.5,"fnl:multi":1,"mixf":1.5,"fops:diff":1}};
-var GROUPS={math:[["פעולות חשבון","🧮",["col","seder","miss","mul","round","ineq"]],["שברים","🍕",["fcmpst","fracqty","fracword","fracsub","mixadd","mixsub","fnl","fnl:multi","fpic","fcmp","fops","fops:diff","mixf","fexp","wmin","comp1","fdiv","midrev"]],["מספרים ותכונות","🔢",["nl","divis","prime","zero1","terms"]],["שאלות מילוליות ודיאגרמות","📖",["word","fword","chart"]]],
+var GROUPS={math:[["פעולות חשבון","🧮",["col","seder","miss","mul","round","ineq"]],["שברים","🍕",["fcmpst","fracqty","fracword","fracsub","mixadd","mixsub","fnl","fnl:multi","fpic","fcmp","fops","fops:diff","mixf","fexp","wmin","comp1","fdiv","midrev"]],["מספרים ותכונות","🔢",["bignum","nl","divis","prime","zero1","terms"]],["שאלות מילוליות ודיאגרמות","📖",["word","fword","chart"]]],
  geo:[["גיאומטריה","🔷",["geo:par","geo:adj","poly"]]]};
-var SECN={quiz:"האימון של השבוע",math:"חשבון",geo:"גיאומטריה",fops:"חיבור שברים עם מכנים שונים",mixf:"מספר מעורב ↔ שבר גדול משלם",mixadd:"חיבור מספרים מעורבים",mixsub:"חיסור מספרים מעורבים",fracqty:"חלק מכמות",fracword:"שאלות סיפור עם שברים",fracsub:"חיסור שברים",fcmp:"השוואת שברים",midrev:"חזרה לקראת המחצית",fdiv:"שבר כמנת חילוק"};
-var OLAB={midrev:"חזרה לקראת המחצית",fdiv:"שבר כמנת חילוק",fops:"חיבור וחיסור שברים – כל הסוגים",fcmp:"השוואת שברים",fnl:"שבר אחד על ישר",nl:"ישר המספרים – מספרים גדולים"};
+var SECN={quiz:"האימון של השבוע",math:"חשבון",geo:"גיאומטריה",fops:"חיבור שברים עם מכנים שונים",mixf:"מספר מעורב ↔ שבר גדול משלם",mixadd:"חיבור מספרים מעורבים",mixsub:"חיסור מספרים מעורבים",fracqty:"חלק מכמות",fracword:"שאלות סיפור עם שברים",fracsub:"חיסור שברים",fcmp:"השוואת שברים",midrev:"חזרה לקראת המחצית",fdiv:"שבר כמנת חילוק",bignum:"מספרים גדולים ומבנה עשרוני"};
+var OLAB={midrev:"חזרה לקראת המחצית",fdiv:"שבר כמנת חילוק",bignum:"מספרים גדולים ומבנה עשרוני",fops:"חיבור וחיסור שברים – כל הסוגים",fcmp:"השוואת שברים",fnl:"שבר אחד על ישר",nl:"ישר המספרים – מספרים גדולים"};
 function entry(id){var e=exEntry(id);if(e)return e;return MK[id]?[id,id,null,OLAB[id]||LABELS[id]]:null;}
 function secIds(sec){if(sec==="quiz")return QUIZ.items.slice();var g=GROUPS[sec]||[],r=[];g.forEach(function(x){r=r.concat(x[2]);});return r;}
 function secList(sec){return secIds(sec).map(entry).filter(Boolean);}
@@ -583,7 +584,7 @@ function mrIt(kind,part,o){var it={topic:"midrev",sub:kind,part:part,prompt:o.pr
 var MRH=["חשבי לאט, צעד אחר צעד – ואפשר לכתוב את דרך הפתרון על דף.","בדקי שוב את החישוב, ואם צריך – חשבי בדרך אחרת."];
 // --- א: vertical add / subtract (sheet q1)
 function mrCol(orig){var add,a,b;
- if(orig){var o=P([[4786,597,true],[5203,1468,false]]);a=o[0];b=o[1];add=o[2];}
+ if(orig){var o=P([[4786,597,true],[5203,1468,false],[7010,364,false]]);a=o[0];b=o[1];add=o[2];}
  else{add=Math.random()<.5;if(add){a=R(1200,9800);b=R(120,980);if((a%10)+(b%10)<10)return null;}
   else{a=R(2100,9900);b=R(210,a-400);if(!((a%10<b%10)||(Math.floor(a/10)%10<Math.floor(b/10)%10)))return null;}}
  var ans=add?a+b:a-b;
@@ -592,16 +593,19 @@ function mrCol(orig){var add,a,b;
   guide:add?["מחברים עמודה עמודה, מימין לשמאל – מהאחדות.","כשהסכום בעמודה הוא 10 או יותר – כותבים את הספרה האחרונה ומעבירים 1 לעמודה הבאה.","בסוף בודקות: חיסור אחד המחוברים מהסכום מחזיר את המחובר השני."]
    :["מחסירים עמודה עמודה, מימין לשמאל – מהאחדות.","כשהספרה למעלה קטנה מהספרה שמתחת – פורטים מהעמודה משמאל (גם דרך אפס: פורטים הלאה).","בסוף בודקות: חיבור התוצאה והמחוסר צריך להחזיר את המספר הראשון."]});}
 // --- א: division and multiplication exactly as on the sheet (q1)
-function mrDiv(orig){var a,b,q;if(orig){a=852;b=4;}else{b=R(3,9);q=R(110,490);a=b*q;if(a<300||a>4500||(a===852&&b===4))return null;}
+function mrDiv(orig){var a,b,q;if(orig){var o=P([[852,4],[488,8]]);a=o[0];b=o[1];}else{b=R(3,9);q=R(45,490);a=b*q;if(a<200||a>4500||(a===852&&b===4)||(a===488&&b===8))return null;}
  var ans=a/b;return mrIt("div","a",{prompt:"פתרי (אפשר לכתוב את דרך הפתרון על דף):",expr:fmtN(a)+" : "+b+" =",ans:ans,stages:[numStage(ans)],key:a+":"+b,orig:orig,
   hints:["חלקי ספרה אחרי ספרה, מהספרה השמאלית: כמה פעמים המחלק נכנס? מה שנשאר עובר לספרה הבאה.","בדקי בכפל: המנה כפול המחלק צריכה לתת את המספר שחילקת."],
   guide:["מתחילים מהספרה השמאלית ובודקים כמה פעמים המחלק ("+b+") נכנס בה.","כופלים, מחסירים, ומורידים את הספרה הבאה – וממשיכים.","בודקות בכפל: מנה × מחלק = המחולק."]});}
-function mrMul(orig){var a,b;if(orig){a=45;b=30;}else{a=R(12,99);b=10*R(2,9);if(a===45&&b===30)return null;}
- var ans=a*b;return mrIt("mul","a",{prompt:"פתרי (אפשר לכתוב את דרך הפתרון על דף):",expr:a+" × "+b+" =",ans:ans,stages:[numStage(ans)],key:a+"x"+b,orig:orig,
-  hints:["כפלי קודם בלי האפס שבסוף המספר העגול, ואחר כך הוסיפי אותו.","אפשר לחשוב כך: כפל במספר העשרות, ואז כפל ב־10."],
-  guide:[b+" = "+(b/10)+" × 10.","מכפילים את "+a+" ב־"+(b/10)+" ואחר כך ב־10 (מוסיפים אפס בסוף).","בודקות באומדן: התשובה צריכה להיות קרובה לכפל של מספרים עגולים."]});}
+function mrMul(orig){var a,b,r2;if(orig){var o=P([[45,30],[346,57]]);a=o[0];b=o[1];}else if(Math.random()<.5){a=R(12,99);b=10*R(2,9);if(a===45&&b===30)return null;}else{a=R(120,490);b=R(13,69);if(b%10===0||(a===346&&b===57))return null;}
+ var ans=a*b;r2=b%10===0;
+ return mrIt("mul","a",{prompt:"פתרי (אפשר לכתוב את דרך הפתרון על דף):",expr:fmtN(a)+" × "+b+" =",ans:ans,stages:[numStage(ans)],key:a+"x"+b,orig:orig,
+  hints:r2?["כפלי קודם בלי האפס שבסוף המספר העגול, ואחר כך הוסיפי אותו.","אפשר לחשוב כך: כפל במספר העשרות, ואז כפל ב־10."]
+   :["בכפל דו־ספרתי במאונך: קודם כופלים בספרת האחדות, אחר כך בעשרות (עם 0 בסוף), ובסוף מחברים.","בדקי את השורה השנייה – זכרת לשים 0 במקום האחדות?"],
+  guide:r2?[b+" = "+(b/10)+" × 10.","מכפילים את "+a+" ב־"+(b/10)+" ואחר כך ב־10 (מוסיפים אפס בסוף).","בודקות באומדן: התשובה צריכה להיות קרובה לכפל של מספרים עגולים."]
+   :["כופלים את המספר הראשון בספרת האחדות של המספר השני.","כופלים את המספר הראשון בספרת העשרות (ושמים 0 במקום האחדות).","מחברים את שתי השורות ובודקות באומדן שהתוצאה הגיונית."]});}
 // --- א: missing number (sheet q2 א–ו)
-function mrMiss(orig,only){var L=only||P(["A","B","C","D","E","F"]),e,ans,hs,gd,key;
+function mrMiss(orig,only){var L=only||P(["A","B","C","D","E","F","G","H"]),e,ans,hs,gd,key;
  if(L==="A"){var N=orig?2450:R(1000,9999),plus=!orig&&Math.random()<.5;ans=0;e=fmtN(N)+(plus?" + □":" − □")+" = "+fmtN(N);key="A"+N+(plus?"p":"m");
   hs=["חשבי: איזה מספר אפשר לחסר או לחבר בלי לשנות את התוצאה?","אם התוצאה היא אותו מספר שהתחלנו ממנו – כמה שינינו?"];gd=["התוצאה שווה למספר שהתחלנו ממנו, לכן לא הוספנו ולא הורדנו כלום.","בדקות: מציבות את המספר שמצאת במקום הריבוע."];}
  else if(L==="B"){var M0=orig?3618:R(1000,9999),t=orig?0:R(0,2);ans=t===0?M0:1;e=t===0?"□ × 1 = "+fmtN(M0):t===1?fmtN(M0)+" × □ = "+fmtN(M0):fmtN(M0)+" : □ = "+fmtN(M0);key="B"+M0+t;
@@ -613,6 +617,12 @@ function mrMiss(orig,only){var L=only||P(["A","B","C","D","E","F"]),e,ans,hs,gd,
   gd=["מה שבתוך הסוגריים חולק במספר ויצא המנה – לכן הוא שווה למנה כפול המחלק.","עכשיו הפעולה ההפוכה: אם הפחיתו – מחברים, אם הוסיפו – מחסירים.","מציבות את המספר במקום הריבוע ובודקות שהתוצאה נכונה."];}
  else if(L==="E"){var x=orig?15:R(12,25),y=orig?30:10*R(2,5),z=orig?22:R(11,28);if(!orig&&z===y)return null;ans=y+z;e=x+" × □ − "+x+" × "+y+" = "+x+" × "+z;key="E"+x+"|"+y+"|"+z;
   hs=["בכל החלקים מכפילים באותו מספר (חוק הפילוג). חשבי רק על המספרים שמוכפלים בו.","אם a × □ − a × b = a × c, אז □ − b = c."];gd=["אפשר \"להוציא\" את הגורם המשותף: ההפרש בין המספרים שמוכפלים בו שווה למספר שבצד ימין.","מחפשות מספר שאם נחסיר ממנו את המספר הנתון, נקבל את המספר שבצד ימין."];}
+ else if(L==="G"){var a0=orig?715:R(200,850),b0=orig?105:R(40,180),d0=orig?15:P([10,15,20,25,-10,-15,-20]),c0=b0+d0;if(a0-d0<=0||c0<=0)return null;ans=a0-d0;e=a0+" + "+b0+" = □ + "+c0;key="G"+a0+"|"+b0+"|"+c0;
+  hs=["השווי בין שני הצדדים: בכמה גדל (או קטן) המספר השני בצד ימין?","כדי שהסכום יישאר שווה, אם מחובר אחד גדל – המחובר השני צריך לקטון באותו סכום."];
+  gd=["אפשר למצוא את הסכום בצד שמאל, ואז לחסר ממנו את המספר שמופיע בצד ימין.","דרך קצרה: רואים בכמה השתנה המחובר השני, ומשנים את המחובר הראשון בכיוון ההפוך.","מציבות את המספר במקום הריבוע ובודקות ששני הצדדים שווים."];}
+ else if(L==="H"){var m0=orig?2:P([2,3,4]),x0=orig?8:R(3,12),unk=orig?2:R(2,9),res=orig?30:10*R(2,6),tot=res+m0*(x0+unk);if(!orig&&tot===50&&m0===2&&x0===8)return null;ans=unk;e=tot+" − "+m0+" × ("+x0+" + □) = "+res;key="H"+tot+"|"+m0+"|"+x0+"|"+unk;
+  hs=["עבדי לפי סדר פעולות מהחוץ פנימה: כמה צריך להחסיר מהמספר הראשון כדי לקבל את התוצאה?","עכשיו חלקי במספר שלפני הסוגריים כדי למצוא מה שווה הביטוי שבתוך הסוגריים."];
+  gd=["מוצאים כמה שווה כל החלק של הכפל: ההפרש בין המספר הראשון לתוצאה.","מחלקים במספר שלפני הסוגריים כדי למצוא את סכום הסוגריים.","מחסירים את המספר הידוע שבסוגריים ובודקות בהצבה."];}
  else{var u=orig?9:R(3,9),v=orig?12:R(10,15),w=orig?20:v+R(3,9);ans=w-v;e=u+" × "+v+" + "+u+" × □ = "+u+" × "+w;key="F"+u+"|"+v+"|"+w;
   hs=["בכל החלקים מכפילים באותו מספר (חוק הפילוג). חשבי רק על המספרים שמוכפלים בו.","אם a × b + a × □ = a × c, אז b + □ = c."];gd=["אפשר \"להוציא\" את הגורם המשותף: סכום המספרים שמוכפלים בו שווה למספר שבצד ימין.","כמה צריך להוסיף למספר הנתון כדי להגיע למספר שבצד ימין?"];}
  return mrIt("miss","a",{prompt:"השלימי את המספר החסר:",expr:e,ans:ans,stages:[numStage(ans)],key:key,orig:orig,hints:hs,guide:gd,letter:L});}
@@ -623,7 +633,14 @@ function mrDist(orig){var a,b,N;if(orig){a=6;b=5;N=437;}else{a=R(4,9);b=Math.ran
   guide:["בתרגיל א' יש יותר קבוצות מבתרגיל ב' – ההפרש הוא מספר הקבוצות העודפות.","כל קבוצה עודפת שווה למספר השני שבכפל.","מכפילים את מספר הקבוצות העודפות במספר זה."]});}
 // --- א: estimation (sheet q4)
 var ESTN=[["בקופסה אחת","עפרונות","קופסאות"],["בארגז אחד","בקבוקים","ארגזים"],["בשקית אחת","סוכריות","שקיות"],["במדף אחד","ספרים","מדפים"],["בחבילה אחת","מדבקות","חבילות"]];
-function mrEst(orig){var a,b,nn;if(orig){a=60;b=39;nn=ESTN[0];}else{a=10*R(2,8);b=10*R(1,8)+P([1,2,8,9]);nn=P(ESTN);if(a===60&&b===39)return null;}
+function mrEst(orig){if((orig&&Math.random()<.5)||(!orig&&Math.random()<.5)){var a0,b0,est0,vals0,opts0;
+  if(orig){a0=624;b0=21;est0=30;vals0=[3,30,312,300];}
+  else{var q0=10*R(2,8),d0=10*R(2,6)+P([-1,1,2]);a0=q0*Math.round(d0/10)*10+R(-18,24);if(a0<200||(a0===624&&d0===21))return null;b0=d0;est0=q0;vals0=[Math.round(q0/10),q0,q0*10,Math.round(a0/2)];if(new Set(vals0).size<4||vals0.some(function(v){return v<=0;}))return null;}
+  opts0=vals0.map(fmtN);
+  return mrIt("est","a",{prompt:"בלי לחשב במדויק, בחרי את המספר הקרוב ביותר לתוצאת התרגיל:",expr:fmtN(a0)+" : "+b0+" =",ans:fmtN(est0),stages:[{t:"choice",q:"אומדן:",opts:opts0,ans:vals0.indexOf(est0)}],key:"div"+a0+":"+b0,orig:orig,
+   hints:["עגלי את שני המספרים למספרים עגולים שקל לחלק בראש.","בדקי בכפל: התשובה שבחרת כפול המחלק צריכה להיות קרובה למחולק!"],
+   guide:["מעגלים את המחלק לעשרות הקרובות ואת המחולק למאות הקרובות.","מחלקים את המספרים העגולים בראש.","בודקים בכפל הפוך: המנה האומדנית × המחלק ≈ המחולק."]});}
+ var a,b,nn;if(orig){a=60;b=39;nn=ESTN[0];}else{a=10*R(2,8);b=10*R(1,8)+P([1,2,8,9]);nn=P(ESTN);if(a===60&&b===39)return null;}
  var rb=Math.round(b/10)*10,est=a*rb,alt=a*(rb>b?rb-10:rb+10),vals=[est,est/10,est*10,alt];if(new Set(vals).size<4||alt<=0)return null;vals.sort(function(x,y){return x-y;});
  var opts=vals.map(function(v){return "כ־"+fmtN(v)+" "+nn[1];});
  return mrIt("est","a",{prompt:nn[0]+" יש כ־"+a+" "+nn[1]+". כמה "+nn[1]+" בערך יש ב־"+b+" "+nn[2]+"?",ans:"כ־"+fmtN(est)+" "+nn[1],stages:[{t:"choice",q:"אומדן:",opts:opts,ans:vals.indexOf(est)}],key:a+"x"+b+nn[1],orig:orig,
@@ -634,7 +651,22 @@ var WPT=[["בספרייה העירונית יש A ספרים. בספריית ב�
  ["בחנות הראשונה יש A חולצות. בחנות השנייה יש B חולצות. בשתי החנויות יחד יש C חולצות קצרות, וכל השאר חולצות ארוכות.","כמה חולצות יש בשתי החנויות יחד?","כמה חולצות ארוכות יש בשתי החנויות יחד?","חולצות ארוכות"],
  ["במחסן הצפוני יש A קרטונים ובמחסן הדרומי יש B קרטונים. בשני המחסנים יחד יש C קרטונים של מים, וכל השאר קרטונים של מיץ.","כמה קרטונים יש בשני המחסנים יחד?","כמה קרטונים של מיץ יש בשני המחסנים יחד?","קרטונים של מיץ"],
  ["בגן הראשון יש A ילדים ובגן השני יש B ילדים. בשני הגנים יחד C ילדים הם בנים, וכל השאר בנות.","כמה ילדים יש בשני הגנים יחד?","כמה בנות יש בשני הגנים יחד?","בנות"]];
-function mrWp(orig){var t,A,B,C;if(orig){t=WPT[0];A=438;B=276;C=389;}else{t=P(WPT);A=R(210,700);B=R(130,500);C=R(150,A+B-120);if(A===438&&B===276)return null;}
+function mrWp(orig){var kind=P(["lib","chg","mul2","subdiv"]);
+ if(kind==="chg"){var price=orig?3850:R(120,450)*10,chg=orig?150:R(5,45)*10,ans0=price+chg,who=orig?"חנה":P(["חנה","נועה","דנה","רון"]),item=orig?"מחשב":P(["אופניים","טאבלט","שולחן","מצלמה"]);
+  return mrIt("wp","b",{prompt:who+" קנתה "+item+". כמה כסף היא נתנה למוכר אם ה"+item+" עלה "+fmtN(price)+" שקלים, והמוכר החזיר לה "+fmtN(chg)+" שקלים עודף?",ans:ans0,stages:[numStage(ans0)],key:"chg"+price+"|"+chg,orig:orig,
+   hints:["אם המוכר החזיר עודף – היא נתנה יותר ממחיר המוצר או פחות?","הכסף שנתנה למוכר = מחיר המוצר ועוד העודף שקיבלה בחזרה."],
+   guide:["כשמקבלים עודף, הסכום שניתן למוכר גדול ממחיר המוצר.","מחברים את מחיר המוצר ואת העודף.","בודקים בחיסור: הסכום שניתן פחות המחיר = העודף."]});}
+ if(kind==="mul2"){var d1=orig?1250:R(12,65)*50,k0=orig?2:P([2,3]),d2=d1*k0,tot0=d1+d2,ev=orig?"התערוכה":P(["הפסטיבל","המוזיאון","היריד"]);
+  return mrIt("wp","b",{prompt:"ביום הראשון של "+ev+" הגיעו "+fmtN(d1)+" מבקרים. ביום השני הגיעו פי "+k0+" יותר מבקרים מאשר ביום הראשון. כמה מבקרים הגיעו בסך הכול ביומיים הראשונים של "+ev+"?",ans:tot0,key:"m2|"+d1+"|"+k0,orig:orig,
+   stages:[{t:"fields",q:"שלב א׳: כמה מבקרים הגיעו ביום השני?",fields:[{lab:"",want:d2}]},{t:"fields",q:"שלב ב׳: כמה מבקרים הגיעו בסך הכול ביומיים הראשונים?",fields:[{lab:"",want:tot0}]}],
+   hints:["«פי "+k0+" יותר» פירושו כפל! קודם מצאי כמה הגיעו ביום השני.","שימי לב למה שואלים: בסך הכול בשני הימים יחד – לא לשכוח לחבר את היום הראשון!"],
+   guide:["שלב א׳: «פי "+k0+"» אומר שכופלים את מספר המבקרים ביום הראשון ב־"+k0+".","שלב ב׳: מחברים את מבקרי היום הראשון ומבקרי היום השני.","בודקים שהתשובה גדולה ממספר המבקרים ביום השני."]}) ;}
+ if(kind==="subdiv"){var shops=orig?10:P([4,5,6,8,10]),per=orig?52:R(18,75),don=orig?120:R(4,20)*10,rem=shops*per,tot1=rem+don,obj=orig?"כדורים":P(["ספרים","משחקים","בקבוקים"]);
+  return mrIt("wp","b",{prompt:"במפעל ייצרו "+fmtN(tot1)+" "+obj+". "+fmtN(don)+" "+obj+" נתרמו לגני ילדים. שאר ה"+obj+" נמכרו ל־"+shops+" חנויות, מספר שווה של "+obj+" לכל חנות. כמה "+obj+" נמכרו לכל חנות?",ans:per,key:"sd|"+tot1+"|"+don+"|"+shops,orig:orig,
+   stages:[{t:"fields",q:"שלב א׳: כמה "+obj+" נשארו אחרי התרומה?",fields:[{lab:"",want:rem}]},{t:"fields",q:"שלב ב׳: כמה "+obj+" נמכרו לכל חנות?",fields:[{lab:"",want:per}]}],
+   hints:["קודם מוצאים כמה נשארו אחרי התרומה (חיסור).","את מה שנשאר מחלקים שווה בשווה בין כל החנויות (חילוק)."],
+   guide:["שלב א׳: מחסירים את הכמות שנתרמה מהכמות שיוצרה.","שלב ב׳: מחלקים את הכמות שנשארה במספר החנויות.","בודקים בכפל וחיבור: חנויות × כמות לחנות + תרומה = הכמות ההתחלתית."]});}
+ var t,A,B,C;if(orig){t=WPT[0];A=438;B=276;C=389;}else{t=P(WPT);A=R(210,700);B=R(130,500);C=R(150,A+B-120);if(A===438&&B===276)return null;}
  var s=A+B,ans=s-C,txt=t[0].replace("A",fmtN(A)).replace("B",fmtN(B)).replace("C",fmtN(C));
  return mrIt("wp","b",{prompt:txt+" "+t[2]+" הציגי את דרך הפתרון – שלב אחר שלב.",ans:ans,key:A+"|"+B+"|"+C,orig:orig,
   stages:[{t:"fields",q:"שלב א׳: "+t[1],fields:[{lab:"",want:s}]},{t:"fields",q:"שלב ב׳: "+t[2]+" (התשובה: "+t[3]+")",fields:[{lab:"",want:ans}]}],
@@ -642,7 +674,7 @@ function mrWp(orig){var t,A,B,C;if(orig){t=WPT[0];A=438;B=276;C=389;}else{t=P(WP
   guide:["שלב א׳: מחברים את הכמויות בשני המקומות.","שלב ב׳: מחסרים מהסכום את הכמות שנתונה בסיפור (ספרי הקריאה / הקצרות / המים / הבנים).","בודקות: התשובה צריכה להיות קטנה מהסכום שיצא בשלב א׳."]});}
 // --- ב: paint a fraction of a rectangle (sheet q6) – new «paint» stage
 var PAINTG=[[4,6],[4,5],[3,6],[2,6],[4,4],[5,4],[3,4],[2,5]];
-function mrPaint(orig){var g,d,n;if(orig){g=[4,6];d=8;n=3;}else{g=P(PAINTG);var tot=g[0]*g[1];d=P([2,3,4,5,6,8,10]);if(tot%d!==0||d>tot)return null;n=R(1,d-1);if(gcd(n,d)!==1)return null;if(g[0]===4&&g[1]===6&&d===8&&n===3)return null;}
+function mrPaint(orig){var g,d,n;if(orig){var po=P([[4,6,3,8],[2,6,2,3]]);g=[po[0],po[1]];n=po[2];d=po[3];}else{g=P(PAINTG);var tot=g[0]*g[1];d=P([2,3,4,5,6,8,10]);if(tot%d!==0||d>tot)return null;n=R(1,d-1);if(gcd(n,d)!==1)return null;if(g[0]===4&&g[1]===6&&d===8&&n===3)return null;}
  var tot2=g[0]*g[1],cnt=n*tot2/d;
  return mrIt("paint","b",{txt:"צביעת {"+n+"/"+d+"} ממלבן של "+g[0]+"×"+g[1]+" משבצות",prompt:"צבעי חלק מהמלבן:",ans:cnt+" משבצות",key:g[0]+"x"+g[1]+"|"+n+"/"+d,orig:orig,
   stages:[{t:"paint",q:"צבעי {"+n+"/"+d+"} מהשטח של המלבן. (לחצי על משבצות כדי לצבוע, ואז על «בדיקה»)",rows:g[0],cols:g[1],want:cnt}],
@@ -686,13 +718,28 @@ function mrNlf(orig){var d,lab,bx,lf;if(orig){d=6;lab=2;bx=[1,4,6];}else{d=P([4,
   hints:["כמה קפיצות קטנות ושוות יש על הציר מ־0 ועד 1? מה גודל קפיצה אחת?","השבר הכתוב על הציר עוזר: כמה קפיצות הוא רחוק מ־0?"],
   guide:["סופרות את הקפיצות הקטנות בין 0 ל־1 – זה המכנה של כל הסימונים.","כל סימון הוא שבר עם המכנה הזה, והמונה הוא מספר הקפיצות מ־0.","מצמצמות את השבר. אם הגעת ל־1 – זה מספר שלם."]});}
 // --- ג: add / subtract fractions and mixed numbers, same denominators (sheet q12 א–ד)
-function mrFadd(orig,only){var L=only||P(["a","b","c","d"]),e,w,fin,raw,hs,gd,key;
+function mrFadd(orig,only){var L=only||P(["a","b","c","d","e","f","g","h"]),e,w,fin,raw,hs,gd,key;
  if(L==="a"){var d=orig?7:R(3,12),n1=orig?2:R(1,d-2),n2=orig?3:R(1,d-1-n1);if(n2<1||n1+n2>d)return null;if(!orig&&n1===2&&n2===3&&d===7)return null;e=fr(n1,d)+" + "+fr(n2,d)+" =";raw=[n1+n2,d];w=redF(raw[0],raw[1]);key="a"+n1+"+"+n2+"/"+d;
   hs=["אותו מכנה – מחברים רק את המונים.","המכנה נשאר כמו שהוא. ובסוף – בודקות אם אפשר לצמצם."];gd=["אותו מכנה – מחברים רק את המונים.","המכנה נשאר אותו מכנה."];}
  else if(L==="c"){var d2=orig?9:R(3,12),m1=orig?7:R(2,d2-1),m2=orig?4:R(1,m1-1);if(m2<1||m1>=d2||m1<=m2)return null;if(!orig&&m1===7&&m2===4&&d2===9)return null;e=fr(m1,d2)+" − "+fr(m2,d2)+" =";raw=[m1-m2,d2];w=redF(raw[0],raw[1]);key="c"+m1+"-"+m2+"/"+d2;
   hs=["אותו מכנה – מחסרים רק את המונים.","המכנה נשאר כמו שהוא. ובסוף – בודקות אם אפשר לצמצם."];gd=["אותו מכנה – מחסרים רק את המונים.","המכנה נשאר אותו מכנה."];}
  else if(L==="d"){var d3=orig?5:R(3,12),n3=orig?3:R(1,d3-1);if(!orig&&n3===3&&d3===5)return null;e="1 − "+fr(n3,d3)+" =";raw=[d3-n3,d3];w=redF(raw[0],raw[1]);key="d"+n3+"/"+d3;
   hs=["כתבי את 1 כשבר עם אותו מכנה: שלם = שבר שהמונה שלו שווה למכנה.","עכשיו מחסירות את המונים. ובסוף – בודקות אם אפשר לצמצם."];gd=["שלם אחד הוא שבר שהמונה שלו שווה למכנה.","מחסירות את המונים – המכנה נשאר.","בודקות אם אפשר לצמצם."];}
+ else if(L==="e"){var d5=orig?8:P([4,6,8,10,12]),W1=orig?1:R(1,5),W2=orig?2:R(1,5),n1a=orig?3:R(1,d5-2),n2a=orig?1:R(1,d5-1-n1a);if(n1a+n2a>=d5)return null;var r5=redF(n1a+n2a,d5),W5=W1+W2;e=W1+" "+fr(n1a,d5)+" + "+W2+" "+fr(n2a,d5)+" =";key="e"+W1+"|"+n1a+"+"+W2+"|"+n2a+"/"+d5;raw=[n1a+n2a,d5];
+  hs=["חברי שלמים עם שלמים ושברים עם שברים (המכנה זהה).","אל תשכחי לצמצם את השבר בסוף!"];gd=["מחברים את השלמים בנפרד ואת המונים בנפרד (המכנה נשאר).","מצמצמים את השבר אם אפשר."];
+  fin={t:"fields",mixed:true,red:true,q:"כתבי את התשובה כמספר מעורב מצומצם:",fields:[{lab:"שלמים",want:W5,hints:["חברי את השלמים.","בדקי את סכום השלמים."]},{lab:"מונה",want:r5[0],hints:["חברי את המונים – ואם אפשר, צמצמי!","בדקי את המונה אחרי הצמצום."]},{lab:"מכנה",want:r5[1],hints:["המכנה נשאר (אלא אם צמצמת).","בדקי שצמצמת עד הסוף."]}]};
+  return mrIt("fadd","c",{prompt:"פתרי:",expr:e,ans:W5+" "+fr(r5[0],r5[1]),stages:[fin],key:key,orig:orig,hints:hs,guide:gd.concat(redGuide(raw)),letter:L});}
+ else if(L==="f"){var pr=orig?[2,5,1,2,2]:P([[2,5,1,1,1],[2,5,1,2,3],[2,3,1,1,2],[3,4,1,1,1],[2,6,1,1,2],[3,5,1,1,2],[2,4,1,1,3]]),d1f=pr[0],d2f=pr[1],n1f=pr[2],n2f=pr[3],Wf=orig?2:R(1,5);var Df=lcm(d1f,d2f),sf=n1f*(Df/d1f)+n2f*(Df/d2f);if(sf>=Df)return null;var rf=redF(sf,Df);e=Wf+" "+fr(n1f,d1f)+" + "+fr(n2f,d2f)+" =";key="f"+Wf+"|"+n1f+"/"+d1f+"+"+n2f+"/"+d2f;raw=[sf,Df];
+  hs=["המכנים שונים – קודם מצאי מכנה משותף והרחיבי את שני השברים.","אחרי שמחברים את השברים – אל תשכחי את השלמים, ובסוף צמצמי אם אפשר."];gd=["מוצאים מכנה משותף ומרחיבים את שני השברים.","מחברים את המונים (השלמים נשארים, ואם השבר גדול משלם מוסיפים שלם).","מצמצמים את השבר בסוף אם אפשר."];
+  fin={t:"fields",mixed:true,red:true,q:"כתבי את התשובה כמספר מעורב מצומצם:",fields:[{lab:"שלמים",want:Wf,hints:["בדקי כמה שלמים יש.","השברים לא עוברים שלם – מספר השלמים נשאר."]},{lab:"מונה",want:rf[0],hints:["הרחיבי למכנה משותף וחברי את המונים.","בדקי את המונה ואם אפשר לצמצם."]},{lab:"מכנה",want:rf[1],hints:["מה המכנה המשותף?","בדקי שצמצמת עד הסוף."]}]};
+  return mrIt("fadd","c",{prompt:"פתרי:",expr:e,ans:Wf+" "+fr(rf[0],rf[1]),stages:[fin],key:key,orig:orig,hints:hs,guide:gd.concat(redGuide(raw)),letter:L});}
+ else if(L==="g"){var g1,g2,dg1,dg2;if(orig){g1=5;dg1=6;g2=2;dg2=3;}else{var gp=P([[6,3],[8,4],[8,2],[10,5],[12,4],[12,3],[9,3],[6,2]]);dg1=gp[0];dg2=gp[1];g2=R(1,dg2-1);g1=R(g2*(dg1/dg2)+1,dg1-1);if(g1>=dg1)return null;if(g1===5&&dg1===6&&g2===2&&dg2===3)return null;}
+  var Dg=lcm(dg1,dg2),ng=g1*(Dg/dg1)-g2*(Dg/dg2),rg=redF(ng,Dg);e=fr(g1,dg1)+" − "+fr(g2,dg2)+" =";key="g"+g1+"/"+dg1+"-"+g2+"/"+dg2;raw=[ng,Dg];w=rg;
+  hs=["המכנים שונים – הרחיבי את השבר השני למכנה משותף, ואז חסרי את המונים.","זכרי לצמצם את התוצאה עד הסוף."];gd=["מוצאים מכנה משותף ומרחיבים.","מחסירים רק את המונים – המכנה המשותף נשאר.","מצמצמים את התוצאה אם אפשר."];}
+ else if(L==="h"){var Wh=orig?2:R(2,6),Wsub=orig?1:R(1,Wh-1),dh=orig?5:R(3,10),nh=orig?2:R(1,dh-1);if(!orig&&Wh===2&&Wsub===1&&nh===2&&dh===5)return null;var Wres=Wh-1-Wsub,rh=redF(dh-nh,dh);e=Wh+" − "+Wsub+" "+fr(nh,dh)+" =";key="h"+Wh+"-"+Wsub+"|"+nh+"/"+dh;raw=[dh-nh,dh];
+  hs=["פרטי שלם אחד לשבר עם אותו מכנה, ואז חסרי שלמים משלמים ושברים משברים.","זכרי: אחרי שפרטנו שלם אחד, מספר השלמים הראשוני קטן ב־1."];gd=["פורטים שלם אחד לשבר שהמונה שלו שווה למכנה.","מחסירים את השלמים (אחרי הפריטה) ואת המונים.","מצמצמים את השבר אם אפשר."];
+  if(Wres===0){w=rh;}else{fin={t:"fields",mixed:true,red:true,q:"כתבי את התשובה כמספר מעורב מצומצם:",fields:[{lab:"שלמים",want:Wres,hints:["פרטת שלם אחד – כמה שלמים נשארו אחרי החיסור?","בדקי את הפרש השלמים."]},{lab:"מונה",want:rh[0],hints:["כמה נשאר משלם אחד אחרי שמורידים את השבר?","בדקי את המונה ואם אפשר לצמצם."]},{lab:"מכנה",want:rh[1],hints:["המכנה נשאר (אלא אם צמצמת).","בדקי שצמצמת עד הסוף."]}]};
+   return mrIt("fadd","c",{prompt:"פתרי:",expr:e,ans:Wres+" "+fr(rh[0],rh[1]),stages:[fin],key:key,orig:orig,hints:hs,guide:gd.concat(redGuide(raw)),letter:L});}}
  else{var d4=orig?4:R(3,12),W=orig?3:R(1,9),a1=orig?1:R(1,d4-1),a2;if(orig)a2=3;else a2=Math.random()<.5?d4-a1:R(1,d4-1-a1);if(a2<1||a1+a2>d4)return null;if(!orig&&W===3&&a1===1&&d4===4&&a2===3)return null;
   e=W+" "+fr(a1,d4)+" + "+fr(a2,d4)+" =";key="b"+W+"|"+a1+"+"+a2+"/"+d4;hs=["מחברים את השברים (אותו מכנה). אם יוצא שלם – מוסיפים אותו לשלמים.","המכנה נשאר כמו שהוא. ובסוף – בודקות אם אפשר לצמצם."];gd=["מחברים את המונים של השברים – המכנה נשאר.","אם סכום המונים שווה למכנה – יצא שלם אחד, ומוסיפים אותו למספר השלם.","בודקות אם אפשר לצמצם."];
   if(a1+a2===d4){w=[W+1,1];raw=[W+1,1];}else{var rr=redF(a1+a2,d4);fin={t:"fields",mixed:true,red:true,q:"",fields:[{lab:"שלמים",want:W,hints:["השברים לא ממלאים שלם – לכן מספר השלמים לא משתנה.","בדקי את מספר השלמים."]},{lab:"מונה",want:rr[0],hints:["מחברים את המונים. ובסוף – מצמצמים.","בדקי את המונה – ואם אפשר לצמצם."]},{lab:"מכנה",want:rr[1],hints:["המכנה נשאר, אלא אם צמצמת.","בדקי שצמצמת עד הסוף."]}]};raw=[a1+a2,d4];}}
@@ -706,7 +753,22 @@ function mrEqf(orig){var a,b,D1,nn,g,q2,p;if(orig){a=8;b=12;D1=24;nn=4;g=2;p=2;q
   guide:["כדי לקבל שבר שווה – כופלים או מחלקים גם את המונה וגם את המכנה באותו מספר.","בכל שורה מוצאות מה קרה למספר הנתון (המכנה או המונה), ועושות אותו דבר למספר השני.","בודקות: אפשר גם לבדוק עם כפל במאונך (מכפלה בהצלבה)."]});}
 // --- ג: who ate more (sheet q14) – reuses the comparison rules
 var EATN=[["יעל","תמר"],["נועה","דנה"],["מיה","רותם"],["שירה","ליאור"]],EATF=[["מאותה פיצה","מהפיצה"],["מאותה עוגה","מהעוגה"],["מאותה פשטידה","מהפשטידה"],["מאותה חפיסת שוקולד","מחפיסת השוקולד"]];
-function mrCmp(orig){var z,m,nn,f;if(orig){z=[1,3,1,5];m="num";nn=EATN[0];f=EATF[0];}else{m=P(["num","num","den","half","common"]);z=cmpPair(m,false);if(!z)return null;if(z[0]===1&&z[1]===3&&z[2]===1&&z[3]===5)return null;nn=P(EATN);f=P(EATF);}
+function mrCmp(orig){var mode=P(["eat","sign","imp","read"]);
+ if(mode==="sign"){var p1,q1,r1,s1;if(orig){p1=2;q1=3;r1=3;s1=8;}else{var z1=cmpPair(P(["half","common","num","den"]),false);if(!z1)return null;p1=z1[0];q1=z1[1];r1=z1[2];s1=z1[3];}
+  var sg1=p1*s1<r1*q1?"<":p1*s1>r1*q1?">":"=";
+  return mrIt("cmp","c",{prompt:"כתבי סימן מתאים (< , > או =):",expr:fr(p1,q1)+" □ "+fr(r1,s1),ans:sg1,stages:[{t:"choice",opts:["<",">","="],ans:["<",">","="].indexOf(sg1),ltr:true}],key:"sg|"+fr(p1,q1)+"|"+fr(r1,s1),orig:orig,
+   hints:["בדקי קודם אם אפשר להשוות לחצי או לשלם, ואם לא – מצאי מכנה משותף.",CMPRULE],
+   guide:["אפשר להשוות כל שבר לחצי (או לשלם) – לעיתים אחד גדול מחצי והשני קטן מחצי.","אם שניהם באותו צד של החצי – מוצאים מכנה משותף ומרחיבים.","משווים את המונים אחרי ההרחבה."]});}
+ if(mode==="imp"){var di,Wi,ri,ni,sg2;if(orig){di=3;Wi=1;ri=1;ni=4;sg2="=";}else{di=P([3,4,5,6]);Wi=R(1,3);ri=R(1,di-1);var off=P([0,0,1,-1]);ni=Wi*di+ri+off;if(ni<=di)return null;sg2=off<0?"<":off>0?">":"=";}
+  return mrIt("cmp","c",{prompt:"כתבי סימן מתאים (< , > או =):",expr:fr(ni,di)+" □ "+Wi+" "+fr(ri,di),ans:sg2,stages:[{t:"choice",opts:["<",">","="],ans:["<",">","="].indexOf(sg2),ltr:true}],key:"im|"+ni+"/"+di+"|"+Wi+"|"+ri,orig:orig,
+   hints:["הפכי את השבר המדומה למספר מעורב (או את המספר המעורב לשבר מדומה) ואז השווי.","בדקי כמה שלמים יש בשבר המדומה ומה השארית."],
+   guide:["ממירים את השבר המדומה למספר מעורב (מחלקים מונה במכנה).","או ממירים את המספר המעורב לשבר מדומה (שלמים × מכנה + מונה).","עכשיו שני הצדדים באותה צורה וקל להשוות."]});}
+ if(mode==="read"){var p2,q2,r2,s2,nmr;if(orig){p2=1;q2=2;r2=3;s2=8;nmr="רחל";}else{var z2=cmpPair(P(["common","half","num"]),false);if(!z2)return null;p2=z2[0];q2=z2[1];r2=z2[2];s2=z2[3];nmr=P(["רחל","מאיה","תמר","נועה"]);}
+  var a2=p2*s2>r2*q2?0:1;if(p2*s2===r2*q2)return null;
+  return mrIt("cmp","c",{prompt:nmr+" קראה ביום הראשון {"+fr(p2,q2)+"} מהספר. ביום השני קראה "+nmr+" {"+fr(r2,s2)+"} מהספר. באיזה יום קראה "+nmr+" חלק גדול יותר?",ans:a2===0?"ביום הראשון":"ביום השני",stages:[{t:"choice",q:"באיזה יום קראה יותר?",opts:["ביום הראשון","ביום השני"],ans:a2}],key:"rd|"+fr(p2,q2)+"|"+fr(r2,s2)+nmr,orig:orig,
+   hints:["השווי בין שני השברים – נסי להרחיב למכנה משותף או להשוות לחצי.",CMPRULE],
+   guide:["מוצאים מכנה משותף לשני השברים ומרחיבים.","משווים את המונים – השבר עם המונה הגדול יותר הוא החלק הגדול יותר.","בודקים לאיזה יום שייך השבר הגדול יותר."]});}
+ var z,m,nn,f;if(orig){z=[1,3,1,5];m="num";nn=EATN[0];f=EATF[0];}else{m=P(["num","num","den","half","common"]);z=cmpPair(m,false);if(!z)return null;if(z[0]===1&&z[1]===3&&z[2]===1&&z[3]===5)return null;nn=P(EATN);f=P(EATF);}
  var p=z[0],q=z[1],r=z[2],s=z[3],an=cmpAns(p,q,r,s);if(an===2)return null;
  return mrIt("cmp","c",{prompt:nn[0]+" ו"+nn[1]+" אכלו "+f[0]+". "+nn[0]+" אכלה {"+fr(p,q)+"} "+f[1]+", ו"+nn[1]+" אכלה {"+fr(r,s)+"} "+f[1]+".",ans:nn[an],stages:[{t:"choice",q:"מי אכלה יותר?",opts:nn.slice(),ans:an}],key:fr(p,q)+"|"+fr(r,s)+nn[0]+f[0],orig:orig,cmp:{m:m,a:[p,q],b:[r,s]},
   hints:[CMPH1[m],CMPRULE],guide:cmpGuide(m,p,q,r,s)});}
@@ -725,7 +787,166 @@ function mrLiter(orig){var p,q,r,s,cat;if(orig){p=5;q=8;r=1;s=2;}else{var ds=[2,
  return mrIt("liter","c",{prompt:"יותר או פחות משלם? "+txt,ans:opts[cat],stages:[{t:"choice",q:"בחרי תשובה (אפשר להסביר על דף – במילים או בתרגיל):",opts:opts,ans:cat}],key:fr(p,q)+"+"+fr(r,s),orig:orig,
   hints:["כמה מיץ יש בשני הבקבוקים יחד? חברי – ואז השווי לליטר אחד (שלם).","אם המכנים שונים – קודם מכנה משותף. שלם הוא שבר שהמונה שלו שווה למכנה."],
   guide:["מחברים את שני השברים: קודם מכנה משותף ומרחיבות.","משווים את הסכום לשלם: מונה קטן מהמכנה – פחות משלם; מונה שווה למכנה – בדיוק שלם; מונה גדול מהמכנה – יותר משלם."]});}
-var MIDF={a:{col:mrCol,div:mrDiv,mul:mrMul,miss:mrMiss,dist:mrDist,est:mrEst},b:{wp:mrWp,paint:mrPaint,fq:mrFq,whole:mrWhole,wrong:mrWrong,tri:mrTri},c:{nlf:mrNlf,fadd:mrFadd,eqf:mrEqf,cmp:mrCmp,imp:mrImp,liter:mrLiter}};
+// ======== 20.12: 14.12 sample exam additions to midrev + standalone ?section=bignum ========
+var HE_U=["","אחד","שניים","שלושה","ארבעה","חמישה","שישה","שבעה","שמונה","תשעה","עשרה","אחד עשר","שנים עשר","שלושה עשר","ארבעה עשר","חמישה עשר","שישה עשר","שבעה עשר","שמונה עשר","תשעה עשר"];
+var HE_T=["","","עשרים","שלושים","ארבעים","חמישים","שישים","שבעים","שמונים","תשעים"];
+var HE_H=["","מאה","מאתיים","שלוש מאות","ארבע מאות","חמש מאות","שש מאות","שבע מאות","שמונה מאות","תשע מאות"];
+var HE_TH=["","אלף","אלפיים","שלושת אלפים","ארבעת אלפים","חמשת אלפים","ששת אלפים","שבעת אלפים","שמונת אלפים","תשעת אלפים","עשרת אלפים"];
+function he999(n){var h=Math.floor(n/100),r=n%100,parts=[];
+ if(h)parts.push(HE_H[h]);
+ if(r>0){if(r<20)parts.push(HE_U[r]);else{var t=Math.floor(r/10),u=r%10;parts.push(u?HE_T[t]+" ו"+HE_U[u]:HE_T[t]);}}
+ return parts.length===2?parts[0]+" ו"+parts[1]:parts[0]||"";}
+function heNum(n){var m=Math.floor(n/1000000),th=Math.floor((n%1000000)/1000),u=n%1000,p=[];
+ if(m)p.push(m===1?"מיליון":m===2?"שני מיליון":HE_U[m]+" מיליון");
+ if(th)p.push(th<=10?HE_TH[th]:he999(th)+" אלף");
+ if(u)p.push(he999(u));
+ if(p.length===1)return p[0];if(p.length===2)return p[0]+" ו"+p[1];return p[0]+", "+p[1]+" ו"+p[2];}
+function randBigNum(){var k=R(0,3);
+ if(k===0)return R(1,9)*100000+R(1,9)*10000+R(1,99);
+ if(k===1)return R(1,9)*100000+R(1,9)*1000+R(1,9)*100+R(1,9);
+ if(k===2)return R(1,6)*1000000+R(1,9)*100000+R(1,99);
+ return R(1,9)*100000+R(1,9)*10000+R(1,9)*1000+R(1,99);}
+// --- 14.12 Part א additions
+function mrBign(orig){var n=orig?420018:randBigNum();if(!orig&&n===420018)return null;var w=heNum(n);
+ return mrIt("bign","a",{prompt:"כתבי בספרות את המספר: "+w,ans:n,stages:[numStage(n)],key:String(n),orig:orig,
+  hints:["חלקי את המספר למשפחות: מיליונים, אלפים, ויחידות – בכל משפחה יש 3 ספרות.","בדקי שלא שכחת אפסים במקומות הריקים (למשל במאות או בעשרות)."],
+  guide:["מחלקים את המספר לשלשות מימין לשמאל: יחידות, אלפים, מיליונים.","רושמים כל שלשה בנפרד – ובמקום ריק (כמו מאות שאין) כותבים 0.","קוראים שוב את המספר שכתבת ובודקים שהוא תואם למילים."]});}
+function mrAdd3(orig){var a,b,c;if(orig){a=687;b=5234;c=56;}else{a=R(120,980);b=R(1200,8900);c=R(25,99);if(Math.random()<.5){var t=a;a=b;b=t;}}
+ var ans=a+b+c;
+ return mrIt("add3","a",{prompt:"פתרי בדרך הנוחה לך (אפשר לחבר במאונך על דף):",expr:fmtN(a)+" + "+fmtN(b)+" + "+fmtN(c)+" =",ans:ans,stages:[numStage(ans)],key:a+"+"+b+"+"+c,orig:orig,
+  hints:["כשמחברים שלושה מספרים במאונך – מיישרים את כל האחדות זו מתחת לזו.","אפשר גם לחבר קודם שניים, ולהוסיף לתוצאה את המספר השלישי."],
+  guide:["מיישרים את שלושת המספרים לפי ספרת האחדות (הכי ימינה).","מחברים עמודה עמודה מימין לשמאל וזוכרים להמיר עשרות/מאות.","בודקות באומדן שהסכום הגיוני."]});}
+function mrDivRem(orig){var d=orig?P([4,6,7,8]):R(3,9),q=R(14,89),r=R(1,d-1),a=d*q+r;
+ return mrIt("divrem","a",{prompt:"פתרי תרגיל חילוק עם שארית (אפשר לכתוב את הדרך על דף):",expr:fmtN(a)+" : "+d+" =",ans:q+" שארית "+r,key:a+":"+d,orig:false,
+  stages:[{t:"fields",fields:[{lab:"מנה",want:q,hints:["כמה פעמים המחלק נכנס שלמות במספר?","חלקי ספרה אחרי ספרה מהשמאל – מה יוצא במנה?"]},{lab:"שארית",want:r,hints:["מה נשאר אחרי שכפלת את המנה במחלק?","זכרי: השארית תמיד קטנה מהמחלק."]}]}],
+  hints:["חלקי ספרה אחרי ספרה מהספרה השמאלית – מה שנשאר בסוף הוא השארית.","בדקי בכפל: מנה × מחלק + שארית = המחולק, והשארית קטנה מהמחלק."],
+  guide:["מחלקים מהספרה השמאלית כמו בחילוק ארוך.","המספר שנשאר בסוף וקטן מהמחלק הוא השארית.","בודקות: מנה × מחלק + שארית צריך להחזיר את המספר המקורי."]});}
+function mrCmpDiv(orig){var N,a,b;if(orig){N=553;a=23;b=24;}else{N=R(210,980);a=R(12,45);b=a+P([1,2,-1,-2]);if(b<11||(N===553&&a===23&&b===24))return null;}
+ var sign=a<b?">":"<",good=a<b?"כשמחלקים אותו מספר במספר קטן יותר, התוצאה גדולה יותר":"כשמחלקים אותו מספר במספר גדול יותר, התוצאה קטנה יותר";
+ var bad=["בכל חילוק התוצאה גדולה יותר כשהמחלק גדול יותר","המספר הראשון זהה ולכן שני הצדדים שווים","אי אפשר לדעת בלי לחשב את שני התרגילים"];
+ var opts=shuf([good].concat(bad));
+ return mrIt("cmpdiv","a",{prompt:"כתבי סימן מתאים (< , > או =) בלי לחשב את התרגילים:",expr:fmtN(N)+" : "+a+" □ "+fmtN(N)+" : "+b,ans:sign,key:N+"|"+a+"|"+b,orig:orig,
+  stages:[{t:"choice",q:"איזה סימן מתאים בריבוע?",opts:["<",">","="],ans:["<",">","="].indexOf(sign),ltr:true},{t:"choice",q:"איך אפשר לדעת בלי לפתור את התרגילים?",opts:opts,ans:opts.indexOf(good)}],
+  hints:["בשני הצדדים מחלקים את אותו המספר – חשבי על עוגיות שמחלקים ליותר או לפחות ילדים.","כשמחלקים בין פחות ילדים, כל ילד מקבל יותר או פחות?"],
+  guide:["בשני הצדדים המחולק זהה – רק המחלק שונה.","כשמחלקים אותה כמות למספר קטן יותר של חלקים, כל חלק גדול יותר.","לכן המחלק הקטן יותר נותן את המנה הגדולה יותר."]});}
+// --- 14.12 Part ב additions
+var REMWP_T=[["רבקה קנתה הפתעות ליום הולדתה. כל הפתעה עלתה P שקלים. אחרי קניית ההפתעות נשארו לרבקה R שקלים. מה יכול היה להיות מספר השקלים שהיה לרבקה לפני הקנייה?","שקלים"],
+ ["דני קנה מדבקות לאלבום. כל חבילת מדבקות עלתה P שקלים. אחרי הקנייה נשארו לדני R שקלים. מה יכול היה להיות מספר השקלים שהיה לדני לפני הקנייה?","שקלים"],
+ ["מיכל קנתה ספרים קטנים לחברות. כל ספר עלה P שקלים. אחרי הקנייה נשארו למיכל R שקלים. מה יכול היה להיות מספר השקלים שהיה למיכל לפני הקנייה?","שקלים"]];
+function mrRemWp(orig){var P0,R0,good,bads,txt;
+ if(orig){P0=5;R0=13;good=168;bads=[635,255,170];txt=REMWP_T[0][0].replace("P",P0).replace("R",R0);}
+ else{P0=P([4,5,5,10]);R0=P0===5?P([3,7,8,12,13,14]):P0===10?P([3,6,7,14,17]):P([3,5,7,9,11]);if(R0%P0===0)return null;
+  var q=R(15,60);good=q*P0+R0;if(P0===5&&R0===13&&good===168)return null;
+  bads=[];for(var t=0;t<40&&bads.length<3;t++){var v=R(12,65)*P0+P([0,0,1,2]);if((v-R0)%P0!==0&&v!==good&&bads.indexOf(v)<0)bads.push(v);}if(bads.length<3)return null;
+  txt=P(REMWP_T)[0].replace("P",P0).replace("R",R0);}
+ var ops=shuf([good].concat(bads)).map(function(v){return v+" שקלים";}),gs=good+" שקלים";
+ return mrIt("remwp","b",{prompt:txt,ans:gs,stages:[{t:"choice",q:"בחרי את התשובה האפשרית:",opts:ops,ans:ops.indexOf(gs)}],key:P0+"|"+R0+"|"+good,orig:orig,
+  hints:["אם נחסר את הכסף שנשאר – הסכום ששולם על הפריטים חייב להתחלק בדיוק במחיר של פריט אחד.","בדקי כל אפשרות: חסרי את העודף שנשאר ובדקי אם התוצאה מתחלקת במחיר הפריט."],
+  guide:["מחסירים מכל אפשרות את הכסף שנשאר אחרי הקנייה – זה הסכום ששולם.","הסכום ששולם הוא כפולה של מחיר פריט אחד, ולכן הוא חייב להתחלק בו בלי שארית.","בודקים איזו אפשרות אחת בלבד מתחלקת בלי שארית."]});}
+var DIVF_T=[["למסיבת יום ההולדת הזמינו W פיצות. לכמה ילדים יספיקו הפיצות אם רוצים לחלק לכל ילד {1/D} פיצה?","ילדים"],
+ ["לטיול הכינו W עוגות. לכמה תלמידים יספיקו העוגות אם נותנים לכל תלמיד {1/D} עוגה?","תלמידים"],
+ ["בסדנת בישול יש W ליטרים של מיץ. לכמה כוסות יספיק המיץ אם מוזגים לכל כוס {1/D} ליטר?","כוסות"]];
+function mrDivFWp(orig){var W,D,t;if(orig){W=8;D=4;t=DIVF_T[0];}else{D=P([2,3,4,5,6,8]);W=R(3,12);if(W===8&&D===4)return null;t=P(DIVF_T);}
+ var ans=W*D,txt=t[0].replace("W",W).replace("D",D);
+ return mrIt("divfwp","b",{prompt:txt,ans:ans,stages:[numStage(ans)],key:W+"|"+D+t[1],orig:orig,
+  hints:["כמה חלקים של {1/"+D+"} יש בשלם אחד?","עכשיו הכפילי במספר השלמים שיש."],
+  guide:["בשלם אחד יש "+D+" חלקים של {1/"+D+"}.","כדי לדעת לכמה יספיקו "+W+" שלמים, כופלים את מספר השלמים במספר החלקים בשלם.","בודקות: התשובה גדולה ממספר השלמים."]});}
+// --- 14.12 Part ג additions
+function mrEqPair(orig){var ops,good;
+ if(orig){good="{6/16} , {12/32}";ops=["{6/8} , {12/14}",good,"{5/7} , {9/15}","{1/2} , {10/15}"];}
+ else{var d0=P([2,3,4,5,6,8]),n0=R(1,d0-1);if(gcd(n0,d0)!==1)return null;var k1=P([2,3]),k2=k1*P([2,3]);if(d0*k2>48)return null;
+  good="{"+fr(n0*k1,d0*k1)+"} , {"+fr(n0*k2,d0*k2)+"}";var bad=[];
+  for(var g=0;g<60&&bad.length<3;g++){var b1=P([2,3,4,5,6,7,8]),a1=R(1,b1-1),b2=P([6,8,10,12,14,15,16,18]),a2=R(1,b2-1);if(a1*b2===a2*b1)continue;var s="{"+fr(a1,b1)+"} , {"+fr(a2,b2)+"}";if(bad.indexOf(s)<0)bad.push(s);}
+  if(bad.length<3)return null;ops=shuf([good].concat(bad));}
+ return mrIt("eqpair","c",{prompt:"בחרי את השורה בה שני השברים שווים זה לזה:",ans:good.replace(/[{}]/g,""),stages:[{t:"choice",q:"",opts:ops,ans:ops.indexOf(good)}],key:good,orig:orig,
+  hints:["שני שברים שווים אם אפשר להרחיב או לצמצם אחד מהם ולקבל את השני.","בדקי בכל שורה: האם המונה והמכנה הוכפלו (או חולקו) באותו מספר?"],
+  guide:["מצמצמים כל שבר עד הסוף (או בודקים הרחבה באותו מספר).","אם שני השברים מגיעים לאותו שבר מצומצם – הם שווים.","אפשר גם לבדוק: אם כופלים מונה של אחד במכנה של השני – יוצא אותו מספר."]});}
+var PIE_POOL=[[1,2],[1,3],[2,3],[1,4],[3,4],[1,6],[5,6],[3,8],[5,8]];
+function mrPieEq(orig){var n,d,rn,rd,fracs,ans;
+ if(orig){n=9;d=12;rn=3;rd=4;fracs=[[5,6],[2,3],[3,4],[1,2]];ans=2;}
+ else{var base=P([[1,2],[1,3],[2,3],[1,4],[3,4]]);var k=P([2,3,4]);rn=base[0];rd=base[1];n=rn*k;d=rd*k;if(n===9&&d===12)return null;
+  var oth=shuf(PIE_POOL.filter(function(f){return f[0]*rd!==rn*f[1];})).slice(0,3);fracs=shuf([base].concat(oth));ans=fracs.indexOf(base);}
+ var L=["א","ב","ג","ד"];
+ return mrIt("pieeq","c",{prompt:"בחרי את העיגול ש־{"+fr(n,d)+"} ממנו צבוע:",ans:L[ans],stages:[{t:"choice",q:"איזה עיגול מתאים?",opts:L,ans:ans,vis:{type:"pies",fracs:fracs,labels:L}}],key:n+"/"+d+"|"+ans,orig:orig,
+  hints:["קודם צמצמי את השבר {"+fr(n,d)+"} לשבר פשוט יותר.","אחרי הצמצום קל לראות איזה חלק מהעיגול צבוע (חצי, רבע, שליש, שלושה רבעים...)."],
+  guide:["מצמצמים את השבר: מחלקים מונה ומכנה באותו מספר.","משווים את השבר המצומצם לחלק הצבוע בכל עיגול.","בודקות אם יותר מחצי, בדיוק חצי, או פחות מחצי."]});}
+function mrNlPlace(orig){var d,U,items;
+ if(orig){d=4;U=3;items=[{lbl:"{2 1/4}",k:9},{lbl:"{1 1/2}",k:6},{lbl:"{12/4}",k:12}];}
+ else{d=P([2,3,4]);U=3;var cand=[];
+  for(var k=1;k<=U*d;k++){if(k%d===0&&k===U*d)cand.push({lbl:"{"+k+"/"+d+"}",k:k});else if(k%d!==0){var w=Math.floor(k/d),r=k%d,rr=redF(r,d);cand.push({lbl:w?("{"+w+" "+rr[0]+"/"+rr[1]+"}"):("{"+rr[0]+"/"+rr[1]+"}"),k:k});}}
+  items=shuf(cand).slice(0,3);if(items.length<3)return null;}
+ var stages=items.map(function(it,j){return {t:"tick",ans:it.k,q:"לחצי על השנתה המתאימה למספר "+it.lbl+" על הציר:",vis:{type:"nlplace",d:d,U:U,items:items,ask:j}};});
+ return mrIt("nlplace","c",{prompt:"סמני על הציר את המספרים הבאים: "+items.map(function(x){return x.lbl;}).join(" , "),ans:items.map(function(x){return x.lbl.replace(/[{}]/g,"");}).join(", "),stages:stages,key:d+"|"+items.map(function(x){return x.k;}).join("-"),orig:orig,
+  txt:"סימון מספרים על ציר 0–"+U+": "+items.map(function(x){return x.lbl.replace(/[{}]/g,"");}).join(", "),
+  hints:["בדקי לכמה חלקים שווים מחולק כל קטע בין שני שלמים (למשל בין 0 ל־1).","המירי שבר מדומה למספר מעורב, או הרחיבי למכנה של הקפיצות שעל הציר."],
+  guide:["סופרים כמה קפיצות שוות יש בין 0 ל־1 – זה המכנה של הציר.","אם השבר מדומה – מוציאים שלמים; אם המכנה אחר – מרחיבים למכנה של הציר.","סופרים את השלמים ואז את הקפיצות הנוספות."]});}
+function mrFmiss(orig){var W1,W2,a,b,d1,d2,D,n1,n2,dw,dn,rr;
+ if(orig){W1=1;a=1;d1=8;W2=2;b=3;d2=4;}
+ else{var pr=P([[2,4],[2,6],[2,8],[3,6],[4,8],[5,10],[3,9],[4,12]]);if(Math.random()<.5)pr=[pr[1],pr[0]];d1=pr[0];d2=pr[1];D=lcm(d1,d2);
+  W1=R(1,4);W2=W1+R(1,3);a=R(1,d1-1);b=R(1,d2-1);if(gcd(a,d1)!==1||gcd(b,d2)!==1)return null;if(W1===1&&a===1&&d1===8&&W2===2&&b===3&&d2===4)return null;}
+ D=lcm(d1,d2);n1=a*(D/d1);n2=b*(D/d2);if(n2<=n1)return null;dw=W2-W1;dn=n2-n1;rr=redF(dn,D);
+ var e=W1+" "+fr(a,d1)+" + □ = "+W2+" "+fr(b,d2),ans=dw+" "+fr(rr[0],rr[1]);
+ return mrIt("fmiss","c",{prompt:"השלימי את המספר המעורב החסר (מצומצם):",expr:e,ans:ans,key:W1+"|"+a+"/"+d1+"|"+W2+"|"+b+"/"+d2,orig:orig,
+  stages:[{t:"fields",mixed:true,red:true,q:"כתבי את המספר המעורב החסר:",fields:[{lab:"שלמים",want:dw,hints:["כמה שלמים צריך להוסיף כדי להגיע ממספר השלמים בצד שמאל לצד ימין?","בדקי את הפרש השלמים."]},{lab:"מונה",want:rr[0],hints:["מצאי מכנה משותף לשברים, וראי כמה חסר במונה. ואל תשכחי לצמצם!","בדקי את המונה אחרי החיסור והצמצום."]},{lab:"מכנה",want:rr[1],hints:["המכנה הוא המכנה המשותף (אלא אם צמצמת).","בדקי שצמצמת עד הסוף."]}]}],
+  hints:["כדי למצוא מחובר חסר – מחסרים מהסכום את המחובר הידוע.","קודם מרחיבים למכנה משותף, מחסרים שלמים משלמים ושברים משברים, ומצמצמים בסוף."],
+  guide:["מחובר חסר מוצאים בחיסור: הסכום פחות המחובר הידוע.","מוצאים מכנה משותף ומרחיבים את השברים.","מחסירים את השלמים ואת המונים, ומצמצמים את השבר אם אפשר."]});}
+function mrFineq(orig){var d0,n0,d1,n1,good,bads,gt;
+ if(orig){n0=3;d0=5;n1=4;d1=9;gt=true;good="{3/9}";bads=["{4/9}","{5/9}","{1/2}"];}
+ else{d0=P([3,4,5,6,7,8]);n0=R(1,d0-1);d1=P([5,6,7,8,9,10]);if(d1===d0)return null;n1=R(2,d1-2);gt=Math.random()<.6;
+  good=gt?("{"+fr(n1-1,d1)+"}"):("{"+fr(n1+1,d1)+"}");
+  bads=[("{"+fr(n1,d1)+"}"),gt?("{"+fr(n1+1,d1)+"}"):("{"+fr(n1-1,d1)+"}"),gt?"{1/1}":"{0/1}"];
+  if(gt){bads[2]=n1+2<d1?("{"+fr(n1+2,d1)+"}"):("{"+fr(d1-1,d1)+"}");}else{bads[2]=n1-2>=1?("{"+fr(n1-2,d1)+"}"):("{"+fr(1,d1)+"}");}
+  if(new Set([good].concat(bads)).size<4)return null;}
+ var ops=shuf([good].concat(bads)),e=fr(n0,d0)+" + "+fr(n1,d1)+(gt?" > ":" < ")+fr(n0,d0)+" + □";
+ return mrIt("fineq","c",{prompt:"איזה שבר מתאים בריבוע – בלי לחשב את התרגיל?",expr:e,ans:good.replace(/[{}]/g,""),stages:[{t:"choice",q:"בחרי שבר מתאים:",opts:ops,ans:ops.indexOf(good)}],key:e+good,orig:orig,
+  hints:["שימי לב: בשני הצדדים מוסיפים בדיוק את אותו השבר!","אפשר להתעלם מהשבר הזהה ולהשוות רק בין השבר השני לריבוע."],
+  guide:["שני הצדדים כוללים את אותו מחובר, לכן הוא לא משנה מי גדול יותר.","משווים רק את המחובר השני לריבוע.",gt?"כדי שצד שמאל יהיה גדול יותר, בריבוע צריך שבר קטן יותר.":"כדי שצד שמאל יהיה קטן יותר, בריבוע צריך שבר גדול יותר."]});}
+// ======== standalone section: ?section=bignum (מספרים גדולים ומבנה עשרוני) ========
+var PL_NAMES=["אחדות","עשרות","מאות","אלפים","עשרות אלפים","מאות אלפים","מיליונים"];
+function mkBignWords(fixed){var n=fixed||randBigNum(),w=heNum(n);
+ return {topic:"bignum",sub:"words",prompt:"כתבי בספרות את המספר: "+w,expr:"",ans:n,stages:[numStage(n)],key:"bnw:"+n,board:!!fixed,
+  hints:["חלקי את המספר לשלשות: מיליונים, אלפים, יחידות.","בדקי שלא שכחת אפס במקום ריק (למשל במאות או בעשרות)."],
+  guide:["כותבים כל משפחה (מיליונים, אלפים, יחידות) כ־3 ספרות.","במקום שבו לא נאמרה ספרה כותבים 0.","קוראים שוב את המספר שכתבת ובודקים שהוא זהה למילים."]};}
+function mkBignVal(){var n=R(102000,2989999),s=String(n),len=s.length,pos=R(0,len-1),dg=+s[pos];if(dg===0)return null;
+ // ensure unique digit so question is unambiguous
+ if(s.split(String(dg)).length!==2)return null;
+ var place=len-1-pos,val=dg*Math.pow(10,place);
+ var wrong=[dg,dg*Math.pow(10,Math.max(0,place-1)),dg*Math.pow(10,place+1),dg*Math.pow(10,place===0?1:0)].filter(function(v){return v!==val;});
+ var set=[val];wrong.forEach(function(v){if(set.indexOf(v)<0&&set.length<4)set.push(v);});if(set.length<4)return null;
+ var ops=shuf(set).map(fmtN),gs=fmtN(val);
+ return {topic:"bignum",sub:"val",prompt:"מהו ערך הספרה "+dg+" במספר "+fmtN(n)+"?",expr:"",ans:gs,stages:[{t:"choice",q:"בחרי את הערך של הספרה:",opts:ops,ans:ops.indexOf(gs)}],key:"bnv:"+n+":"+dg,
+  hints:["בדקי באיזה מקום נמצאת הספרה מימין לשמאל: אחדות, עשרות, מאות, אלפים...","ספרי כמה ספרות יש מימין לספרה – זה מספר האפסים בערך שלה."],
+  guide:["סופרים את המיקום מימין לשמאל: אחדות, עשרות, מאות, אלפים, עשרות אלפים, מאות אלפים, מיליונים.","מחליפים את כל הספרות מימין באפסים כדי לקבל את ערך הספרה.","בודקות שמספר האפסים מתאים למיקום."]};}
+function mkBignExp(){var a=R(1,9)*100000,b=R(1,9)*10000,c=R(1,9)*100,d=R(1,9);if(Math.random()<.5){b=R(1,9)*1000;c=R(1,9)*10;}
+ var n=a+b+c+d,e=fmtN(a)+" + "+fmtN(b)+" + "+fmtN(c)+" + "+d+" =";
+ return {topic:"bignum",sub:"exp",prompt:"איזה מספר מתקבל מההרכב העשרוני?",expr:e,ans:n,stages:[numStage(n)],key:"bne:"+n,
+  hints:["מקמי כל מספר בעמודה שלו (מאות אלפים, עשרות אלפים, אלפים, מאות, עשרות, אחדות).","שימי לב לעמודות שחסרות – בהן כותבים 0!"],
+  guide:["רושמים טבלת עמודות: מאות אלפים, עשרות אלפים, אלפים, מאות, עשרות, אחדות.","מכניסים כל ספרה למקום שלה, ובעמודה ריקה כותבים 0.","קוראים את המספר שנוצר ובודקים את הפסיק אחרי שלוש ספרות מימין."]};}
+function mkBignCmp(){var a,b,k=R(0,2);
+ if(k===0){a=R(100000,999999);var s=String(a).split("");var i=R(1,4);s[i]=String((+s[i]+P([1,2,9]))%10);b=+s.join("");}
+ else if(k===1){a=R(1,5)*1000000+R(1,9)*10000;b=R(8,9)*100000+R(1000,99999);if(Math.random()<.5){var t=a;a=b;b=t;}}
+ else{a=R(100000,999999);b=a;}
+ var sg=a<b?"<":a>b?">":"=",e=fmtN(a)+" □ "+fmtN(b);
+ return {topic:"bignum",sub:"cmp",prompt:"השווי בין המספרים: < , > או = ?",expr:e,ans:sg,stages:[{t:"choice",opts:["<",">","="],ans:["<",">","="].indexOf(sg),ltr:true}],key:"bnc:"+a+":"+b,
+  hints:["קודם ספרי כמה ספרות יש בכל מספר – מספר עם יותר ספרות גדול יותר.","אם יש אותו מספר ספרות – משווים משמאל לימין, מהספרה הגדולה ביותר."],
+  guide:["בודקים תחילה למי יש יותר ספרות.","אם מספר הספרות זהה, משווים ספרה אחרי ספרה משמאל לימין.","ברגע שמוצאים ספרה שונה – הגדולה יותר קובעת איזה מספר גדול יותר."]};}
+function mkBignStep(){var k=R(0,2),a,d,op,ans,pr;
+ if(k===0){a=R(1,8)*100000+99999;ans=a+1;pr="מהו המספר העוקב ל־"+fmtN(a)+"?";return {topic:"bignum",sub:"step",prompt:pr,expr:"",ans:ans,stages:[numStage(ans)],key:"bns:"+a+"+1",
+  hints:["מספר עוקב הוא גדול ב־1.","שימי לב מה קורה כשמוסיפים 1 למספר שמסתיים בתשעיות!"],guide:["מספר עוקב = המספר ועוד 1.","כל 9 הופך ל־0 ומעבירים 1 לעמודה הבאה משמאל.","בודקים שמספר הספרות הגיוני."]};}
+ if(k===1){a=R(2,9)*100000;ans=a-1;pr="מהו המספר הקודם ל־"+fmtN(a)+"?";return {topic:"bignum",sub:"step",prompt:pr,expr:"",ans:ans,stages:[numStage(ans)],key:"bns:"+a+"-1",
+  hints:["מספר קודם הוא קטן ב־1.","שימי לב מה קורה כשמורידים 1 ממספר שמסתיים באפסים!"],guide:["מספר קודם = המספר פחות 1.","מורידים 1 מהספרה השמאלית והאפסים הופכים ל־9.","בודקים בחיבור: התשובה + 1 צריכה להחזיר את המספר המקורי."]};}
+ d=P([1000,10000,100000]);a=R(120000,850000);op=Math.random()<.5?"+":"−";ans=op==="+"?a+d:a-d;
+ return {topic:"bignum",sub:"step",prompt:"פתרי בראש (שני רק את העמודה המתאימה):",expr:fmtN(a)+" "+op+" "+fmtN(d)+" =",ans:ans,stages:[numStage(ans)],key:"bns:"+a+op+d,
+  hints:["רק עמודה אחת משתנה – בדקי איזו עמודה זו (אלפים / עשרות אלפים / מאות אלפים).","העתיקי את שאר הספרות בדיוק כמו שהן."],
+  guide:["מזהים איזו עמודה משתנה לפי מספר האפסים.","מוסיפים או מורידים 1 רק בספרה שבעמודה הזו (ואם צריך – ממירים).","בודקים ששאר הספרות נשארו זהות."]};}
+function mkBignAny(){var fn=P([mkBignWords,mkBignVal,mkBignExp,mkBignCmp,mkBignStep]);return fn();}
+function bignumSession(o){var n=o.n||10,seen={},out=[];(o.prevKeys||[]).forEach(function(k){seen[k]=1;});
+ (o.review||[]).filter(function(it){return it.topic==="bignum";}).slice(0,2).forEach(function(it){var c=JSON.parse(JSON.stringify(it));c.review=true;seen[c.key]=1;out.push(c);});
+ var plan=["words0","words","val","exp","cmp","step","words","val","cmp","exp"].slice(out.length?Math.min(out.length,2):0);
+ plan.forEach(function(k){if(out.length>=n)return;for(var g=0;g<400;g++){var x=k==="words0"?mkBignWords(g<10?420018:0):k==="words"?mkBignWords():k==="val"?mkBignVal():k==="exp"?mkBignExp():k==="cmp"?mkBignCmp():mkBignStep();if(x&&!seen[x.key]){seen[x.key]=1;x.ex="bignum";out.push(x);return;}}});
+ return out.slice(0,n);}
+
+var MIDF={a:{col:mrCol,div:mrDiv,mul:mrMul,miss:mrMiss,dist:mrDist,est:mrEst,bign:mrBign,add3:mrAdd3,divrem:mrDivRem,cmpdiv:mrCmpDiv},b:{wp:mrWp,paint:mrPaint,fq:mrFq,whole:mrWhole,wrong:mrWrong,tri:mrTri,remwp:mrRemWp,divfwp:mrDivFWp},c:{nlf:mrNlf,nlplace:mrNlPlace,fadd:mrFadd,fmiss:mrFmiss,eqf:mrEqf,eqpair:mrEqPair,pieeq:mrPieEq,cmp:mrCmp,fineq:mrFineq,imp:mrImp,liter:mrLiter}};
 function midKindOf(k){var m=String(k).match(/^mr:([a-z0-9]+):/);return m?m[1]:null;}
 function mkMidOne(kind,seen,orig){var part=MIDF.a[kind]?"a":MIDF.b[kind]?"b":"c",fn=MIDF[part][kind];
  for(var g=0;g<400;g++){var o=orig&&g<40,x=fn(o);if(x&&!seen[x.key])return x;}
@@ -846,6 +1067,7 @@ function session(o){o=o||{};var n=o.n||10,seen={},out=[],i;
  if(o.sec==="fcmp")return fcmpSession(o);
  if(o.sec==="midrev")return midSession(o);
  if(o.sec==="fdiv")return fdivSession(o);
+ if(o.sec==="bignum")return bignumSession(o);
  if(o.sec==="fracqty")return fracQtySession(o);
  if(o.sec==="fracword")return fracWordSession(o);
  if(o.sec==="fracsub")return fracSubSession(o);
@@ -871,6 +1093,6 @@ function session(o){o=o||{};var n=o.n||10,seen={},out=[],i;
  for(i=1;i<rest.length;i++){if(rest[i].topic===rest[i-1].topic){for(var j=i+1;j<rest.length;j++)if(rest[j].topic!==rest[i-1].topic){var tmp=rest[i];rest[i]=rest[j];rest[j]=tmp;break;}}}
  if(o.test){for(i=rest.length-1;i>0;i--){var r=Math.floor(Math.random()*(i+1));var t2=rest[i];rest[i]=rest[r];rest[r]=t2;}}
  return out.concat(rest).slice(0,n);}
-var api={midSession:midSession,mkMidOne:mkMidOne,MIDF:MIDF,midKindOf:midKindOf,fdivSession:fdivSession,mkFdivA:mkFdivA,mkFdivB:mkFdivB,mkFdivC:mkFdivC,FDA:FDA,FDB:FDB,FDS:FDS,MIDT:MIDT,MIXSUB_BOARD:MIXSUB_BOARD,mixSubKey:mixSubKey,mixSubBoardPick:mixSubBoardPick,fcmpSession:fcmpSession,mkFcmpSt:mkFcmpSt,cmpPair:cmpPair,fracQtySession:fracQtySession,fracWordSession:fracWordSession,fracSubSession:fracSubSession,mkFracQty:mkFracQty,mkFracWord:mkFracWord,mkFracSub:mkFracSub,mixSubCalc:mixSubCalc,mixSubSession:mixSubSession,mkMixSub:mkMixSub,mixAddCalc:mixAddCalc,mixAddSession:mixAddSession,mkMixAdd:mkMixAdd,mixSession:mixSession,mkMixStep:mkMixStep,mkMixOwn:mkMixOwn,isAddDiff:isAddDiff,addSession:addSession,mkAdd:mkAdd,QUIZ:QUIZ,GROUPS:GROUPS,SECN:SECN,secList:secList,secIds:secIds,secOf:secOf,entry:entry,judgeRed:judgeRed,redF:redF,lcm:lcm,EXAM:EXAM,label:label,isPrime:isPrime,pairOk:pairOk,words:words,REASONS:REASONS,gcd:gcd,session:session,make:make,TOPICS:TOPICS,LABELS:LABELS,HINTS:HINTS,fmt:fmt,S:S,weights:weights};
+var api={bignumSession:bignumSession,heNum:heNum,midSession:midSession,mkMidOne:mkMidOne,MIDF:MIDF,midKindOf:midKindOf,fdivSession:fdivSession,mkFdivA:mkFdivA,mkFdivB:mkFdivB,mkFdivC:mkFdivC,FDA:FDA,FDB:FDB,FDS:FDS,MIDT:MIDT,MIXSUB_BOARD:MIXSUB_BOARD,mixSubKey:mixSubKey,mixSubBoardPick:mixSubBoardPick,fcmpSession:fcmpSession,mkFcmpSt:mkFcmpSt,cmpPair:cmpPair,fracQtySession:fracQtySession,fracWordSession:fracWordSession,fracSubSession:fracSubSession,mkFracQty:mkFracQty,mkFracWord:mkFracWord,mkFracSub:mkFracSub,mixSubCalc:mixSubCalc,mixSubSession:mixSubSession,mkMixSub:mkMixSub,mixAddCalc:mixAddCalc,mixAddSession:mixAddSession,mkMixAdd:mkMixAdd,mixSession:mixSession,mkMixStep:mkMixStep,mkMixOwn:mkMixOwn,isAddDiff:isAddDiff,addSession:addSession,mkAdd:mkAdd,QUIZ:QUIZ,GROUPS:GROUPS,SECN:SECN,secList:secList,secIds:secIds,secOf:secOf,entry:entry,judgeRed:judgeRed,redF:redF,lcm:lcm,EXAM:EXAM,label:label,isPrime:isPrime,pairOk:pairOk,words:words,REASONS:REASONS,gcd:gcd,session:session,make:make,TOPICS:TOPICS,LABELS:LABELS,HINTS:HINTS,fmt:fmt,S:S,weights:weights};
 if(typeof module!=="undefined")module.exports=api;else root.Mivhan=api;
 })(this);
