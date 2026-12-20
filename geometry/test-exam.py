@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SHOTS = os.environ.get("SHOTS")  # optional folder for screenshots
 CONSOLE = []
-TOPICS = ["midyear", "midyear-sides", "midyear-who", "midyear-diag", "midyear-names", "midyear-peri", "exam", "exam-sheet", "exam-sides", "exam-angles", "exam-tri", "exam-par", "exam-special", "exam-family", "tri", "quad", "mix"]
+TOPICS = ["midyear", "midyear-sides", "midyear-who", "midyear-diag", "midyear-names", "midyear-peri", "midyear-sample", "exam", "exam-sheet", "exam-sides", "exam-angles", "exam-tri", "exam-par", "exam-special", "exam-family", "tri", "quad", "mix"]
 ITEM_KEYS = ["at", "attempts", "id", "outcome", "picks", "q", "sec", "skill", "topic"]
 
 def fail(m): print("FAIL:", m); sys.exit(1)
@@ -74,13 +74,37 @@ def main():
             trap:s.filter(function(q){return q.prompt.indexOf('רק זוג אחד של צלעות מקבילות')>=0 && q.answer==='טרפז';}).length,
             noWrong:s.every(function(q){return (q.prompt+q.options.join(' ')).indexOf('טעות')<0;}),
             noFmt:s.every(function(q){return q.prompt.indexOf('%s')<0;})};})()""")
-        if (mid["n"] < 80 or mid["skills"] != 7 or mid["diag"] < 20 or mid["peri"] < 15 or mid["p20"] < 4
+        if (mid["n"] < 80 or mid["skills"] != 14 or mid["diag"] < 20 or mid["peri"] < 15 or mid["p20"] < 4
             or mid["sheet19"] < 2 or mid["who"] < 1 or mid["trap"] < 1 or not mid["noWrong"] or not mid["noFmt"]):
             fail(f"midyear group: {mid}")
         ok(f"midyear 23.12 group: {mid['n']} items, {mid['skills']} skills, diagonals {mid['diag']}, grid-perimeter {mid['peri']}, P=20 items {mid['p20']}")
+        smp = page.evaluate("""(function(){var s=BANK_EXAM.filter(function(q){return q.et==='msample';});
+          var by={}; s.forEach(function(q){by[q.skill]=(by[q.skill]||0)+1;});
+          var svg=function(sk){return s.filter(function(q){return q.skill===sk && (q.svg||'').indexOf('<svg')>=0;}).length;};
+          return {n:s.length, by:by, mid:s.every(function(q){return q.topic==='midyear';}),
+            q14:s.filter(function(q){return q.prompt.indexOf('גודלה של הזווית שבסרטוט')===0 && q.options.join('|')==='קטן מ־90°|גדול מ־150°|גדול מ־90°|בדיוק 90°';}).length,
+            q15:s.filter(function(q){return q.prompt.indexOf('הצלעות המודגשות מאונכות זו לזו')>=0;}).length,
+            q16:s.filter(function(q){return q.prompt.indexOf('שני שמות')>=0 && q.answer.indexOf(' + ')>=0;}).length,
+            q17:s.filter(function(q){return q.prompt.indexOf('הדגישו בצבע זוג צלעות מקבילות זו לזו')===0;}).length,
+            q18:s.filter(function(q){return q.prompt.indexOf('כתבו ליד המשפט נכון או לא נכון')===0;}).length,
+            q39:s.filter(function(q){return q.prompt.indexOf('ציירו מלבן שהיקפו שווה להיקף הצורה')===0;}).length,
+            q40:s.filter(function(q){return q.prompt.indexOf('ציירו מלבן ששטחו שווה לשטח הצורה')===0;}).length,
+            sheet:s.filter(function(q){return (q.prompt+q.options.join(' ')).indexOf('סמ״ר')>=0;}).length,
+            drawn:svg('זוויות: גודל ביחס ל־90° ול־150°')+svg('מרובעים: צלעות מודגשות מאונכות')+svg('צורות על רשת: היקף ושטח'),
+            tips:s.every(function(q){return !!TIPS[q.skill];}),
+            noWrong:s.every(function(q){return (q.prompt+q.options.join(' ')).indexOf('טעות')<0;}),
+            ansOk:s.every(function(q){return q.options.indexOf(q.answer)>=0;})};})()""")
+        need = {"זוויות: גודל ביחס ל־90° ול־150°":15, "מרובעים: צלעות מודגשות מאונכות":15, "משולשים: שני שמות מתאימים":10,
+                "מרובעים: זוג צלעות מקבילות":10, "מרובעים: נכון או לא נכון על מעוין":10, "צורות על רשת: היקף ושטח":10, "מלבן: היקף ושטח על רשת":15}
+        if (smp["n"] < 110 or set(smp["by"]) != set(need) or any(smp["by"][k] < v for k, v in need.items()) or not smp["mid"]
+            or smp["q14"] < 10 or smp["q15"] < 10 or smp["q16"] < 8 or smp["q17"] < 5 or smp["q18"] < 8
+            or smp["q39"] < 5 or smp["q40"] < 5 or smp["sheet"] < 5 or smp["drawn"] < 40
+            or not smp["tips"] or not smp["noWrong"] or not smp["ansOk"]):
+            fail(f"sample-test group: {smp}")
+        ok(f"sample midyear test (14.12) group: {smp['n']} items {smp['by']}; Q14 {smp['q14']}, Q15 {smp['q15']}, Q16 {smp['q16']}, Q17 {smp['q17']}, Q18 {smp['q18']}, Q39 {smp['q39']}, Q40 {smp['q40']}")
 
         # --- menu block ---
-        for t in ["midyear", "midyear-sides", "midyear-who", "midyear-diag", "midyear-names", "midyear-peri",
+        for t in ["midyear", "midyear-sides", "midyear-who", "midyear-diag", "midyear-names", "midyear-peri", "midyear-sample",
                   "exam", "exam-sheet", "exam-sides", "exam-angles", "exam-tri", "exam-par", "exam-special", "exam-family", "tri", "quad", "mix"]:
             if not page.locator(f'#home:not(.hidden) button.topic[data-topic="{t}"]').first.is_visible():
                 fail(f"menu button {t} missing")
@@ -112,16 +136,19 @@ def main():
                 if wrong: fail(f"{t}: off-topic items {wrong}")
                 if t == "exam-sheet" and len(set(info["skills"])) < 8: fail(f"exam-sheet skills not spread: {set(info['skills'])}")
             if t.startswith("midyear-"):
-                et = {"midyear-sides": "msides", "midyear-who": "mwho", "midyear-diag": "mdiag", "midyear-names": "mnames", "midyear-peri": "mperi"}[t]
+                et = {"midyear-sides": "msides", "midyear-who": "mwho", "midyear-diag": "mdiag", "midyear-names": "mnames", "midyear-peri": "mperi", "midyear-sample": "msample"}[t]
                 wrong = [e for e in info["ets"] if e != et]
                 if wrong: fail(f"{t}: off-topic items {wrong}")
                 if t == "midyear-diag" and len(set(info["skills"])) < 3: fail(f"midyear-diag skills not spread: {set(info['skills'])}")
+                if t == "midyear-sample" and len(set(info["skills"])) < 7: fail(f"midyear-sample skills not spread: {set(info['skills'])}")
             single = t in ("exam-family", "midyear-sides", "midyear-who", "midyear-names", "midyear-peri")
             if not single and len(set(info["skills"])) < 3: fail(f"{t}: skills not spread {set(info['skills'])}")
             if t == "midyear":
                 from collections import Counter
                 c = Counter(info["ets"])
-                if len(c) != 5 or sum(c.values()) != 15 or any(v != 3 for v in c.values()): fail(f"midyear mix not 3×5 groups: {c}")
+                want = {"msides": 2, "mwho": 1, "mdiag": 2, "mnames": 1, "mperi": 2, "msample": 7}
+                if dict(c) != want: fail(f"midyear mix not 2/1/2/1/2 + sample 7: {c}")
+                if len(set(sk for sk, e in zip(info["skills"], info["ets"]) if e == "msample")) != 7: fail(f"midyear mix missing sample skills: {info['skills']}")
                 print("   midyear full set composition:", dict(c))
             if t == "exam":
                 from collections import Counter

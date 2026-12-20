@@ -1593,6 +1593,495 @@ madd("mperi", SK_PE, "איך מחשבים היקף של מלבן על רשת, כ
      ["מחברים את ארבע הצלעות: 2 × (אורך + רוחב)", "מכפילים אורך ברוחב", "מחברים רק שתי צלעות סמוכות", "סופרים את כל המשבצות שבפנים"],
      "מחברים את ארבע הצלעות: 2 × (אורך + רוחב)")
 
+# ================================================================ sample midyear test (14.12) — geometry Q14–18, Q39–40 — et "msample"
+import itertools
+ET_S = "msample"
+SK_EST = "זוויות: גודל ביחס ל־90° ול־150°"
+SK_HLP = "מרובעים: צלעות מודגשות מאונכות"
+SK_TWO = "משולשים: שני שמות מתאימים"
+SK_PP = "מרובעים: זוג צלעות מקבילות"
+SK_TFR = "מרובעים: נכון או לא נכון על מעוין"
+SK_SHP = "צורות על רשת: היקף ושטח"
+SK_SAP = "מלבן: היקף ושטח על רשת"
+CM = "ס״מ"
+DARK = "#1d2b4f"
+GRIDC = "#cfe3f5"
+
+def g_lines(xs, ys, x0, x1, y0, y1):
+    o = []
+    for x in xs: o.append('<line x1="%s" y1="%s" x2="%s" y2="%s"/>' % (f(x), f(y0), f(x), f(y1)))
+    for y in ys: o.append('<line x1="%s" y1="%s" x2="%s" y2="%s"/>' % (f(x0), f(y), f(x1), f(y)))
+    return '<g stroke="%s" stroke-width="1.4">' % GRIDC + "".join(o) + '</g>'
+
+def poly_cells(cells):
+    S = set(cells); assert len(S) == len(cells)
+    # connected
+    seen = {cells[0]}; st = [cells[0]]
+    while st:
+        x, y = st.pop()
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (x+dx, y+dy)
+            if n in S and n not in seen: seen.add(n); st.append(n)
+    assert seen == S, ("not connected", cells)
+    edges = []
+    for x, y in cells:
+        for dx, dy, e in ((0, -1, ((x, y), (x+1, y))), (0, 1, ((x, y+1), (x+1, y+1))),
+                          (-1, 0, ((x, y), (x, y+1))), (1, 0, ((x+1, y), (x+1, y+1)))):
+            if (x+dx, y+dy) not in S: edges.append(e)
+    # boundary is a single loop: every corner has exactly 2 boundary edges
+    deg = {}
+    for a, b in edges: deg[a] = deg.get(a, 0)+1; deg[b] = deg.get(b, 0)+1
+    assert all(v == 2 for v in deg.values()), ("holes or touching corners", cells)
+    return len(cells), len(edges)
+
+def shape_svg(cells, box, unit_note=False, fill="#ffe8a8", extent=None):
+    """polyomino outline on a square grid; y grows downward in cells."""
+    x0, y0, w, h = box
+    xs_c = [c[0] for c in cells]; ys_c = [c[1] for c in cells]
+    if extent: gx0, gx1, gy0, gy1 = extent
+    else: gx0, gx1, gy0, gy1 = min(xs_c)-1, max(xs_c)+2, min(ys_c)-1, max(ys_c)+2
+    u = max(6, int(min(w/(gx1-gx0), h/(gy1-gy0))))
+    ox = x0 + (w-(gx1-gx0)*u)/2 - gx0*u
+    oy = y0 + (h-(gy1-gy0)*u)/2 - gy0*u
+    o = [g_lines([ox+g*u for g in range(gx0, gx1+1)], [oy+g*u for g in range(gy0, gy1+1)],
+                 ox+gx0*u, ox+gx1*u, oy+gy0*u, oy+gy1*u)]
+    for x, y in cells:
+        o.append('<rect x="%s" y="%s" width="%s" height="%s" fill="%s" fill-opacity="0.55"/>' % (f(ox+x*u), f(oy+y*u), f(u), f(u), fill))
+    S = set(cells)
+    for x, y in cells:
+        for dx, dy, (a, b) in ((0, -1, ((x, y), (x+1, y))), (0, 1, ((x, y+1), (x+1, y+1))),
+                               (-1, 0, ((x, y), (x, y+1))), (1, 0, ((x+1, y), (x+1, y+1)))):
+            if (x+dx, y+dy) not in S:
+                o.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#222" stroke-width="3" stroke-linecap="square"/>' % (
+                    f(ox+a[0]*u), f(oy+a[1]*u), f(ox+b[0]*u), f(oy+b[1]*u)))
+    return "".join(o)
+
+def rect_cells(w, h, x=0, y=0): return [(x+i, y+j) for i in range(w) for j in range(h)]
+
+# ---------------------------------------------------------------- Q14: angle size vs 90° / 150°
+def est_label(d):
+    if d < 90: return "קטן מ־90°"
+    if d == 90: return "בדיוק 90°"
+    if d <= 150: return "גדול מ־90°"
+    return "גדול מ־150°"
+EST_OPTS = ["קטן מ־90°", "גדול מ־150°", "גדול מ־90°", "בדיוק 90°"]   # order as on the sample test
+
+def grid_angle_svg(base_deg, d, W=280, H=220):
+    """Angle on a square grid like Q14: rays from a lattice vertex, the marked angle is d degrees.
+    Directions are math angles (counter-clockwise from +x); SVG y is down."""
+    u = 34; cx, cy = 4, 3            # vertex at grid (4,3) in a 8x6 grid
+    cols, rows = 8, 6
+    ox = (W-cols*u)/2; oy = (H-rows*u)/2
+    vx, vy = ox+cx*u, oy+cy*u
+    o = [g_lines([ox+i*u for i in range(cols+1)], [oy+j*u for j in range(rows+1)], ox, ox+cols*u, oy, oy+rows*u)]
+    L = 2.6*u
+    def pt(a, r): return (vx + r*math.cos(math.radians(a)), vy - r*math.sin(math.radians(a)))
+    a1, a2 = base_deg, base_deg + d
+    p1, p2 = pt(a1, L), pt(a2, L)
+    for p in (p1, p2):
+        assert ox-1 <= p[0] <= ox+cols*u+1 and oy-1 <= p[1] <= oy+rows*u+1, (d, base_deg, p)
+    o.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#222" stroke-width="4.5" stroke-linecap="round"/>' % (f(vx), f(vy), f(p1[0]), f(p1[1])))
+    o.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#222" stroke-width="4.5" stroke-linecap="round"/>' % (f(vx), f(vy), f(p2[0]), f(p2[1])))
+    if d == 90:
+        s_ = 16
+        q1, q2 = pt(a1, s_), pt(a2, s_)
+        q3 = (q1[0]+q2[0]-vx, q1[1]+q2[1]-vy)
+        o.append('<polyline points="%s,%s %s,%s %s,%s" fill="none" stroke="#222" stroke-width="2.4"/>' % (f(q1[0]), f(q1[1]), f(q3[0]), f(q3[1]), f(q2[0]), f(q2[1])))
+    else:
+        r = 24
+        q1, q2 = pt(a1, r), pt(a2, r)
+        # SVG arc: from a1 to a2 counter-clockwise in math = sweep 0
+        o.append('<path d="M%s,%s A%d,%d 0 %d 0 %s,%s" fill="none" stroke="#222" stroke-width="3"/>' % (
+            f(q1[0]), f(q1[1]), r, r, 1 if d > 180 else 0, f(q2[0]), f(q2[1])))
+    o.append('<circle cx="%s" cy="%s" r="3.5" fill="#222"/>' % (f(vx), f(vy)))
+    return wrap("".join(o), W, H)
+
+# (marked angle, base direction). Near-90 and near-150 angles are avoided so the estimate is unambiguous.
+EST = [(117, 180), (63, 180), (90, 180), (162, 180), (125, 0), (45, 20), (90, 90), (165, 10),
+       (75, 180), (135, 180), (30, 0), (105, 200), (163, 180), (90, 30), (50, 250), (140, 170), (110, 0), (20, 10)]
+for d, b in EST:
+    assert d in (90,) or (min(abs(d-90), abs(d-150)) >= 10 and d < 175), d
+    add(ET_S, SK_EST, "גודלה של הזווית שבסרטוט: (הקיפו את התשובה הנכונה)", EST_OPTS, est_label(d), grid_angle_svg(b, d), topic="midyear")
+# panels: which drawing shows an angle …
+def est_panels(specs):
+    W, H = 320, 250; cw, ch = W/2, H/2; o = []
+    for k, (d, bdeg) in enumerate(specs):
+        r_, c = divmod(k, 2); x0 = W-(c+1)*cw
+        o.append('<rect x="%s" y="%s" width="%s" height="%s" rx="10" fill="#fffdfa" stroke="#efe7e0"/>' % (f(x0+2), f(r_*ch+2), f(cw-4), f(ch-4)))
+        u = 15; cols, rows = 8, 6
+        bx, by = x0+6, r_*ch+20
+        bw, bh = cw-12, ch-26
+        ox = bx + (bw-cols*u)/2; oy = by + (bh-rows*u)/2
+        vx, vy = ox+4*u, oy+3*u
+        o.append(g_lines([ox+i*u for i in range(cols+1)], [oy+j*u for j in range(rows+1)], ox, ox+cols*u, oy, oy+rows*u))
+        L = 2.5*u
+        def pt(ang, r): return (vx + r*math.cos(math.radians(ang)), vy - r*math.sin(math.radians(ang)))
+        p1, p2 = pt(bdeg, L), pt(bdeg+d, L)
+        o.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#222" stroke-width="3.6" stroke-linecap="round"/>' % (f(vx), f(vy), f(p1[0]), f(p1[1])))
+        o.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#222" stroke-width="3.6" stroke-linecap="round"/>' % (f(vx), f(vy), f(p2[0]), f(p2[1])))
+        if d == 90:
+            s_ = 10; q1, q2 = pt(bdeg, s_), pt(bdeg+d, s_); q3 = (q1[0]+q2[0]-vx, q1[1]+q2[1]-vy)
+            o.append('<polyline points="%s,%s %s,%s %s,%s" fill="none" stroke="#222" stroke-width="2"/>' % (f(q1[0]), f(q1[1]), f(q3[0]), f(q3[1]), f(q2[0]), f(q2[1])))
+        else:
+            rr = 15; q1, q2 = pt(bdeg, rr), pt(bdeg+d, rr)
+            o.append('<path d="M%s,%s A%d,%d 0 0 0 %s,%s" fill="none" stroke="#222" stroke-width="2.4"/>' % (f(q1[0]), f(q1[1]), rr, rr, f(q2[0]), f(q2[1])))
+        o.append('<circle cx="%s" cy="%s" r="9" fill="#33303c"/><text x="%s" y="%s" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">%d</text>' % (
+            f(x0+cw-15), f(r_*ch+14), f(x0+cw-15), f(r_*ch+18), k+1))
+    return wrap("".join(o), W, H, 320)
+
+for want, specs in [("גדול מ־150°", [(120, 180), (60, 0), (160, 180), (90, 180)]),
+                    ("קטן מ־90°", [(110, 180), (45, 20), (130, 0), (90, 90)]),
+                    ("בדיוק 90°", [(75, 180), (90, 30), (120, 0), (160, 10)]),
+                    ("גדול מ־90°", [(90, 180), (163, 180), (118, 180), (40, 10)])]:
+    hits = [est_label(d) == want for d, _ in specs]; assert hits.count(True) == 1, want
+    add(ET_S, SK_EST, "באיזה סרטוט גודל הזווית המסומנת %s?" % want, ["סרטוט %d" % i for i in range(1, 5)],
+        "סרטוט %d" % (hits.index(True)+1), est_panels(specs), topic="midyear")
+add(ET_S, SK_EST, "זווית שגדולה מ־90° וגם קטנה מ־150° היא זווית…", ["קהה", "חדה", "ישרה", "שטוחה"], "קהה", topic="midyear")
+add(ET_S, SK_EST, "איך אפשר לבדוק בלי מד זווית אם זווית גדולה מ־90°?",
+    ["להשוות אותה לפינה של דף (זווית ישרה)", "למדוד את אורך השוקיים", "לספור את המשבצות שמתחת לזווית", "לבדוק אם השוקיים שוות"],
+    "להשוות אותה לפינה של דף (זווית ישרה)", topic="midyear")
+
+# ---------------------------------------------------------------- Q15: highlighted sides perpendicular
+def hl_fig(P, sides, box, grid=False, fill=0, sw_hl=6.5):
+    F = Fig(P, box, grid=grid, pad=18)
+    F.body(FILLS[fill % 5], sw=2.2)
+    for i in sides:
+        a, b = F.p[i], F.p[(i+1) % 4]
+        F.out.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#111" stroke-width="%s" stroke-linecap="butt"/>' % (f(a[0]), f(a[1]), f(b[0]), f(b[1]), f(sw_hl)))
+    return F.svg()
+
+def sides_perp(P, i, j): return is_perp(P, i, j)
+def sides_par(P, i, j): return is_par(P, i, j)
+
+KITE = [(0, 2), (3, 0), (7, 2), (3, 5)]        # left, top, right, bottom
+assert convex(KITE)
+# kite highlighted: upper-left side (0) and lower-right side (2) — opposite sides, like the sample
+assert not is_perp(KITE, 0, 2)
+PARA = para(6, 3.6, 62); assert classify(PARA) == "par"
+TRAPZ = [(1.2, 0), (5.2, 0), (6.4, 3), (0, 3)]; assert classify(TRAPZ) == "trap" and is_par(TRAPZ, 0, 2)
+RECTS = [(0, 0), (6, 0), (6, 3.4), (0, 3.4)]; assert classify(RECTS) == "rect"
+
+def hl_panels(items, grid=False):
+    """items: list of (P, [side indexes highlighted])."""
+    n = len(items); W, H = 320, 170; cw = W/n; o = []
+    for k, (P, sd) in enumerate(items):
+        x0 = W-(k+1)*cw
+        o.append('<rect x="%s" y="2" width="%s" height="%s" rx="10" fill="#fffdfa" stroke="#efe7e0"/>' % (f(x0+2), f(cw-4), f(H-4)))
+        o.append(hl_fig(P, sd, (x0+8, 24, cw-16, H-32), grid=grid, fill=k))
+        o.append('<circle cx="%s" cy="15" r="10" fill="#33303c"/><text x="%s" y="19.5" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">%d</text>' % (
+            f(x0+cw-16), f(x0+cw-16), k+1))
+    return wrap("".join(o), W, H, 320)
+
+# sample order RTL: א טרפז, ב מלבן, ג דלתון, ד מקבילית
+SAMPLE15 = [(TRAPZ, [0, 2]), (RECTS, [1, 2]), (KITE, [0, 2]), (PARA, [1, 2])]
+def hl_panels2(items, labels):
+    W, H = 320, 250; cw, ch = W/2, H/2; o = []
+    for k, (P, sd) in enumerate(items):
+        r_, c = divmod(k, 2); x0 = W-(c+1)*cw
+        o.append('<rect x="%s" y="%s" width="%s" height="%s" rx="10" fill="#fffdfa" stroke="#efe7e0"/>' % (f(x0+2), f(r_*ch+2), f(cw-4), f(ch-4)))
+        o.append(hl_fig(P, sd, (x0+8, r_*ch+24, cw-16, ch-46), fill=k))
+        o.append('<text x="%s" y="%s" font-size="13" font-weight="700" text-anchor="middle" fill="#33303c">%s</text>' % (f(x0+cw/2), f(r_*ch+ch-8), labels[k]))
+        o.append('<circle cx="%s" cy="%s" r="10" fill="#33303c"/><text x="%s" y="%s" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">%d</text>' % (
+            f(x0+cw-16), f(r_*ch+15), f(x0+cw-16), f(r_*ch+19.5), k+1))
+    return wrap("".join(o), W, H, 320)
+hits = [is_perp(P, s[0], s[1]) for P, s in SAMPLE15]
+assert hits == [False, True, False, False], hits
+add(ET_S, SK_HLP, "לפניכם ארבעה מרובעים, ובכל אחד שתי צלעות מודגשות. באיזה מרובע הצלעות המודגשות מאונכות זו לזו?",
+    ["סרטוט 1 (טרפז)", "סרטוט 2 (מלבן)", "סרטוט 3 (דלתון)", "סרטוט 4 (מקבילית)"], "סרטוט 2 (מלבן)", hl_panels2(SAMPLE15, ["טרפז", "מלבן", "דלתון", "מקבילית"]), topic="midyear")
+
+# single figures: are the two highlighted sides perpendicular?
+HQ = [
+    (RECTS, [1, 2], False), (RECTS, [0, 2], False), (G["square"], [0, 1], True), (G["square"], [0, 2], True),
+    (PARA, [1, 2], False), (PARA, [0, 2], False), (TRAPZ, [0, 2], False), (G["trapR"], [0, 3], True),
+    (G["trapR"], [3, 2], True), (KITE, [0, 2], False), (G["rhombusH"], [0, 1], True), (G["parB"], [1, 2], True),
+    (G["tiltRect"], [0, 1], False), (G["rect"], [2, 3], True), (G["rhombus"], [0, 1], True),
+]
+for n, (P, sd, grid) in enumerate(HQ):
+    ans = "כן" if is_perp(P, sd[0], sd[1]) else "לא"
+    add(ET_S, SK_HLP, "האם שתי הצלעות המודגשות מאונכות זו לזו?", ["כן", "לא", "אי אפשר לדעת מהסרטוט"], ans,
+        wrap(hl_fig(P, sd, (0, 0, 280, 220), grid=grid, fill=n)), topic="midyear")
+
+# panels with 4 figures: exactly one has perpendicular highlighted sides
+HP = [
+    [(PARA, [0, 1]), (RECTS, [0, 1]), (TRAPZ, [0, 2]), (KITE, [0, 2])],
+    [(G["trapR"], [0, 1]), (G["parB"], [0, 1]), (G["rect"], [0, 1]), (G["general"], [0, 2])],
+    [(G["square"], [0, 2]), (G["square"], [1, 2]), (PARA, [1, 2]), (TRAPZ, [0, 2])],
+    [(KITE, [0, 1]), (G["rhombus"], [0, 1]), (G["parV"], [0, 1]), (RECTS, [0, 1])],
+]
+for items in HP:
+    hits = [is_perp(P, s[0], s[1]) for P, s in items]
+    if hits.count(True) != 1:
+        print("skip panel", hits); continue
+    figs = []
+    add(ET_S, SK_HLP, "באיזה סרטוט שתי הצלעות המודגשות מאונכות זו לזו?", ["סרטוט %d" % i for i in range(1, 5)],
+        "סרטוט %d" % (hits.index(True)+1), panels_placeholder := None, topic="midyear")
+    ITEMS.pop()
+    # 2x2 panels
+    W, H = 320, 250; cw, ch = W/2, H/2; o = []
+    for k, (P, sd) in enumerate(items):
+        r_, c = divmod(k, 2); x0 = W-(c+1)*cw
+        o.append('<rect x="%s" y="%s" width="%s" height="%s" rx="10" fill="#fffdfa" stroke="#efe7e0"/>' % (f(x0+2), f(r_*ch+2), f(cw-4), f(ch-4)))
+        o.append(hl_fig(P, sd, (x0+8, r_*ch+24, cw-16, ch-32), fill=k))
+        o.append('<circle cx="%s" cy="%s" r="10" fill="#33303c"/><text x="%s" y="%s" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">%d</text>' % (
+            f(x0+cw-16), f(r_*ch+15), f(x0+cw-16), f(r_*ch+19.5), k+1))
+    add(ET_S, SK_HLP, "באיזה סרטוט שתי הצלעות המודגשות מאונכות זו לזו?", ["סרטוט %d" % i for i in range(1, 5)],
+        "סרטוט %d" % (hits.index(True)+1), wrap("".join(o), W, H, 320), topic="midyear")
+add(ET_S, SK_HLP, "שתי צלעות מאונכות זו לזו יוצרות ביניהן (או בין ההמשכים שלהן) זווית…",
+    ["ישרה (90°)", "חדה", "קהה", "שטוחה (180°)"], "ישרה (90°)", topic="midyear")
+add(ET_S, SK_HLP, "שתי צלעות מודגשות במרובע מקבילות זו לזו. האם הן יכולות להיות גם מאונכות זו לזו?",
+    ["לא: צלעות מקבילות אינן מאונכות זו לזו", "כן: תמיד", "כן: רק בטרפז", "כן: אם הן שוות באורכן"],
+    "לא: צלעות מקבילות אינן מאונכות זו לזו", topic="midyear")
+
+# ---------------------------------------------------------------- Q16: two names for a triangle on a grid
+def tri_grid_svg(T, W=280, H=220):
+    F = Fig(T + [T[0]], (0, 0, W, H), grid=True)
+    # Fig expects 4 points; draw grid via a 4-point helper but polygon with 3
+    o = [F.gridlines()]
+    pts = [F.tr(p) for p in T]
+    o.append('<polygon points="%s" fill="none" stroke="#222" stroke-width="3.4" stroke-linejoin="round"/>' % " ".join(f(x)+","+f(y) for x, y in pts))
+    return wrap("".join(o), W, H)
+
+def tri_info(T):
+    def d(a, b): return math.hypot(b[0]-a[0], b[1]-a[1])
+    L_ = sorted([d(T[0], T[1]), d(T[1], T[2]), d(T[2], T[0])])
+    angs = []
+    for i in range(3):
+        u = vec(T[i], T[i-1]); v = vec(T[i], T[(i+1) % 3])
+        angs.append(math.degrees(math.acos(max(-1, min(1, dot(u, v)/(norm(u)*norm(v)))))))
+    eqc = sum(1 for a, b in itertools.combinations(L_, 2) if eq(a, b))
+    sides = "שווה צלעות" if eqc == 3 else ("שווה שוקיים" if eqc >= 1 else "שונה צלעות")
+    mx = max(angs)
+    if abs(mx-90) < 1e-6: ang = "ישר זווית"
+    elif mx > 90: ang = "קהה זווית"
+    else: ang = "חד זוויות"
+    # near-ambiguous checks
+    for a in angs: assert abs(a-90) < 1e-6 or abs(a-90) > 6, (T, angs)
+    return sides, ang, L_, angs
+
+NAMES5 = ["משולש שווה צלעות", "משולש שווה שוקיים", "משולש שונה צלעות", "משולש חד זוויות", "משולש קהה זווית", "משולש ישר זווית"]
+def pair_str(a, b):
+    order = sorted([a, b], key=NAMES5.index)
+    return order[0] + " + " + order[1]
+
+TRIS = [
+    [(1, 1), (1, 4), (4, 4)],          # sample: right isosceles
+    [(1, 1), (1, 5), (4, 5)],          # right scalene
+    [(1, 5), (4, 1), (7, 5)],          # isosceles acute
+    [(1, 5), (2, 2), (8, 5)],          # obtuse scalene
+    [(2, 2), (2, 6), (6, 6)],          # right isosceles bigger
+    [(1, 2), (6, 2), (4, 6)],          # isosceles? check
+    [(1, 5), (4, 1), (6, 5)],          # isosceles acute 
+    [(1, 1), (5, 1), (5, 6)],          # right scalene
+    [(1, 6), (5, 6), (3, 1)],          # isosceles acute
+    [(1, 3), (2, 6), (7, 3)],          # check
+    [(2, 1), (6, 3), (3, 6)],          # check
+    [(1, 1), (1, 3), (6, 3)],          # right scalene
+]
+for n, T in enumerate(TRIS):
+    sides, ang, L_, angs = tri_info(T)
+    assert sides != "שווה צלעות"
+    right = [x for x in NAMES5 if x.endswith(sides) or x.endswith(ang)]
+    right = ["משולש " + sides, "משולש " + ang]
+    assert right[0] != right[1]
+    ans = pair_str(*right)
+    wrong_names = [x for x in NAMES5 if x not in right]
+    pairs = []
+    for a, b in itertools.combinations(NAMES5, 2):
+        ps = pair_str(a, b)
+        if ps != ans and ps not in pairs: pairs.append(ps)
+    # distractors: swap one correct name for a wrong one
+    cand = [pair_str(right[0], wrong_names[n % 3]), pair_str(right[1], wrong_names[(n+1) % 3]), pair_str(wrong_names[0], wrong_names[2])]
+    opts = [ans]
+    for c in cand + pairs:
+        if c not in opts: opts.append(c)
+        if len(opts) == 4: break
+    prompt = "לפניכם סרטוט של משולש על רשת. אילו שני שמות מתאימים למשולש?" if n else \
+             "לפניכם סרטוט של משולש. הקיפו שני שמות מתאימים למשולש: איזה זוג שמות נכון?"
+    # rotate option order deterministically
+    k = n % 4; opts = opts[k:] + opts[:k]
+    add(ET_S, SK_TWO, prompt, opts, ans, tri_grid_svg(T), topic="midyear")
+
+# ---------------------------------------------------------------- Q17: a pair of parallel sides
+def pair_panels(P, pairs, grid=True):
+    """panels of the same quadrilateral; each panel highlights a pair of sides (pink)."""
+    W, H = 320, 250; cw, ch = W/2, H/2; o = []
+    for k, (i, j) in enumerate(pairs):
+        r_, c = divmod(k, 2); x0 = W-(c+1)*cw
+        F = Fig(P, (x0+6, r_*ch+22, cw-12, ch-26), grid=grid, pad=16)
+        F.body(FILLS[k % 5], sw=2.2)
+        for s_ in (i, j):
+            a, b = F.p[s_], F.p[(s_+1) % 4]
+            F.out.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="%s" stroke-width="6" stroke-linecap="round"/>' % (f(a[0]), f(a[1]), f(b[0]), f(b[1]), HL))
+        o.append('<rect x="%s" y="%s" width="%s" height="%s" rx="10" fill="none" stroke="#efe7e0"/>' % (f(x0+2), f(r_*ch+2), f(cw-4), f(ch-4)))
+        o.append('<circle cx="%s" cy="%s" r="10" fill="#33303c"/><text x="%s" y="%s" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">%d</text>' % (
+            f(x0+cw-16), f(r_*ch+15), f(x0+cw-16), f(r_*ch+19.5), k+1))
+        o.append(F.svg())
+    return wrap("".join(o), W, H, 320)
+
+TRAP17 = [(1, 1), (5, 1), (4, 4), (2, 4)]    # isosceles trapezoid like the sample (top longer)
+assert classify(TRAP17) == "trap"
+ALLPAIRS = list(itertools.combinations(range(4), 2))
+def parallel_pairs(P): return [pr for pr in ALLPAIRS if is_par(P, pr[0], pr[1])]
+
+PP_SHAPES = [TRAP17, G["trap"], G["trapR"], G["trapV"], G["par"], G["rect"], G["rhombusH"], G["parB"], G["square"]]
+for n, P in enumerate(PP_SHAPES):
+    par = parallel_pairs(P); assert par
+    nonpar = [pr for pr in ALLPAIRS if pr not in par]
+    good = par[n % len(par)]
+    bad = [nonpar[(n+k) % len(nonpar)] for k in range(3)]
+    assert len(set(bad)) == 3
+    pos = n % 4
+    pairs = bad[:]; pairs.insert(pos, good)
+    for pr in pairs[1:] if pos == 0 else [p for p in pairs if p != good]:
+        assert not is_par(P, pr[0], pr[1])
+    add(ET_S, SK_PP, "הדגישו בצבע זוג צלעות מקבילות זו לזו. באיזה סרטוט מודגש זוג כזה?",
+        ["סרטוט %d" % i for i in range(1, 5)], "סרטוט %d" % (pos+1), pair_panels(P, pairs), topic="midyear")
+# one figure, choose the pair by names (letters)
+for n, (P, names) in enumerate(((TRAP17, L), (G["trapR"], L), (G["par"], L), (G["rhombus"], L))):
+    F = Fig(P, (0, 0, 280, 220), grid=True); F.body(FILLS[n % 5]).letters(names)
+    par = parallel_pairs(P)
+    def nm(i): return "".join(sorted([names[i], names[(i+1) % 4]], key=names.index))
+    ans = " ו־".join(nm(i) for i in par[0])
+    others = [" ו־".join(nm(i) for i in pr) for pr in ALLPAIRS if pr not in par]
+    add(ET_S, SK_PP, "איזה זוג צלעות במרובע אפשר להדגיש כזוג צלעות מקבילות זו לזו?", [ans] + others[:3], ans, wrap(F.svg()), topic="midyear")
+add(ET_S, SK_PP, "בטרפז, אילו צלעות מקבילות זו לזו?",
+    ["שני הבסיסים (הצלעות שממול זו לזו בזוג המקביל היחיד)", "שתי השוקיים תמיד", "כל זוג צלעות סמוכות", "אין בטרפז צלעות מקבילות"],
+    "שני הבסיסים (הצלעות שממול זו לזו בזוג המקביל היחיד)", topic="midyear")
+
+# ---------------------------------------------------------------- Q18: true / false about a rhombus
+def rhombus_svg(P, fill=0, right=False):
+    F = Fig(P, (0, 0, 280, 220)); F.body(FILLS[fill % 5])
+    F.ticks([1, 1, 1, 1])
+    if right: F.right(right_vertices(P))
+    return wrap(F.svg())
+TF = [
+    ("בכל מעוין כל הזוויות שוות.", "לא נכון", G["rhombus"], False),
+    ("בכל מעוין כל הצלעות שוות.", "נכון", G["rhombusH"], False),
+    ("בכל מעוין יש ארבע זוויות ישרות.", "לא נכון", G["rhombus"], False),
+    ("כל ריבוע הוא מעוין.", "נכון", G["square"], True),
+    ("כל מעוין הוא ריבוע.", "לא נכון", G["rhombusH"], False),
+    ("בכל מעוין הצלעות הנגדיות מקבילות.", "נכון", G["rhombus"], False),
+    ("בכל מלבן כל הצלעות שוות.", "לא נכון", G["rect"], True),
+    ("בכל ריבוע כל הזוויות שוות.", "נכון", G["square"], True),
+    ("בכל מקבילית כל הצלעות שוות.", "לא נכון", G["par"], False),
+    ("בכל מלבן כל הזוויות שוות.", "נכון", G["rect"], True),
+]
+for n, (st, ans, P, rt) in enumerate(TF):
+    add(ET_S, SK_TFR, "כתבו ליד המשפט נכון או לא נכון: «%s»" % st, ["נכון", "לא נכון", "אי אפשר לדעת"], ans, rhombus_svg(P, n, rt), topic="midyear")
+add(ET_S, SK_TFR, "«בכל מעוין כל הזוויות שוות.» לא נכון. איזו דוגמה מראה זאת?",
+    ["מעוין שאינו ריבוע: שתי זוויות חדות ושתי זוויות קהות", "ריבוע: כל הזוויות ישרות", "מלבן שאינו ריבוע", "טרפז"],
+    "מעוין שאינו ריבוע: שתי זוויות חדות ושתי זוויות קהות", rhombus_svg(G["rhombus"], 2), topic="midyear")
+add(ET_S, SK_TFR, "באיזה מעוין כל הזוויות שוות?",
+    ["רק במעוין שהוא ריבוע", "בכל מעוין", "באף מעוין", "רק במעוין שאינו ריבוע"], "רק במעוין שהוא ריבוע", topic="midyear")
+
+# ---------------------------------------------------------------- Q39–40: perimeter & area of a shape on a grid; rectangle with same perimeter / area
+SHEET_SHAPE = [(3, 1), (4, 1), (2, 2), (3, 2), (4, 2), (5, 2), (1, 3), (2, 3), (3, 3), (4, 3)]
+A0, P0 = poly_cells(SHEET_SHAPE)
+assert (A0, P0) == (10, 16), (A0, P0)
+
+SHAPES = [SHEET_SHAPE,
+    rect_cells(4, 2),
+    [(0, 0), (1, 0), (0, 1), (1, 1), (0, 2)],                      # L/P
+    [(0, 0), (1, 0), (2, 0), (1, 1), (1, 2)],                      # T
+    [(0, 0), (0, 1), (1, 1), (1, 2), (2, 2)],                      # stairs
+    rect_cells(3, 3),
+    [(0, 1), (1, 1), (2, 1), (3, 1), (4, 1), (1, 0), (2, 0), (3, 0), (2, 2)],  # plus-like
+]
+# drop shapes with holes
+GOOD = []
+for c in SHAPES:
+    try: GOOD.append((c,) + poly_cells(c))
+    except AssertionError as e: print("drop", e)
+
+def cm(n): return "%d %s" % (n, CM)
+def sqcm(n): return "%d סמ״ר" % n
+
+for n, (cells, A, Pm) in enumerate(GOOD):
+    svg = wrap(shape_svg(cells, (0, 0, 300, 230)), 300, 230, 300)
+    opts = []
+    for v in (Pm, A, Pm//2, Pm+2, Pm-2, A+Pm):
+        if v > 0 and cm(v) not in opts: opts.append(cm(v))
+        if len(opts) == 4: break
+    add(ET_S, SK_SHP, "מה ההיקף של הצורה? כל משבצת היא 1 %s על 1 %s." % (CM, CM), opts, cm(Pm), svg, topic="midyear")
+    svg = wrap(shape_svg(cells, (0, 0, 300, 230), fill="#cfe8ff"), 300, 230, 300)
+    opts = []
+    for v in (A, Pm, A+2, A-1, Pm//2):
+        if v > 0 and sqcm(v) not in opts: opts.append(sqcm(v))
+        if len(opts) == 4: break
+    add(ET_S, SK_SHP, "מה השטח של הצורה? כל משבצת היא 1 %s על 1 %s." % (CM, CM), opts, sqcm(A), svg, topic="midyear")
+
+def dims(w, h): return "%d %s על %d %s" % (max(w, h), CM, min(w, h), CM)
+def rect_opts_same(target, kind, cands, avoid):
+    """cands: list of (w,h); exactly the ones satisfying kind==target are correct; choose one correct."""
+    val = (lambda w, h: 2*(w+h)) if kind == "perim" else (lambda w, h: w*h)
+    good = [c for c in cands if val(*c) == target]
+    bad = [c for c in cands if val(*c) != target]
+    assert good and len(bad) >= 3, (target, kind, cands)
+    return good, bad
+
+RECT_C = [(1, 4), (2, 3), (1, 3), (1, 2), (1, 7), (2, 6), (3, 5), (4, 4), (1, 10), (2, 5), (2, 7), (3, 4), (3, 6), (4, 5), (2, 4), (5, 5), (1, 6), (3, 3), (2, 8), (4, 6), (1, 5), (6, 6)]
+def ask_rect(cells, A, Pm, kind, n, draw_panels):
+    target = Pm if kind == "perim" else A
+    good, bad = rect_opts_same(target, kind, RECT_C, None)
+    g = good[n % len(good)]
+    bads = [bad[(n*2+k) % len(bad)] for k in range(6)]
+    bads = list(dict.fromkeys(bads))[:3]
+    word = "שהיקפו שווה להיקף הצורה" if kind == "perim" else "ששטחו שווה לשטח הצורה"
+    unit = "ההיקף" if kind == "perim" else "השטח"
+    if not draw_panels:
+        opts = [dims(*g)] + [dims(*b) for b in bads]
+        k = n % 4; opts = opts[k:] + opts[:k]
+        return "ציירו מלבן %s. איזה מלבן מתאים? (כל משבצת היא 1 %s על 1 %s)" % (word, CM, CM), opts, dims(*g)
+    return None
+
+for n, (cells, A, Pm) in enumerate(GOOD):
+    for kind in ("perim", "area"):
+        prompt, opts, ans = ask_rect(cells, A, Pm, kind, n, False)
+        svg = wrap(shape_svg(cells, (0, 0, 300, 230), fill="#e5f6d8" if kind == "perim" else "#ffe0ec"), 300, 230, 300)
+        add(ET_S, SK_SAP, prompt, opts, ans, svg, topic="midyear")
+
+# panels: four rectangles on the same grid scale; which has the same perimeter / area as the shape
+def shape_and_rects(cells, rects, ext_shape=None):
+    W, H = 330, 330; o = []
+    o.append(shape_svg(cells, (85, 4, 160, 120)))
+    cw, ch = W/2, 100
+    for k, (w, h) in enumerate(rects):
+        r_, c = divmod(k, 2); x0 = W-(c+1)*cw; y0 = 128 + r_*ch
+        o.append('<rect x="%s" y="%s" width="%s" height="%s" rx="10" fill="#fffdfa" stroke="#efe7e0"/>' % (f(x0+2), f(y0+2), f(cw-4), f(ch-4)))
+        o.append(shape_svg(rect_cells(w, h), (x0+6, y0+18, cw-12, ch-22), fill="#fff0cf", extent=(0, 8, 0, 5)))
+        o.append('<circle cx="%s" cy="%s" r="9" fill="#33303c"/><text x="%s" y="%s" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">%d</text>' % (
+            f(x0+cw-15), f(y0+13), f(x0+cw-15), f(y0+17), k+1))
+    return wrap("".join(o), W, H, 330)
+
+PANEL_SETS = [
+    (SHEET_SHAPE, "perim", [(2, 5), (3, 5), (4, 6), (2, 4)]),
+    (SHEET_SHAPE, "area", [(2, 6), (2, 5), (3, 4), (1, 8)]),
+    ([(0, 0), (1, 0), (0, 1), (1, 1), (0, 2)], "perim", [(2, 3), (4, 4), (3, 3), (2, 2)]),
+    ([(0, 0), (1, 0), (2, 0), (1, 1), (1, 2)], "area", [(1, 4), (2, 2), (5, 1), (3, 2)]),
+    (rect_cells(4, 2), "perim", [(3, 3), (2, 3), (1, 3), (5, 2)]),
+    (rect_cells(3, 3), "area", [(2, 4), (3, 3), (1, 8), (2, 5)]),
+]
+for cells, kind, rects in PANEL_SETS:
+    A, Pm = poly_cells(cells)
+    val = (lambda r: 2*(r[0]+r[1])) if kind == "perim" else (lambda r: r[0]*r[1])
+    target = Pm if kind == "perim" else A
+    hits = [val(r) == target for r in rects]
+    assert hits.count(True) == 1, (kind, A, Pm, [val(r) for r in rects])
+    word = "שהיקפו שווה להיקף הצורה שלמעלה" if kind == "perim" else "ששטחו שווה לשטח הצורה שלמעלה"
+    add(ET_S, SK_SAP, "ציירו מלבן %s. באיזה סרטוט יש מלבן כזה? (כל משבצת היא 1 %s על 1 %s)" % (word, CM, CM),
+        ["סרטוט %d" % i for i in range(1, 5)], "סרטוט %d" % (hits.index(True)+1), shape_and_rects(cells, rects), topic="midyear")
+
+add(ET_S, SK_SHP, "איך מוצאים את השטח של צורה על רשת, כשכל משבצת היא 1 %s על 1 %s?" % (CM, CM),
+    ["סופרים את המשבצות שבתוך הצורה", "סופרים את הצלעות שמסביב לצורה", "מחברים את האורך והרוחב", "סופרים את הקודקודים"],
+    "סופרים את המשבצות שבתוך הצורה", topic="midyear")
+add(ET_S, SK_SHP, "איך מוצאים את ההיקף של צורה על רשת, כשכל משבצת היא 1 %s על 1 %s?" % (CM, CM),
+    ["סופרים את צלעות המשבצות שמסביב לצורה (הגבול)", "סופרים את המשבצות שבתוך הצורה", "מכפילים אורך ברוחב", "סופרים רק את הצלע הארוכה"],
+    "סופרים את צלעות המשבצות שמסביב לצורה (הגבול)", topic="midyear")
+add(ET_S, SK_SAP, "לשתי צורות יש אותו שטח. האם בהכרח יש להן גם אותו היקף?",
+    ["לא: צורות עם אותו שטח יכולות להיות עם היקף שונה", "כן: תמיד", "כן: רק אם הן מלבנים", "לא: לשטח אין קשר למשבצות"],
+    "לא: צורות עם אותו שטח יכולות להיות עם היקף שונה", topic="midyear")
+
+
 # ---------------------------------------------------------------- checks + inject
 for it in ITEMS:
     assert 3 <= len(it["options"]) <= 4, it
