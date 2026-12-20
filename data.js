@@ -208,9 +208,19 @@ window.LIMUDIM = {
         {
           id: "geo-midyear",
           title: "⭐ חזרה לקראת המחצית: מרובעים",
-          subtitle: "מדפי החזרה מ־3.12: סמוכות ונגדיות, אלכסונים, טרפז ומעוין, היקף על רשת",
+          subtitle: "מדפי החזרה ומבחן הדוגמה מ־14.12: זוויות, משולשים, מרובעים, היקף ושטח על רשת",
           badge: "גיאומטריה",
           url: "geometry/?topic=midyear",
+          status: "ready",
+          teacher: "אורלי",
+          new: true
+        },
+        {
+          id: "geo-midyear-sample",
+          title: "📝 שאלות הגיאומטריה ממבחן הדוגמה",
+          subtitle: "ממבחן הדוגמה מ־14.12: זוויות, משולשים, מרובעים, היקף ושטח על רשת",
+          badge: "גיאומטריה",
+          url: "geometry/?topic=midyear-sample",
           status: "ready",
           teacher: "אורלי",
           new: true
