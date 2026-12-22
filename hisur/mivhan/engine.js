@@ -951,11 +951,22 @@ function midKindOf(k){var m=String(k).match(/^mr:([a-z0-9]+):/);return m?m[1]:nu
 function mkMidOne(kind,seen,orig){var part=MIDF.a[kind]?"a":MIDF.b[kind]?"b":"c",fn=MIDF[part][kind];
  for(var g=0;g<400;g++){var o=orig&&g<40,x=fn(o);if(x&&!seen[x.key])return x;}
  for(g=0;g<400;g++){var y=fn(false);if(y&&!seen[y.key])return y;}return null;}
-function midSession(o){var n=o.n||12,seen={},out=[],prevK={};(o.prevKeys||[]).forEach(function(k){seen[k]=1;var f=midKindOf(k);if(f)prevK[f]=1;});
+function midKindScore(k,ss,prevK){var s=ss&&ss[k];
+ if(s&&(s.help>0||s.retry>0||s.lastBad))return 100+s.help*40+s.retry*15+(s.lastBad?30:0)-Math.min(s.first||0,5)*4+Math.random()*12;
+ if(!s||!s.n)return (prevK[k]?38:52)+Math.random()*14;
+ return (prevK[k]?4:12)-Math.min(s.first||0,6)+Math.random()*8;}
+function midSession(o){var n=o.n||12,seen={},out=[],prevK={},ss=o.subStats||{},hasHist=Object.keys(ss).length>0;(o.prevKeys||[]).forEach(function(k){seen[k]=1;var f=midKindOf(k);if(f)prevK[f]=1;});
  (o.review||[]).filter(function(it){return it.topic==="midrev";}).slice(0,2).forEach(function(it){var c=JSON.parse(JSON.stringify(it));c.review=true;seen[c.key]=1;out.push(c);});
- var plan=[];["a","b","c"].forEach(function(pt){var ks=shuf(Object.keys(MIDF[pt])),fresh=ks.filter(function(k){return !prevK[k];}),old=ks.filter(function(k){return prevK[k];});fresh.concat(old).slice(0,4).forEach(function(k){plan.push(k);});});
+ var plan=[];["a","b","c"].forEach(function(pt){
+  var ks=Object.keys(MIDF[pt]),sc={};ks.forEach(function(k){sc[k]=midKindScore(k,ss,prevK);});
+  ks.sort(function(a,b){return sc[b]-sc[a];});
+  var pick=ks.slice(0,4);
+  if(ks[0]&&sc[ks[0]]>=100&&ks[3]&&sc[ks[3]]<50)pick[3]=ks[0];
+  pick.forEach(function(k){plan.push(k);});
+ });
  plan=plan.slice(out.length);
- plan.forEach(function(k){if(out.length>=n)return;var x=mkMidOne(k,seen,Math.random()<.55);if(x){seen[x.key]=1;x.ex="midrev";out.push(x);}});
+ plan.forEach(function(k){if(out.length>=n)return;var s=ss[k],useOrig=(!hasHist&&!prevK[k])?Math.random()<.45:(!s||!s.n)&&!prevK[k]?Math.random()<.2:false;
+  var x=mkMidOne(k,seen,useOrig);if(x){seen[x.key]=1;x.ex="midrev";out.push(x);}});
  return out.slice(0,n);}
 function mkMidAny(){var pt=P(["a","b","c"]),ks=Object.keys(MIDF[pt]);return mkMidOne(P(ks),{},Math.random()<.4);}
 // ======== fraction as division (?section=fdiv, Hanukkah workbook p.7) ========

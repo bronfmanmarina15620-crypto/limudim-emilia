@@ -432,7 +432,7 @@ function fr2(n,d){return n+'/'+d;}
  // review items: a missed item comes back once
  const s0=M.session({exam:true,sec:'midrev',n:12,stats:{},prevKeys:[],review:[]});const s1=M.session({exam:true,sec:'midrev',n:12,stats:{},prevKeys:s0.map(x=>x.key),review:[s0[0]]});a(s1.some(x=>x.review&&x.key===s0[0].key));
  const box=H.slice(H.indexOf('id="nowBox"'),H.indexOf('id="quizBox"'));a(box.indexOf('section=midrev"')>0&&box.indexOf('section=midrev"')<box.indexOf('<a',box.indexOf('section=midrev"')-200)+400);a(!bad.test(box));
- const f=H.indexOf('curSec==="midrev"){');a(!bad.test(H.slice(f,f+700)),'section texts');a(H.includes('M.SECN.midrev'),'child badge');a(H.includes('midSVG'));a(H.includes('2026-12-20a'));
+ const f=H.indexOf('curSec==="midrev"){');a(!bad.test(H.slice(f,f+700)),'section texts');a(H.includes('M.SECN.midrev'),'child badge');a(H.includes('midSVG'));a(H.includes('2026-12-22a'));
  console.log('v20 midrev OK',JSON.stringify({cnt,unique:all.size}));}
 // v21 (3.12): ?section=fdiv – fraction as division (Hanukkah workbook p.7), reduced answers, new series each round
 {let pv=[],all=new Set(),cnt={};const bad=/מבחן|מבדק|בוחן/;
@@ -465,3 +465,22 @@ function fr2(n,d){return n+'/'+d;}
  a.strictEqual(M.heNum(420018),'ארבע מאות ועשרים אלף ושמונה עשר');
  a(H.includes('href="?section=bignum"')&&H.includes('v.type==="pies"')&&H.includes('v.type==="nlplace"'));
  console.log('v22 14.12-midterm + bignum OK',JSON.stringify({cnt,unique:all.size}));}
+
+// v23 (22.12): midrev adaptive difficulty from parent history (subStats) + multi-round anti-repeat + fresh variants on repeat rounds
+{let pv=[],all=new Set(),origInRepeat=0,totalRepeat=0;
+ const ss={bign:{n:3,help:0,retry:0,first:3,lastBad:false},col:{n:2,help:2,retry:0,first:0,lastBad:true},wp:{n:3,help:0,retry:0,first:3,lastBad:false},remwp:{n:2,help:1,retry:1,first:0,lastBad:true},cmp:{n:3,help:0,retry:0,first:3,lastBad:false},fmiss:{n:2,help:2,retry:0,first:0,lastBad:true}};
+ let hardHits=0,easyHits=0;
+ for(let r=0;r<10;r++){
+  const s=M.session({exam:true,sec:'midrev',n:12,stats:{},subStats:ss,prevKeys:pv,review:[]});
+  a.strictEqual(s.length,12);a.strictEqual(new Set(s.map(x=>x.key)).size,12);
+  s.forEach(x=>{chk(x);a(!pv.includes(x.key),'repeat key '+x.key);all.add(x.key);totalRepeat++;if(x.orig)origInRepeat++;
+   if(['col','remwp','fmiss'].includes(x.sub))hardHits++;
+   if(['bign','wp','cmp'].includes(x.sub))easyHits++;});
+  pv=s.map(x=>x.key).concat(pv).slice(0,80);
+ }
+ a(all.size===120,'zero repeats across 10 rounds: '+all.size);
+ a(hardHits>easyHits*4,'hard kinds must dominate easy kinds: '+hardHits+' vs '+easyHits);
+ a(origInRepeat<totalRepeat*0.2,'repeat rounds must mostly generate fresh variants: '+origInRepeat+'/'+totalRepeat);
+ const H=require('fs').readFileSync(__dirname+'/index.html','utf8');
+ a(H.includes('midSubStats')&&H.includes('recentKeys')&&H.includes('2026-12-22a'));
+ console.log('v23 midrev adaptive + anti-repeat OK',JSON.stringify({unique:all.size,hardHits,easyHits,origInRepeat}));}

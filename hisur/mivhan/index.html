@@ -159,7 +159,7 @@ input.pin,input.t{width:100%;font-size:18px;padding:9px;border-radius:12px;borde
 <script src="../seder/engine.js?v=2026-12-20a"></script>
 <script src="engine.js?v=2026-12-20a"></script>
 <script>
-var APPVER="2026-12-20a",KEY="mivhan_emilia_v1",PIN="2604",WA="972528995094",CAP=180000,M=Mivhan,S=Seder;
+var APPVER="2026-12-22a",KEY="mivhan_emilia_v1",PIN="2604",WA="972528995094",CAP=180000,M=Mivhan,S=Seder;
 var $=function(i){return document.getElementById(i);};
 function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.hist)return d;}catch(e){}return {hist:[],review:[],stars:0,counts:{},last:[],reward:null,settings:{}};}
 var db=load();db.review=db.review||[];db.counts=db.counts||{};db.settings=db.settings||{};db.stars=db.stars||0;
@@ -192,11 +192,20 @@ function ms(it){return Math.min(it.total_ms||0,CAP);}
 var ses=null,idx=0,mode="practice",sesId=null,done=false,tries=0,box="ans",inputs={},sel=[],hiddenCount=0,brk={offered:false,taken:false},sesStars=0,round=1;
 function stats(days){var st={};db.hist.slice(0,days||12).forEach(function(r){(r.items||[]).forEach(function(it){var o=st[it.topic]=st[it.topic]||{n:0,tries:0,ms:0,help:0,first:0};o.n++;o.tries+=it.tries||1;o.ms+=ms(it);if(it.outcome==="needs_help")o.help++;if(it.outcome==="correct_first")o.first++;});});return st;}
 function dueReview(){var today=jdate(Date.now());return db.review.filter(function(r){return r.due.length&&r.due[0]<=today;}).slice(0,3);}
+function recentKeys(){var m={},out=[];(db.last||[]).forEach(function(k){if(k&&!m[k]){m[k]=1;out.push(k);}});
+ (db.hist||[]).slice(0,25).forEach(function(r){(r.items||[]).forEach(function(it){var k=it.code;if(k&&/^[a-z0-9]+:/.test(k)&&!m[k]){m[k]=1;out.push(k);}});});return out;}
+var TOPIC_TO_MID={bignum:["bign"],col:["col","add3"],mul:["mul"],seder:["miss","dist"],miss:["miss"],round:["est"],word:["wp"],fracqty:["fq","whole"],fracword:["wp","divfwp"],fops:["fadd","fmiss"],fracsub:["fadd","fmiss"],mixadd:["fadd","fmiss"],mixsub:["fadd","fmiss"],fcmp:["cmp","fineq"],fcmpst:["cmp","fineq"],fexp:["eqf","eqpair"],fpic:["paint","pieeq"],fnl:["nlf","nlplace"],mixf:["imp"]};
+function midSubStats(){var ss={},seenLast={};
+ (db.hist||[]).slice(0,30).forEach(function(r){(r.items||[]).forEach(function(it){
+  var bad=it.outcome==="needs_help"||(it.tries||1)>1;
+  if(it.topic==="midrev"&&it.sub){var o=ss[it.sub]=ss[it.sub]||{n:0,help:0,retry:0,first:0,lastBad:false};o.n++;if(it.outcome==="needs_help")o.help++;else if((it.tries||1)>1)o.retry++;else if(it.outcome==="correct_first")o.first++;if(!seenLast[it.sub]){seenLast[it.sub]=1;o.lastBad=bad;}}
+  else if(bad&&TOPIC_TO_MID[it.topic]){TOPIC_TO_MID[it.topic].forEach(function(mk){var o=ss[mk]=ss[mk]||{n:0,help:0,retry:0,first:0,lastBad:false};o.n++;if(it.outcome==="needs_help")o.help++;else o.retry++;});}
+ });});return ss;}
 var only=null,exam=false;function start(m,tp,ex){mode=m;only=tp||null;exam=ex&&!only?(ex===true?"quiz":ex):false;var test=m==="test",rv=test?[]:dueReview();
- ses=M.session({n:exam==="mixf"||exam==="midrev"?12:test?8:10,test:test,only:only,exam:!!exam,sec:typeof exam==="string"?exam:undefined,stats:stats(),counts:db.counts,review:rv.map(function(r){return r.item;}),prevKeys:db.last});
+ ses=M.session({n:exam==="mixf"||exam==="midrev"?12:test?8:10,test:test,only:only,exam:!!exam,sec:typeof exam==="string"?exam:undefined,stats:stats(),subStats:exam==="midrev"?midSubStats():undefined,counts:db.counts,review:rv.map(function(r){return r.item;}),prevKeys:recentKeys()});
  if(!test)rv.forEach(function(r){if(ses.some(function(q){return q.key===r.item.key;}))r.due.shift();});
  db.review=db.review.filter(function(r){return r.due.length;});
- ses.forEach(norm);db.last=ses.map(function(q){return q.key;});sesId=Date.now().toString(36);idx=0;sesStars=0;hiddenCount=0;brk={offered:false,taken:false};
+ ses.forEach(norm);var lk={};db.last=ses.map(function(q){return q.key;}).concat(db.last||[]).filter(function(k){if(!k||lk[k])return false;lk[k]=1;return true;}).slice(0,80);sesId=Date.now().toString(36);idx=0;sesStars=0;hiddenCount=0;brk={offered:false,taken:false};
  playView="vPlay";go({v:"play"},"push");show("vPlay");render();persist();}
 function drawCol(q,typed){var a=String(q.col.a),b=String(q.col.b),w=Math.max(a.length,b.length,String(q.ans).length)+1;
  var row=function(s,cls){var r="";s=Array(w-s.length+1).join(" ")+s;for(var i=0;i<w;i++)r+='<div class="c '+(cls||"")+'">'+(s[i]===" "?"":s[i])+'</div>';return r;};
